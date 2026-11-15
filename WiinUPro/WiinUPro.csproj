@@ -1,91 +1,33 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{6551DFE7-AEEC-4BF9-BEED-58FF87388FD0}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>WiinUPro</RootNamespace>
     <AssemblyName>WiinUPro</AssemblyName>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
-    <WarningLevel>4</WarningLevel>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <TargetFrameworkProfile />
-    <IsWebBootstrapper>false</IsWebBootstrapper>
-    <PublishUrl>publish\</PublishUrl>
-    <Install>true</Install>
-    <InstallFrom>Disk</InstallFrom>
-    <UpdateEnabled>false</UpdateEnabled>
-    <UpdateMode>Foreground</UpdateMode>
-    <UpdateInterval>7</UpdateInterval>
-    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
-    <UpdatePeriodically>false</UpdatePeriodically>
-    <UpdateRequired>false</UpdateRequired>
-    <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>355</ApplicationRevision>
-    <ApplicationVersion>0.4.1.355</ApplicationVersion>
-    <UseApplicationTrust>false</UseApplicationTrust>
-    <BootstrapperEnabled>true</BootstrapperEnabled>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>TRACE;DEBUG;WIINUPRO</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE;WIINUPRO</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup />
-  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <StartupObject>WiinUPro.App</StartupObject>
-  </PropertyGroup>
-  <PropertyGroup>
     <ApplicationIcon>app.ico</ApplicationIcon>
-  </PropertyGroup>
-  <PropertyGroup />
-  <PropertyGroup />
-  <PropertyGroup />
-  <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultItems>false</EnableDefaultItems>
   </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <DefineConstants>$(DefineConstants);WIINUPRO</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <DefineConstants>$(DefineConstants);WIINUPRO</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Speech" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="System.Xaml">
-      <RequiredTargetFramework>4.0</RequiredTargetFramework>
-    </Reference>
     <Reference Include="vJoyInterfaceWrap">
       <HintPath>..\vJoy\x64\vJoyInterfaceWrap.dll</HintPath>
     </Reference>
-    <Reference Include="WindowsBase" />
-    <Reference Include="PresentationCore" />
-    <Reference Include="PresentationFramework" />
   </ItemGroup>
+
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -138,6 +80,7 @@
     <Compile Include="Windows\TriggerCalibrationWindow.xaml.cs">
       <DependentUpon>TriggerCalibrationWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Directors\XInputDirector.cs" />
     <Page Include="Controls\DeviceStatus.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -232,7 +175,6 @@
     <Compile Include="Directors\KeyboardDirector.cs" />
     <Compile Include="Directors\MouseDirector.cs" />
     <Compile Include="Directors\VJoyDirector.cs" />
-    <Compile Include="Directors\ScpDirector.cs" />
     <Compile Include="Controls\ProControl.xaml.cs">
       <DependentUpon>ProControl.xaml</DependentUpon>
     </Compile>
@@ -265,6 +207,7 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
+
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
@@ -291,14 +234,15 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <AppDesigner Include="Properties\" />
     <None Include="lang.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Icons\ClassicPro_black_24.png" />
     <Resource Include="Images\Icons\ClassicPro_white_24.png" />
@@ -311,20 +255,12 @@
     <Resource Include="Images\Icons\wiimote_black_24.png" />
     <Resource Include="Images\Icons\wiimote_white_24.png" />
   </ItemGroup>
+
   <ItemGroup>
-    <ProjectReference Include="..\InputManager\InputManager.vbproj">
-      <Project>{e522a5a7-bfb0-43d7-9898-ecef05a48c8b}</Project>
-      <Name>InputManager</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Nintroller\Nintroller.csproj">
-      <Project>{acc86cb0-ce56-4b4e-8024-dcb49b9fc5fc}</Project>
-      <Name>Nintroller</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Scp\ScpControl\ScpControl.csproj">
-      <Project>{ddecf06e-be48-4610-8bf8-4ae5140d9f0c}</Project>
-      <Name>ScpControl</Name>
-    </ProjectReference>
+    <ProjectReference Include="..\InputManager\InputManager.vbproj" />
+    <ProjectReference Include="..\Nintroller\Nintroller.csproj" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\Pro\dpadWhiteCenter.png" />
     <Resource Include="Images\Controllers\Pro\proBlackBase.png" />
@@ -360,9 +296,11 @@
     <Resource Include="Images\Controllers\Pro\proWhitezr.png" />
     <Resource Include="Images\Controllers\Pro\proWhitezr2.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\Xbox\xbox360Controller.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\Xbox\xbox360A.png" />
     <Resource Include="Images\Controllers\Xbox\xbox360B.png" />
@@ -380,32 +318,19 @@
     <Resource Include="Images\Controllers\Xbox\xbox360X.png" />
     <Resource Include="Images\Controllers\Xbox\xbox360Y.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\SelectArrow.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\SelectArrow_black.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="app.ico" />
   </ItemGroup>
-  <ItemGroup>
-    <BootstrapperPackage Include=".NETFramework,Version=v4.0">
-      <Visible>False</Visible>
-      <ProductName>Microsoft .NET Framework 4 %28x86 and x64%29</ProductName>
-      <Install>true</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 3.5 SP1</ProductName>
-      <Install>false</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Windows.Installer.4.5">
-      <Visible>False</Visible>
-      <ProductName>Windows Installer 4.5</ProductName>
-      <Install>true</Install>
-    </BootstrapperPackage>
-  </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\ClassicPro\ccpA.png" />
     <Resource Include="Images\Controllers\ClassicPro\ccpB.png" />
@@ -425,6 +350,7 @@
     <Resource Include="Images\Controllers\ClassicPro\ccpZR.png" />
     <Resource Include="Images\Controllers\ClassicPro\classicProBase.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\Classic\ccA.png" />
     <Resource Include="Images\Controllers\Classic\ccB.png" />
@@ -460,12 +386,15 @@
     <Resource Include="Images\Controllers\Wiimote\wmTwo.png" />
     <Resource Include="Images\Controllers\Wiimote\wmUp.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\ClassicPro\ccpRight.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\JoyConL\Joy-Con-L-base.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\JoyConL\jclDown.png" />
     <Resource Include="Images\Controllers\JoyConL\jclJoy.png" />
@@ -479,6 +408,7 @@
     <Resource Include="Images\Controllers\JoyConL\jclUp.png" />
     <Resource Include="Images\Controllers\JoyConL\jclZL.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\JoyConR\jcrA.png" />
     <Resource Include="Images\Controllers\JoyConR\jcrB.png" />
@@ -493,12 +423,15 @@
     <Resource Include="Images\Controllers\JoyConR\jcrY.png" />
     <Resource Include="Images\Controllers\JoyConR\jcrZR.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\JoyConR\Joy-Con-R-base.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\JoyConL\jclShare.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Icons\switch_jcl_black.png" />
     <Resource Include="Images\Icons\switch_jcl_white.png" />
@@ -509,6 +442,7 @@
     <Resource Include="Images\Icons\switch_pro_black.png" />
     <Resource Include="Images\Icons\switch_pro_white.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\SwitchPro\spcA.png" />
     <Resource Include="Images\Controllers\SwitchPro\spcB.png" />
@@ -530,12 +464,15 @@
     <Resource Include="Images\Controllers\SwitchPro\spcZL.png" />
     <Resource Include="Images\Controllers\SwitchPro\spcZR.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\SwitchPro\SwitchPro-base.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Icons\joystick_icon.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\Nunchuk\nunC.png" />
     <Resource Include="Images\Controllers\Nunchuk\nunchuck-back.png" />
@@ -543,6 +480,7 @@
     <Resource Include="Images\Controllers\Nunchuk\nunJoy.png" />
     <Resource Include="Images\Controllers\Nunchuk\nunZ.png" />
   </ItemGroup>
+
   <ItemGroup>
     <None Include="..\vJoy\x64\vJoyInterface.dll">
       <Link>vJoyInterface.dll</Link>
@@ -553,53 +491,42 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\Guitar\gButton.png" />
     <Resource Include="Images\Controllers\Guitar\gFret.png" />
     <Resource Include="Images\Controllers\Guitar\gJoystick.png" />
     <Resource Include="Images\Controllers\Guitar\gStrum.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\GameCube\gcnBase.png" />
     <Resource Include="Images\Controllers\GameCube\gcnCStick.png" />
     <Resource Include="Images\Controllers\GameCube\gcnJoy.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\Guitar\guitarBase.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\Guitar\gTouch.png" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Images\Controllers\Guitar\gWhammy.png" />
   </ItemGroup>
+
   <ItemGroup>
-    <PackageReference Include="Hardcodet.NotifyIcon.Wpf">
-      <Version>1.0.8</Version>
-    </PackageReference>
-    <PackageReference Include="LibUsbDotNet">
-      <Version>2.2.8</Version>
-    </PackageReference>
-    <PackageReference Include="Newtonsoft.Json">
-      <Version>13.0.1</Version>
-    </PackageReference>
-    <PackageReference Include="SharpDX.DirectInput">
-      <Version>4.0.1</Version>
-    </PackageReference>
-    <PackageReference Include="SharpDX.RawInput">
-      <Version>4.0.1</Version>
-    </PackageReference>
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.0.8" />
+    <PackageReference Include="LibUsbDotNet" Version="2.2.8" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="SharpDX.DirectInput" Version="4.0.1" />
+    <PackageReference Include="SharpDX.RawInput" Version="4.0.1" />
+    <PackageReference Include="System.Speech" Version="10.0.0" />
+    <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
   </ItemGroup>
+
   <Import Project="..\Shared\Shared.projitems" Label="Shared" />
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PreBuildEvent>powershell -ExecutionPolicy Bypass -NoProfile -NonInteractive -File "$(SolutionDir)prebuild_version_update.ps1" $(ProjectDir)</PreBuildEvent>
-  </PropertyGroup>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
+
 </Project>

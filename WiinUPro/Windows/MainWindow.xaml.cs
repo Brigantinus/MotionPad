@@ -4,7 +4,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using Shared.Windows;
-using LibUsbDotNet.Main;
 using Shared;
 
 namespace WiinUPro
@@ -16,8 +15,6 @@ namespace WiinUPro
     /// </summary>
     public partial class MainWindow : Window
     {
-        public static SharpDX.DirectInput.DirectInput DInput;
-
         /// <summary>
         /// The device control whose live picture should be drawn (the one shown on the Mapping
         /// page), or null. Controls skip visual updates when they aren't this.
@@ -87,63 +84,11 @@ namespace WiinUPro
             if (DateTime.Now.Subtract(_lastRefreshTime).TotalSeconds < 1) return;
             _lastRefreshTime = DateTime.Now;
 
-            // Bluetooth Devices
+            // Wii Remotes and Wii U Pro Controllers paired over Bluetooth
             var devices = WinBtStream.GetPaths();
 
-            // Direct input Devices
-            DInput = new SharpDX.DirectInput.DirectInput();
-            var joys = DInput.GetDevices(SharpDX.DirectInput.DeviceClass.GameControl, SharpDX.DirectInput.DeviceEnumerationFlags.AllDevices);
-
-            foreach (var j in joys)
-            {
-                string pid = j.ProductGuid.ToString().Substring(0, 4);
-                string vid = j.ProductGuid.ToString().Substring(4, 4);
-
-                // devices to ignore
-                if (vid == "057e" && (pid == "0330" || pid == "0306" || pid == "0337"))
-                {
-                    continue;
-                }
-                else if (vid == "1234" && pid == "bead")
-                {
-                    continue;
-                }
-                // Our own virtual Xbox controllers (ViGEm) show up as Xbox 360 pads (045e:028e).
-                else if (vid == "045e" && pid == "028e")
-                {
-                    continue;
-                }
-
-                devices.Add(new Shared.DeviceInfo()
-                {
-                    InstanceGUID = j.InstanceGuid,
-                    PID = pid,
-                    VID = vid
-                });
-            }
-
-            // GCN Adapter
-            WinUsbStream gcnStream = new WinUsbStream(new UsbDeviceFinder(0x057E, 0x0337));
-            Shared.DeviceInfo gcnDevice = null;
-            if (gcnStream.DeviceFound())
-            {
-                gcnDevice = new Shared.DeviceInfo()
-                {
-                    VID = "057E",
-                    PID = "0337",
-                    Type = NintrollerLib.ControllerType.Other
-                };
-
-                devices.Add(gcnDevice);
-            }
 #if DEBUG
-            // Test GCN Device
-            else
-            {
-                devices.Add(new Shared.DeviceInfo() { DevicePath = "Dummy GCN", VID = "057E", PID = "0337", Type = NintrollerLib.ControllerType.Other });
-            }
-
-            // Test Device
+            // Test devices (simulated input, see DummyWindow)
             devices.Add(new Shared.DeviceInfo() { DevicePath = "Dummy", Type = NintrollerLib.ControllerType.ProController });
             devices.Add(new Shared.DeviceInfo() { DevicePath = "Dummy Wiimote", Type = NintrollerLib.ControllerType.Wiimote });
 #endif
@@ -156,7 +101,7 @@ namespace WiinUPro
                 // If not add it
                 if (existing == null)
                 {
-                    var status = new DeviceStatus(info, info == gcnDevice ? gcnStream : null);
+                    var status = new DeviceStatus(info);
                     status.ConnectClick = DoConnect;
                     status.TypeUpdated = (s, t) => mappingPage.RefreshDevices();
                     status.CloseTab = (s) => mappingPage.RefreshDevices();
@@ -190,26 +135,6 @@ namespace WiinUPro
         {
             if (result && status.Control != null)
             {
-                // Associate L & R Joy-Cons
-                if (status.Joy != null)
-                {
-                    if (status.Joy.Type == JoyControl.JoystickType.LeftJoyCon || status.Joy.Type == JoyControl.JoystickType.RightJoyCon)
-                    {
-                        foreach (var other in _availableDevices)
-                        {
-                            var jc = other.Joy;
-                            if (jc == null || jc == status.Joy || !jc.Connected || jc.associatedJoyCon != null) continue;
-
-                            if ((jc.Type == JoyControl.JoystickType.LeftJoyCon || jc.Type == JoyControl.JoystickType.RightJoyCon)
-                                && jc.Type != status.Joy.Type)
-                            {
-                                jc.AssociateJoyCon(status.Joy);
-                                return;
-                            }
-                        }
-                    }
-                }
-
                 mappingPage.RefreshDevices();
                 SyncXboxControllers();
             }

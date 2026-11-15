@@ -9,30 +9,16 @@ using NintrollerLib;
 namespace WiinUPro
 {
     /// <summary>
-    /// A controller card on the Controllers page. Owns the device's control (NintyControl for
-    /// Nintendo devices, JoyControl for DirectInput joysticks) and shows its connection state,
-    /// the virtual Xbox controller it plays as, and Motion Plus gyro controls.
+    /// A controller card on the Controllers page. Owns the device's control (NintyControl) and
+    /// shows its connection state, the virtual Xbox controller it plays as, and Motion Plus gyro
+    /// controls.
     /// </summary>
     public partial class DeviceStatus : UserControl
     {
-        public UserControl Control
-        {
-            get
-            {
-                if (Ninty != null)
-                {
-                    return Ninty;
-                }
-                else
-                {
-                    return Joy;
-                }
-            }
-        }
+        public UserControl Control => Ninty;
 
         public DeviceInfo Info;
         public NintyControl Ninty;
-        public JoyControl Joy;
         public Action<DeviceStatus, bool> ConnectClick;
         public Action<DeviceStatus, ControllerType> TypeUpdated;
         public Action<DeviceStatus> CloseTab;
@@ -52,25 +38,9 @@ namespace WiinUPro
         private bool _updatingUi;
         private readonly DispatcherTimer _saveTimer;
 
-        public bool Connected
-        {
-            get
-            {
-                if (Ninty != null)
-                {
-                    return Ninty.Connected;
-                }
+        public bool Connected => Ninty != null && Ninty.Connected;
 
-                if (Joy != null)
-                {
-                    return Joy.Connected;
-                }
-
-                return false;
-            }
-        }
-
-        public DeviceStatus(DeviceInfo info, CommonStream stream = null)
+        public DeviceStatus(DeviceInfo info)
         {
             InitializeComponent();
 
@@ -93,47 +63,27 @@ namespace WiinUPro
                 if (p != null) AppPrefs.Instance.SaveDevicePrefs(p);
             };
 
-            if (info.InstanceGUID.Equals(Guid.Empty))
+            Ninty = new NintyControl(Info);
+            Ninty.OnTypeChange += Ninty_OnTypeChange;
+            Ninty.OnDisconnect += Ninty_OnDisconnect;
+            Ninty.OnPrefsChange += Ninty_OnPrefsChange;
+            Ninty.OnRumbleSubscriptionChange += Ninty_OnRumbleSubscriptionChange;
+            // The mapping (and so its Xbox targets) can change after connecting, e.g. when the
+            // Motion Plus activates and its default mapping is applied.
+            Ninty.OnMappingChanged += () => Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (stream == null)
-                {
-                    Ninty = new NintyControl(Info);
-                }
-                else
-                {
-                    Ninty = new NintyControl(Info, stream);
-                }
+                RefreshLive();
+                if (Connected) XboxTargetsChanged?.Invoke(this);
+            }));
 
-                Ninty.OnTypeChange += Ninty_OnTypeChange;
-                Ninty.OnDisconnect += Ninty_OnDisconnect;
-                Ninty.OnPrefsChange += Ninty_OnPrefsChange;
-                Ninty.OnRumbleSubscriptionChange += Ninty_OnRumbleSubscriptionChange;
-                // The mapping (and so its Xbox targets) can change after connecting, e.g. when the
-                // Motion Plus activates and its default mapping is applied.
-                Ninty.OnMappingChanged += () => Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    RefreshLive();
-                    if (Connected) XboxTargetsChanged?.Invoke(this);
-                }));
-
-                var prefs = AppPrefs.Instance.GetDevicePreferences(Info.DevicePath);
-                if (prefs != null && !string.IsNullOrWhiteSpace(prefs.icon))
-                {
-                    nickname.Text = string.IsNullOrWhiteSpace(prefs.nickname) ? FriendlyName(info.Type) : prefs.nickname;
-                }
-                else
-                {
-                    UpdateType(info.Type);
-                }
+            var prefs = AppPrefs.Instance.GetDevicePreferences(Info.DevicePath);
+            if (prefs != null && !string.IsNullOrWhiteSpace(prefs.icon))
+            {
+                nickname.Text = string.IsNullOrWhiteSpace(prefs.nickname) ? FriendlyName(info.Type) : prefs.nickname;
             }
             else
             {
-                Joy = new JoyControl(Info);
-                Joy.OnDisconnect += Ninty_OnDisconnect;
-                Joy.OnPrefsChange += Ninty_OnPrefsChange;
-                nickname.Text = JoyControl.ToName(Joy.Type);
-                nunchukShape.Visibility = Visibility.Collapsed;
-                menuDebug.Visibility = Visibility.Collapsed;
+                UpdateType(info.Type);
             }
 
             RefreshLive();

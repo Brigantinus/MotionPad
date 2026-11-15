@@ -1,3 +1,30 @@
+# This fork
+This fork of WiinUPro targets Windows 10/11 and adds Wii MotionPlus support:
+
+* **WiinUSoft has been removed.** WiinUPro covers everything it did (auto-connect, XInput
+  emulation, calibration, tray, start minimized), and only WiinUPro supports MotionPlus.
+* **SCP is replaced by [ViGEmBus](https://github.com/nefarius/ViGEmBus)** for Xbox 360 (XInput)
+  emulation. The SCP driver, its sources and the legacy XP/Vista/7 Xbox 360 drivers are gone.
+* **Wiimote + MotionPlus (+ Nunchuk)** is supported. By default the Nunchuk stick drives the left stick,
+  the gyro drives the right stick, and Home recenters the gyro. Gyro sensitivity is set per
+  device under *Device Properties → Gyro Sensitivity*: the rotation speed in °/s that gives
+  full stick deflection (lower = faster camera, default 250°/s, double-click the slider to reset).
+* Builds on **.NET 10** (`net10.0-windows`).
+
+## Building the installer
+Requires the .NET 10 SDK and Inno Setup 6 (`winget install JRSoftware.InnoSetup`).
+
+    powershell -ExecutionPolicy Bypass -File Installers\build_installer.ps1
+
+This publishes a self-contained win-x64 build (so no separate .NET runtime install is needed) and compiles
+`Installers\wiinupro_installer.iss` into `Installers\build\WiinUPro_<version>_setup.exe`. The
+setup bundles the Nefarius-signed ViGEmBus 1.22.0 installer and launches it (with its own
+consent UI) only if ViGEmBus isn't already installed. The optional GameCube adapter (Zadig) setup
+is still included as an unchecked component.
+
+*The rest of this README is the original upstream documentation. Its WiinUSoft/SCP parts no
+longer apply to this fork.*
+
 # About
 There are two different applications here, **WiinUPro** and **WiinUSoft**. Both are free to use.
 

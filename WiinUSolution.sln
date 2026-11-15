@@ -3,13 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.36324.18
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WiinUSoft", "WiinUSoft\WiinUSoft.csproj", "{4ED3CDAC-B467-497B-A80D-AAB4A395A7EE}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nintroller", "Nintroller\Nintroller.csproj", "{ACC86CB0-CE56-4B4E-8024-DCB49B9FC5FC}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WiinUPro", "WiinUPro\WiinUPro.csproj", "{6551DFE7-AEEC-4BF9-BEED-58FF87388FD0}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScpControl", "Scp\ScpControl\ScpControl.csproj", "{DDECF06E-BE48-4610-8BF8-4AE5140D9F0C}"
 EndProject
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "InputManager", "InputManager\InputManager.vbproj", "{E522A5A7-BFB0-43D7-9898-ECEF05A48C8B}"
 EndProject
@@ -19,7 +15,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{FC46
 	ProjectSection(SolutionItems) = preProject
 		prebuild_version_update.ps1 = prebuild_version_update.ps1
 		Installers\wiinupro_installer.iss = Installers\wiinupro_installer.iss
-		Installers\wiinusoft_installer.iss = Installers\wiinusoft_installer.iss
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{A4E83EC0-199E-4EB8-AA81-AF0F81D25A1D}"
@@ -31,7 +26,6 @@ EndProject
 Global
 	GlobalSection(SharedMSBuildProjectFiles) = preSolution
 		Shared\Shared.projitems*{123cebe5-8d00-4ccb-906e-ac69e0a57219}*SharedItemsImports = 13
-		Shared\Shared.projitems*{4ed3cdac-b467-497b-a80d-aab4a395a7ee}*SharedItemsImports = 4
 		Shared\Shared.projitems*{6551dfe7-aeec-4bf9-beed-58ff87388fd0}*SharedItemsImports = 4
 	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,10 +33,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{4ED3CDAC-B467-497B-A80D-AAB4A395A7EE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4ED3CDAC-B467-497B-A80D-AAB4A395A7EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4ED3CDAC-B467-497B-A80D-AAB4A395A7EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4ED3CDAC-B467-497B-A80D-AAB4A395A7EE}.Release|Any CPU.Build.0 = Release|Any CPU
 		{ACC86CB0-CE56-4B4E-8024-DCB49B9FC5FC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{ACC86CB0-CE56-4B4E-8024-DCB49B9FC5FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{ACC86CB0-CE56-4B4E-8024-DCB49B9FC5FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -51,10 +41,6 @@ Global
 		{6551DFE7-AEEC-4BF9-BEED-58FF87388FD0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6551DFE7-AEEC-4BF9-BEED-58FF87388FD0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6551DFE7-AEEC-4BF9-BEED-58FF87388FD0}.Release|Any CPU.Build.0 = Release|Any CPU
-		{DDECF06E-BE48-4610-8BF8-4AE5140D9F0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{DDECF06E-BE48-4610-8BF8-4AE5140D9F0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{DDECF06E-BE48-4610-8BF8-4AE5140D9F0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{DDECF06E-BE48-4610-8BF8-4AE5140D9F0C}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E522A5A7-BFB0-43D7-9898-ECEF05A48C8B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{E522A5A7-BFB0-43D7-9898-ECEF05A48C8B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E522A5A7-BFB0-43D7-9898-ECEF05A48C8B}.Release|Any CPU.ActiveCfg = Release|Any CPU

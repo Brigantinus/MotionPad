@@ -174,12 +174,28 @@ namespace NintrollerLib
         /// <summary>Degrees per second on each axis, zero-rate corrected.</summary>
         public double YawSpeed, RollSpeed, PitchSpeed;
 
-        /// <summary>Raw zero-rate baseline, captured automatically on first read or via Recenter().</summary>
+        /// <summary>Raw zero-rate baseline, averaged automatically after activation or via Recenter().</summary>
         public int zeroYaw, zeroRoll, zeroPitch;
         private bool _zeroed;
 
+        // Baseline calibration: the first frames right after Motion Plus activation (or a
+        // recenter press) are unreliable - on real hardware the very first frame read ~1200 raw
+        // units off on yaw and ~3500 on pitch, pinning the right stick. So skip a few frames,
+        // then average a short window. At ~48 Motion Plus frames/sec (pass-through mode) this
+        // takes about 0.8s; output reads as zero (no motion) until it's done.
+        private const int CalibrationSkipFrames = 6;
+        private const int CalibrationAverageFrames = 32;
+        private int _calibrationFrames;
+        private long _sumYaw, _sumRoll, _sumPitch;
+
+        /// <summary>False while the zero-rate baseline is still being measured.</summary>
+        public bool IsCalibrated { get { return _zeroed; } }
+
         /// <summary>Degrees/sec that should normalize to a full-scale (+-1) stick value.</summary>
         public double maxDegreesPerSecond;
+
+        /// <summary>Full-deflection rate used when <see cref="maxDegreesPerSecond"/> is unset (&lt;= 0).</summary>
+        public const double DefaultMaxDegreesPerSecond = 250.0;
 
         private const double SlowScale = 595.0 / 8192.0;
         private const double FastScale = 2727.0 / 8192.0;
@@ -204,21 +220,49 @@ namespace NintrollerLib
 
             if (!_zeroed)
             {
-                Recenter();
+                AccumulateBaseline();
+                YawSpeed = RollSpeed = PitchSpeed = 0;
+                return;
             }
 
-            YawSpeed = (rawYaw - zeroYaw) * (yawSlow ? SlowScale : FastScale);
+            // Raw yaw increases when turning LEFT (verified on hardware, Wiimote pointed at the
+            // screen), so negate it: positive YawSpeed = turning right, matching GYRORIGHT.
+            YawSpeed = -(rawYaw - zeroYaw) * (yawSlow ? SlowScale : FastScale);
             RollSpeed = (rawRoll - zeroRoll) * (rollSlow ? SlowScale : FastScale);
             PitchSpeed = (rawPitch - zeroPitch) * (pitchSlow ? SlowScale : FastScale);
         }
 
-        /// <summary>Takes the current raw readings as the new "at rest" baseline.</summary>
+        private void AccumulateBaseline()
+        {
+            _calibrationFrames++;
+            if (_calibrationFrames <= CalibrationSkipFrames)
+            {
+                return;
+            }
+
+            _sumYaw += rawYaw;
+            _sumRoll += rawRoll;
+            _sumPitch += rawPitch;
+
+            if (_calibrationFrames - CalibrationSkipFrames >= CalibrationAverageFrames)
+            {
+                zeroYaw = (int)Math.Round((double)_sumYaw / CalibrationAverageFrames);
+                zeroRoll = (int)Math.Round((double)_sumRoll / CalibrationAverageFrames);
+                zeroPitch = (int)Math.Round((double)_sumPitch / CalibrationAverageFrames);
+                _zeroed = true;
+            }
+        }
+
+        /// <summary>
+        /// Re-measures the "at rest" baseline over the next ~0.8s of frames. Hold the Wiimote
+        /// still meanwhile; gyro output reads zero until it's done.
+        /// </summary>
         public void Recenter()
         {
-            zeroYaw = rawYaw;
-            zeroRoll = rawRoll;
-            zeroPitch = rawPitch;
-            _zeroed = true;
+            _zeroed = false;
+            _calibrationFrames = 0;
+            _sumYaw = _sumRoll = _sumPitch = 0;
+            YawSpeed = RollSpeed = PitchSpeed = 0;
         }
 
         public float NormalizedYaw { get { return Normalize(YawSpeed); } }
@@ -227,7 +271,7 @@ namespace NintrollerLib
 
         private float Normalize(double speed)
         {
-            double max = maxDegreesPerSecond <= 0 ? 250.0 : maxDegreesPerSecond;
+            double max = maxDegreesPerSecond <= 0 ? DefaultMaxDegreesPerSecond : maxDegreesPerSecond;
             double n = speed / max;
 
             if (n > 1.0) n = 1.0;

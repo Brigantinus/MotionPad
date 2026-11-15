@@ -27,6 +27,16 @@ namespace NintrollerLib
         void Recenter();
     }
 
+    /// <summary>
+    /// Implemented by states with a Motion Plus gyro whose rotation speed is normalized to a
+    /// -1..1 axis value. <see cref="GyroMaxDegreesPerSecond"/> is the rotation speed that maps
+    /// to full deflection - lower means more sensitive. Values &lt;= 0 fall back to the default.
+    /// </summary>
+    public interface IGyroSensitivity
+    {
+        double GyroMaxDegreesPerSecond { get; set; }
+    }
+
     // TODO: I likely don't need this interface. Also clashes with IR
     public interface INintrollerParsable
     {

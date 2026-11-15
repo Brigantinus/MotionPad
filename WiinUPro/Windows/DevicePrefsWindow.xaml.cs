@@ -107,6 +107,54 @@ namespace WiinUPro.Windows
                 margin.Top = 140;
                 calibrationViewer.Margin = margin;
             }
+
+            _modifiedPrefs.gyroMaxDegreesPerSecond = devicePrefs.gyroMaxDegreesPerSecond;
+            if (type == ControllerType.MotionPlus || type == ControllerType.MotionPlusNunchuk)
+            {
+                ShowGyroSensitivity(devicePrefs.gyroMaxDegreesPerSecond);
+            }
+        }
+
+        /// <summary>
+        /// Shows the Motion Plus gyro sensitivity slider in the slot the extension-profile
+        /// controls would use (Motion Plus types never show those), pushing calibrations down.
+        /// </summary>
+        private void ShowGyroSensitivity(double maxDegreesPerSecond)
+        {
+            const double extraHeight = 58;
+
+            labelGyroSensitivity.Visibility = Visibility.Visible;
+            gyroSensitivityValue.Visibility = Visibility.Visible;
+            gyroSensitivity.Visibility = Visibility.Visible;
+
+            gyroSensitivity.Value = maxDegreesPerSecond > 0 ? maxDegreesPerSecond : Gyroscope.DefaultMaxDegreesPerSecond;
+            UpdateGyroSensitivityLabel();
+
+            Thickness margin = labelDefaultCalibrations.Margin;
+            margin.Top = 114 + extraHeight;
+            labelDefaultCalibrations.Margin = margin;
+            margin = calibrationViewer.Margin;
+            margin.Top = 140 + extraHeight;
+            calibrationViewer.Margin = margin;
+
+            Height += extraHeight;
+            MinHeight += extraHeight;
+        }
+
+        private void UpdateGyroSensitivityLabel()
+        {
+            gyroSensitivityValue.Content = string.Format("{0:0}°/s = full stick", gyroSensitivity.Value);
+        }
+
+        private void gyroSensitivity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (gyroSensitivityValue == null) return; // fires during InitializeComponent
+            UpdateGyroSensitivityLabel();
+        }
+
+        private void gyroSensitivity_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            gyroSensitivity.Value = Gyroscope.DefaultMaxDegreesPerSecond;
         }
 
         private void FindProfile(TextBox textBox)
@@ -140,6 +188,10 @@ namespace WiinUPro.Windows
             _modifiedPrefs.nickname = nickname.Text;
             _modifiedPrefs.defaultProfile = defaultProfile.Text;
             _modifiedPrefs.extensionProfiles[comboExtProfile.SelectedIndex] = extProfile.Text;
+            if (gyroSensitivity.Visibility == Visibility.Visible)
+            {
+                _modifiedPrefs.gyroMaxDegreesPerSecond = gyroSensitivity.Value;
+            }
 
             Preferences.Copy(_modifiedPrefs);
 

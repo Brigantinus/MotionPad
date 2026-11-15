@@ -448,6 +448,33 @@ namespace NintrollerLib
             (_state as IRecenterable)?.Recenter();
         }
 
+        private double _gyroMaxDegreesPerSecond = Gyroscope.DefaultMaxDegreesPerSecond;
+
+        /// <summary>
+        /// Motion Plus gyro sensitivity: the rotation speed (degrees/sec) that maps to a full
+        /// axis deflection. Lower = more sensitive. Stored here rather than only on the state
+        /// so it survives the state being rebuilt whenever the extension changes.
+        /// </summary>
+        public double GyroMaxDegreesPerSecond
+        {
+            get { return _gyroMaxDegreesPerSecond; }
+            set
+            {
+                _gyroMaxDegreesPerSecond = value > 0 ? value : Gyroscope.DefaultMaxDegreesPerSecond;
+                ApplyGyroSensitivity();
+            }
+        }
+
+        private void ApplyGyroSensitivity()
+        {
+            // _state holds a boxed struct, so setting through the interface mutates the live state.
+            var gyroState = _state as IGyroSensitivity;
+            if (gyroState != null)
+            {
+                gyroState.GyroMaxDegreesPerSecond = _gyroMaxDegreesPerSecond;
+            }
+        }
+
         /// <summary>
         /// Sends a status request to the device.
         /// </summary>
@@ -982,6 +1009,7 @@ namespace NintrollerLib
 
                                     case ControllerType.MotionPlus:
                                         _state = new WiimotePlus();
+                                        ApplyGyroSensitivity();
                                         // TODO: Calibration: apply stored motion plus calibration
                                         if (_irMode == IRCamMode.Off)
                                         {
@@ -995,6 +1023,7 @@ namespace NintrollerLib
 
                                     case ControllerType.MotionPlusNunchuk:
                                         _state = new WiimotePlusNunchuk(_calibrations.WiimoteCalibration);
+                                        ApplyGyroSensitivity();
 
                                         if (_calibrations.NunchukCalibration.CalibrationEmpty)
                                         {

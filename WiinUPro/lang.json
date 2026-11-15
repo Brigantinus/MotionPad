@@ -130,6 +130,7 @@
         "Profile_Errror_Title": [ "Error", "Error", "Erreur", "Błąd", "Fehler" ],
         "Properties_Auto_Connect": [ "Auto Connect", "Auto Conectar", "Connecter automatiquement", "Automatyczne łączenie", "Automatisch verbinden" ],
         "Properties_Calibrations": [ "Default Calibrations:", "Calibraciones Predeterminadas:", "Calibrations pa défaut", "Domyślna kalibracja:", "Standardkalibrierung:" ],
+        "Properties_Gyro_Sensitivity": [ "Gyro Sensitivity:", "Sensibilidad del Giroscopio:", "Sensibilité du gyroscope :", "Czułość żyroskopu:", "Gyro-Empfindlichkeit:" ],
         "Properties_Extension_Profile": [ "Extension Specific Profile:", "Perfil de Extensión:", "Profil d'extension spécifique :", "Specyficzny profil rozszerzenia:", "Erweiterungsspezifisches Profil" ],
         "Properties_Extension_None": [ "No Extension", "No Extension", "", "Brak rozszerzenia", "Keine Erweiterung" ],
         "Properties_Nickname": [ "Nickname:", "Nombre:", "Surnom", "Nazwa", "Gerätename:" ],

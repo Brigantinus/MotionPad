@@ -361,7 +361,11 @@ namespace WiinUPro
         private void CreateController(ControllerType type)
         {
             var prefs = AppPrefs.Instance.GetDevicePreferences(_info.DevicePath);
-            if (prefs != null) LoadCalibrations(prefs);
+            if (prefs != null)
+            {
+                LoadCalibrations(prefs);
+                _nintroller.GyroMaxDegreesPerSecond = prefs.gyroMaxDegreesPerSecond;
+            }
 
             switch (type)
             {
@@ -452,8 +456,9 @@ namespace WiinUPro
             defaults.Add(INPUT_NAMES.WIIMOTE.B, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.B) }));
             defaults.Add(INPUT_NAMES.WIIMOTE.ONE, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.X) }));
             defaults.Add(INPUT_NAMES.WIIMOTE.TWO, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Y) }));
-            defaults.Add(INPUT_NAMES.WIIMOTE.MINUS, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Start) }));
-            defaults.Add(INPUT_NAMES.WIIMOTE.PLUS, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Back) }));
+            // Same physical side as on an Xbox pad: Back on the left, Start (game menu) on the right.
+            defaults.Add(INPUT_NAMES.WIIMOTE.MINUS, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Back) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.PLUS, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Start) }));
             defaults.Add(INPUT_NAMES.WIIMOTE.HOME, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Guide) }));
 
             // Right stick: gyro. Pitch (tilting the tip up/down) looks up/down, yaw (turning
@@ -814,6 +819,7 @@ namespace WiinUPro
             if (win.DoSave)
             {
                 AppPrefs.Instance.SaveDevicePrefs(win.Preferences);
+                _nintroller.GyroMaxDegreesPerSecond = win.Preferences.gyroMaxDegreesPerSecond;
                 OnPrefsChange?.Invoke(win.Preferences);
             }
 

@@ -31,6 +31,10 @@
         </ComboBox>
         <Label x:Name="labelExtProfile" Content="Extension Specific Profile:" HorizontalAlignment="Left" Margin="10,114,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource TextHeader}" Uid="Properties_Extension_Profile"/>
         <TextBox x:Name="extProfile" Height="23" Margin="10,167,10,0" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Foreground="#FF444444"/>
+        <Label x:Name="labelGyroSensitivity" Content="Gyro Sensitivity:" HorizontalAlignment="Left" Margin="10,114,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource TextHeader}" Uid="Properties_Gyro_Sensitivity" Visibility="Collapsed"/>
+        <Label x:Name="gyroSensitivityValue" Content="" HorizontalAlignment="Right" Margin="0,114,10,0" VerticalAlignment="Top" Foreground="{DynamicResource TextBody}" Visibility="Collapsed"/>
+        <Slider x:Name="gyroSensitivity" Margin="12,140,12,0" VerticalAlignment="Top" Height="22" Minimum="50" Maximum="1000" TickFrequency="10" IsSnapToTickEnabled="True" SmallChange="10" LargeChange="50" IsDirectionReversed="True" ValueChanged="gyroSensitivity_ValueChanged" Visibility="Collapsed"
+                ToolTip="Rotation speed that gives full right-stick deflection. Slide right for a faster camera (fewer degrees/sec needed), left for slower. Double-click to reset." MouseDoubleClick="gyroSensitivity_MouseDoubleClick"/>
         <Button x:Name="btnExtProfile" Content=". . ." HorizontalAlignment="Right" Margin="0,144,10,0" VerticalAlignment="Top" Width="32" Style="{StaticResource BasicButton}" Click="btnExtProfile_Click"/>
     </Grid>
 </Window>

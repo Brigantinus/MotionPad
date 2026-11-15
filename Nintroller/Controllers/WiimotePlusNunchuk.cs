@@ -17,7 +17,7 @@ namespace NintrollerLib
     /// pass-through mode (9-bit values spread across two bytes) is the least-confidently
     /// sourced part of the spec, so it's left unparsed rather than shipped silently wrong.
     /// </summary>
-    public struct WiimotePlusNunchuk : INintrollerState, IWiimoteExtension, IRecenterable
+    public struct WiimotePlusNunchuk : INintrollerState, IWiimoteExtension, IRecenterable, IGyroSensitivity
     {
         public Wiimote wiimote { get; set; }
         public Gyroscope gyroscope;
@@ -88,6 +88,12 @@ namespace NintrollerLib
             }
 
             return wiimote.GetValue(input);
+        }
+
+        public double GyroMaxDegreesPerSecond
+        {
+            get { return gyroscope.maxDegreesPerSecond; }
+            set { gyroscope.maxDegreesPerSecond = value; }
         }
 
         /// <summary>Re-zeroes the gyro so the current orientation reads as "at rest".</summary>

@@ -7,7 +7,7 @@ namespace NintrollerLib
     /// <summary>
     /// Wiimote with Motion Plus activated, nothing plugged into its pass-through port.
     /// </summary>
-    public struct WiimotePlus : INintrollerState, IWiimoteExtension, IRecenterable
+    public struct WiimotePlus : INintrollerState, IWiimoteExtension, IRecenterable, IGyroSensitivity
     {
         public Wiimote wiimote { get; set; }
         public Gyroscope gyroscope;
@@ -44,6 +44,12 @@ namespace NintrollerLib
             }
 
             return wiimote.GetValue(input);
+        }
+
+        public double GyroMaxDegreesPerSecond
+        {
+            get { return gyroscope.maxDegreesPerSecond; }
+            set { gyroscope.maxDegreesPerSecond = value; }
         }
 
         /// <summary>Re-zeroes the gyro so the current orientation reads as "at rest".</summary>

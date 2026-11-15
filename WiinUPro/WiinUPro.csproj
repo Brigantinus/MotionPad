@@ -59,6 +59,10 @@
     <Compile Include="Assignments\MouseAbsoluteAssignment.cs" />
     <Compile Include="DevicePrefs.cs" />
     <Compile Include="Controls\MappingText.cs" />
+    <Compile Include="Input\Keyboard.cs" />
+    <Compile Include="Input\Mouse.cs" />
+    <Compile Include="Input\NativeInput.cs" />
+    <Compile Include="Input\VirtualKeyCode.cs" />
     <Page Include="Views\ControllersPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -273,7 +277,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\InputManager\InputManager.vbproj" />
     <ProjectReference Include="..\Nintroller\Nintroller.csproj" />
   </ItemGroup>
 

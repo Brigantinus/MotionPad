@@ -32,6 +32,8 @@ namespace WiinUPro
         internal XInputDirector _scp;                  // Quick reference to SCP Director
         internal Dictionary<string, AssignmentCollection>[] _assignments;
 
+        private bool _lastHomeForRecenter;             // Motion Plus: Home button recenters the gyro
+
         private bool[] _rumbleSubscriptions = new bool[4];
 
         // For Testing
@@ -376,6 +378,8 @@ namespace WiinUPro
                 case ControllerType.ClassicControllerPro:
                 case ControllerType.Guitar:
                 case ControllerType.TaikoDrum:
+                case ControllerType.MotionPlus:
+                case ControllerType.MotionPlusNunchuk:
                     ResetAssignments();
                     _controller = new WiiControl(_info.DeviceID);
                     ((WiiControl)_controller).OnChangeCameraMode += (mode) =>
@@ -389,6 +393,11 @@ namespace WiinUPro
                     ((WiiControl)_controller).OnJoystickCalibrated += _nintroller_JoystickCalibrated;
                     ((WiiControl)_controller).OnTriggerCalibrated += _nintroller_TriggerCalibrated;
                     ((WiiControl)_controller).OnIRCalibrated += _nintroller_IRCalibrated;
+
+                    if (type == ControllerType.MotionPlus || type == ControllerType.MotionPlusNunchuk)
+                    {
+                        ApplyMotionPlusDefaultAssignments(type);
+                    }
                     break;
 
                 case ControllerType.Other:
@@ -415,6 +424,54 @@ namespace WiinUPro
                 }
             }
             RefreshToolTips();
+        }
+
+        /// <summary>
+        /// Populates ShiftState.None with a default Xbox 360 mapping for the Wiimote+Motion
+        /// Plus(+Nunchuk) combo: Nunchuk stick -> left stick, gyro -> right stick, Wiimote
+        /// buttons -> face/shoulder buttons. Only runs once (skipped if a profile was already
+        /// loaded or a default already applied), and only for the two Motion Plus controller
+        /// types - every other type in this app has no automatic default, so this doesn't
+        /// change behavior for anything that worked before.
+        /// </summary>
+        private void ApplyMotionPlusDefaultAssignments(ControllerType type)
+        {
+            var defaults = _assignments[(int)ShiftState.None];
+
+            if (defaults.Count > 0)
+            {
+                // A saved profile was already loaded, or this has already run - don't clobber it.
+                return;
+            }
+
+            defaults.Add(INPUT_NAMES.WIIMOTE.UP, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Up) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.DOWN, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Down) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.LEFT, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Left) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.RIGHT, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Right) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.A, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.A) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.B, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.B) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.ONE, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.X) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.TWO, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Y) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.MINUS, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Start) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.PLUS, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Back) }));
+            defaults.Add(INPUT_NAMES.WIIMOTE.HOME, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Guide) }));
+
+            // Right stick: gyro. Pitch (tilting the tip up/down) looks up/down, yaw (turning
+            // left/right) turns the camera left/right. Roll isn't mapped to anything by default.
+            defaults.Add(INPUT_NAMES.MOTION_PLUS.GYROUP, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.RY_Hi) }));
+            defaults.Add(INPUT_NAMES.MOTION_PLUS.GYRODOWN, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.RY_Lo) }));
+            defaults.Add(INPUT_NAMES.MOTION_PLUS.GYROLEFT, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.RX_Lo) }));
+            defaults.Add(INPUT_NAMES.MOTION_PLUS.GYRORIGHT, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.RX_Hi) }));
+
+            if (type == ControllerType.MotionPlusNunchuk)
+            {
+                defaults.Add(INPUT_NAMES.NUNCHUK.UP, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.LY_Hi) }));
+                defaults.Add(INPUT_NAMES.NUNCHUK.DOWN, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.LY_Lo) }));
+                defaults.Add(INPUT_NAMES.NUNCHUK.RIGHT, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.LX_Hi) }));
+                defaults.Add(INPUT_NAMES.NUNCHUK.LEFT, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.LX_Lo) }));
+                defaults.Add(INPUT_NAMES.NUNCHUK.C, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.LB) }));
+                defaults.Add(INPUT_NAMES.NUNCHUK.Z, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.RB) }));
+            }
         }
 
         private void NintyControl_Loaded(object sender, RoutedEventArgs e)
@@ -531,6 +588,20 @@ namespace WiinUPro
                         _assignments[ShiftIndex][input.Key].ApplyAll(input.Value);
                     }
                 }
+            }
+
+            // Home button recenters the Motion Plus gyro (on press, not held) - this runs
+            // alongside, not instead of, Home's normal Xbox Guide button assignment above.
+            if (e.controllerType == ControllerType.MotionPlus || e.controllerType == ControllerType.MotionPlusNunchuk)
+            {
+                bool homePressed = e.state.GetValue(INPUT_NAMES.WIIMOTE.HOME) > 0.5f;
+
+                if (homePressed && !_lastHomeForRecenter)
+                {
+                    _nintroller.RecenterMotionPlus();
+                }
+
+                _lastHomeForRecenter = homePressed;
             }
 
             // Send any XInput changes

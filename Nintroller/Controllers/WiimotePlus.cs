@@ -7,7 +7,7 @@ namespace NintrollerLib
     /// <summary>
     /// Wiimote with Motion Plus activated, nothing plugged into its pass-through port.
     /// </summary>
-    public struct WiimotePlus : INintrollerState, IWiimoteExtension
+    public struct WiimotePlus : INintrollerState, IWiimoteExtension, IRecenterable
     {
         public Wiimote wiimote { get; set; }
         public Gyroscope gyroscope;

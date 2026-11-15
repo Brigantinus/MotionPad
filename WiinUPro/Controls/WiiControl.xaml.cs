@@ -74,6 +74,31 @@ namespace WiinUPro
                     _openJoyWindow.Update(nun.joystick);
                 }
             }
+            else if (state is WiimotePlusNunchuk)
+            {
+                if (viewNunchuk.Visibility != Visibility.Visible) viewNunchuk.Visibility = Visibility.Visible;
+                if (viewClassicController.Visibility == Visibility.Visible) viewClassicController.Visibility = Visibility.Collapsed;
+                if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
+                if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
+                if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+
+                var mpn = (WiimotePlusNunchuk)state;
+                UpdateWiimoteVisual(mpn.wiimote);
+
+                Display(nBtnC, mpn.C);
+                Display(nBtnZ, mpn.Z);
+                nJoy.Margin = new Thickness(70 + 30 * mpn.joystick.X, 360 - 30 * mpn.joystick.Y, 0, 0);
+            }
+            else if (state is WiimotePlus)
+            {
+                if (viewNunchuk.Visibility == Visibility.Visible) viewNunchuk.Visibility = Visibility.Collapsed;
+                if (viewClassicController.Visibility == Visibility.Visible) viewClassicController.Visibility = Visibility.Collapsed;
+                if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
+                if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
+                if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+
+                UpdateWiimoteVisual(((WiimotePlus)state).wiimote);
+            }
             else if (state is ClassicController)
             {
                 if (viewNunchuk.Visibility == Visibility.Visible) viewNunchuk.Visibility = Visibility.Collapsed;

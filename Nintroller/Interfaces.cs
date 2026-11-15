@@ -18,6 +18,15 @@ namespace NintrollerLib
         Wiimote wiimote { get; set;  }
     }
 
+    /// <summary>
+    /// Implemented by states that track a drifting sensor (e.g. a Motion Plus gyro) which
+    /// needs to be re-zeroed on demand, such as from a dedicated recenter button.
+    /// </summary>
+    public interface IRecenterable
+    {
+        void Recenter();
+    }
+
     // TODO: I likely don't need this interface. Also clashes with IR
     public interface INintrollerParsable
     {

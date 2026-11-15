@@ -440,6 +440,15 @@ namespace NintrollerLib
         }
 
         /// <summary>
+        /// Re-zeroes the Motion Plus gyro, if the current state supports it, so the current
+        /// orientation reads as "at rest". No-op for any other controller type.
+        /// </summary>
+        public void RecenterMotionPlus()
+        {
+            (_state as IRecenterable)?.Recenter();
+        }
+
+        /// <summary>
         /// Sends a status request to the device.
         /// </summary>
         public void GetStatus()

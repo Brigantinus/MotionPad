@@ -17,7 +17,7 @@ namespace NintrollerLib
     /// pass-through mode (9-bit values spread across two bytes) is the least-confidently
     /// sourced part of the spec, so it's left unparsed rather than shipped silently wrong.
     /// </summary>
-    public struct WiimotePlusNunchuk : INintrollerState, IWiimoteExtension
+    public struct WiimotePlusNunchuk : INintrollerState, IWiimoteExtension, IRecenterable
     {
         public Wiimote wiimote { get; set; }
         public Gyroscope gyroscope;

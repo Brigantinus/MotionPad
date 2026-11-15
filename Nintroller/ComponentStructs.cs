@@ -149,25 +149,91 @@ namespace NintrollerLib
     }
 
     /// <summary>
-    /// Class to hold Gyroscopic data.
+    /// Wii Motion Plus gyroscope data (6-byte extension report, standalone/non-pass-through
+    /// layout). Byte layout per community Wiimote protocol notes (wiibrew.org):
+    ///   byte0 = Yaw  Speed bits 7-0,  byte3 bits 7-2 = Yaw  Speed bits 13-8, byte3 bit1 = Yaw  slow flag
+    ///   byte1 = Roll Speed bits 7-0,  byte4 bits 7-2 = Roll Speed bits 13-8, byte4 bit1 = Roll slow flag
+    ///   byte2 = Pitch Speed bits 7-0, byte5 bits 7-2 = Pitch Speed bits 13-8
+    ///   byte3 bit0 = Pitch slow flag, byte4 bit0 = extension-connected flag
+    /// "Slow" (high precision) mode is roughly 595 deg/s full scale; "fast" mode is roughly
+    /// 2727 deg/s full scale. These scale constants are sourced from community documentation,
+    /// not verified against real hardware - if the gyro feels too fast/slow in practice, this
+    /// is the first thing to recalibrate.
     /// </summary>
     public struct Gyroscope : INintrollerParsable
     {
-        public int rawX, rawY, rawZ;
+        /// <summary>Raw 14-bit speed readings (0-16383, centered near but not exactly 8192).</summary>
+        public int rawYaw, rawRoll, rawPitch;
 
-        // Degrees per second on each axis
-        public double XSpeed, YSpeed, ZSpeed;
+        /// <summary>True while rotating slowly enough for the higher-precision scale.</summary>
+        public bool yawSlow, rollSlow;
 
-        // The current calculated angle for each axis.
-        public double XAngle, YAngle, ZAngle;
+        /// <summary>True when something is plugged into the Motion Plus's pass-through port.</summary>
+        public bool extensionConnected;
 
-        private Joystick joyConversion;
+        /// <summary>Degrees per second on each axis, zero-rate corrected.</summary>
+        public double YawSpeed, RollSpeed, PitchSpeed;
+
+        /// <summary>Raw zero-rate baseline, captured automatically on first read or via Recenter().</summary>
+        public int zeroYaw, zeroRoll, zeroPitch;
+        private bool _zeroed;
+
+        /// <summary>Degrees/sec that should normalize to a full-scale (+-1) stick value.</summary>
+        public double maxDegreesPerSecond;
+
+        private const double SlowScale = 595.0 / 8192.0;
+        private const double FastScale = 2727.0 / 8192.0;
 
         public void Parse(byte[] input, int offset = 0)
         {
-            InputReport type = (InputReport)input[0];
+            int b0 = input[offset + 0];
+            int b1 = input[offset + 1];
+            int b2 = input[offset + 2];
+            int b3 = input[offset + 3];
+            int b4 = input[offset + 4];
+            int b5 = input[offset + 5];
 
-            // TODO: In order to calculate the angle we need an offset form Zero values and sensitivity levels.
+            rawYaw = ((b3 >> 2) << 8) | b0;
+            rawRoll = ((b4 >> 2) << 8) | b1;
+            rawPitch = ((b5 >> 2) << 8) | b2;
+
+            yawSlow = (b3 & 0x02) != 0;
+            bool pitchSlow = (b3 & 0x01) != 0;
+            rollSlow = (b4 & 0x02) != 0;
+            extensionConnected = (b4 & 0x01) != 0;
+
+            if (!_zeroed)
+            {
+                Recenter();
+            }
+
+            YawSpeed = (rawYaw - zeroYaw) * (yawSlow ? SlowScale : FastScale);
+            RollSpeed = (rawRoll - zeroRoll) * (rollSlow ? SlowScale : FastScale);
+            PitchSpeed = (rawPitch - zeroPitch) * (pitchSlow ? SlowScale : FastScale);
+        }
+
+        /// <summary>Takes the current raw readings as the new "at rest" baseline.</summary>
+        public void Recenter()
+        {
+            zeroYaw = rawYaw;
+            zeroRoll = rawRoll;
+            zeroPitch = rawPitch;
+            _zeroed = true;
+        }
+
+        public float NormalizedYaw { get { return Normalize(YawSpeed); } }
+        public float NormalizedRoll { get { return Normalize(RollSpeed); } }
+        public float NormalizedPitch { get { return Normalize(PitchSpeed); } }
+
+        private float Normalize(double speed)
+        {
+            double max = maxDegreesPerSecond <= 0 ? 250.0 : maxDegreesPerSecond;
+            double n = speed / max;
+
+            if (n > 1.0) n = 1.0;
+            if (n < -1.0) n = -1.0;
+
+            return (float)n;
         }
     }
 

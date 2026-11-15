@@ -882,6 +882,7 @@ namespace NintrollerLib
                                         applyReport = InputReport.BtnsAccIR;
                                         _irMode = IRCamMode.Basic;
                                         EnableIR();
+                                        StartMotionPlus(nunchukPassthrough: false);
                                         break;
 
                                     case ControllerType.ProController:
@@ -923,6 +924,7 @@ namespace NintrollerLib
                                         {
                                             applyReport = InputReport.BtnsAccIRExt;
                                         }
+                                        StartMotionPlus(nunchukPassthrough: true);
                                         break;
 
                                     case ControllerType.ClassicController:
@@ -983,8 +985,30 @@ namespace NintrollerLib
                                         break;
 
                                     case ControllerType.MotionPlusNunchuk:
+                                        _state = new WiimotePlusNunchuk(_calibrations.WiimoteCalibration);
+
+                                        if (_calibrations.NunchukCalibration.CalibrationEmpty)
+                                        {
+                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                        }
+                                        else
+                                        {
+                                            _state.SetCalibration(_calibrations.NunchukCalibration);
+                                        }
+
+                                        if (_irMode == IRCamMode.Off)
+                                        {
+                                            applyReport = InputReport.BtnsAccExt;
+                                        }
+                                        else
+                                        {
+                                            applyReport = InputReport.BtnsAccIRExt;
+                                        }
+                                        break;
+
                                     case ControllerType.MotionPlusCC:
-                                        // TODO: Add Motion Plus support
+                                        // Classic Controller pass-through isn't needed for the
+                                        // Wiimote+MotionPlus+Nunchuk setup this fork targets.
                                         Log("Unsupported controller type");
                                         break;
 
@@ -1461,12 +1485,32 @@ namespace NintrollerLib
             // TODO: Check if we need to monitor the acknowledgment report
         }
 
-        private void StartMotionPlus()
+        private System.Threading.Timer _motionPlusActivationTimer;
+
+        /// <summary>
+        /// Attempts to activate MotionPlus reporting. Safe to call even if no MotionPlus
+        /// is physically present (built-in or add-on) - the write is simply ignored by the
+        /// Wiimote in that case, so no presence probe is needed beforehand.
+        /// </summary>
+        /// <param name="nunchukPassthrough">
+        /// True to activate MotionPlus + Nunchuk pass-through (0x05); false for MotionPlus
+        /// alone (0x04). Classic Controller pass-through (0x07) isn't used here.
+        /// </param>
+        private void StartMotionPlus(bool nunchukPassthrough)
         {
-            // TODO: Motion Plus
-            // determine if we need to pass through Nunchuck or Classic Controller
-            //WriteByte(Constants.REGISTER_MOTIONPLUS_INIT, 0x04);
-            //WriteToMemory(Constants.REGISTER_MOTIONPLUS_INIT, new byte[] { 0x04 });
+            byte activation = nunchukPassthrough ? (byte)0x05 : (byte)0x04;
+            WriteToMemory(Constants.REGISTER_MOTIONPLUS_INIT, new byte[] { activation });
+
+            // The MotionPlus chip needs a short moment to reconfigure before the normal
+            // extension-type register (re-checked via GetStatus -> Extension_A/B) reflects
+            // the new device ID (0x0000A4200405 / 0x0000A4200505). 300ms is a commonly
+            // cited safe margin in community Wiimote protocol notes - NOT verified against
+            // real hardware, since this fork was developed and built without a physical
+            // Wiimote available. If MotionPlus activation doesn't take effect in practice,
+            // this delay is the first thing to tune.
+            _motionPlusActivationTimer?.Dispose();
+            _motionPlusActivationTimer = new System.Threading.Timer(
+                _ => GetStatus(), null, 300, System.Threading.Timeout.Infinite);
         }
 
         /// <summary>

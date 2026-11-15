@@ -1,57 +1,82 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
 namespace NintrollerLib
 {
+    /// <summary>
+    /// Wiimote with Motion Plus activated, nothing plugged into its pass-through port.
+    /// </summary>
     public struct WiimotePlus : INintrollerState, IWiimoteExtension
     {
         public Wiimote wiimote { get; set; }
-        //gyro
+        public Gyroscope gyroscope;
+
+        public WiimotePlus(byte[] rawData)
+        {
+            wiimote = new Wiimote(rawData);
+            gyroscope = new Gyroscope();
+            Update(rawData);
+        }
 
         public void Update(byte[] data)
         {
-            throw new NotImplementedException();
+            int offset = Utils.GetExtensionOffset((InputReport)data[0]);
+
+            if (offset > 0)
+            {
+                gyroscope.Parse(data, offset);
+            }
+
+            wiimote = new Wiimote(data, wiimote);
         }
 
         public float GetValue(string input)
         {
-            throw new NotImplementedException();
+            switch (input)
+            {
+                case INPUT_NAMES.MOTION_PLUS.GYROUP: return gyroscope.NormalizedPitch > 0 ? gyroscope.NormalizedPitch : 0;
+                case INPUT_NAMES.MOTION_PLUS.GYRODOWN: return gyroscope.NormalizedPitch < 0 ? -gyroscope.NormalizedPitch : 0;
+                case INPUT_NAMES.MOTION_PLUS.GYROLEFT: return gyroscope.NormalizedYaw < 0 ? -gyroscope.NormalizedYaw : 0;
+                case INPUT_NAMES.MOTION_PLUS.GYRORIGHT: return gyroscope.NormalizedYaw > 0 ? gyroscope.NormalizedYaw : 0;
+                case INPUT_NAMES.MOTION_PLUS.GYROFORWARD: return gyroscope.NormalizedRoll > 0 ? gyroscope.NormalizedRoll : 0;
+                case INPUT_NAMES.MOTION_PLUS.GYROBACKWARD: return gyroscope.NormalizedRoll < 0 ? -gyroscope.NormalizedRoll : 0;
+            }
+
+            return wiimote.GetValue(input);
         }
 
-        // TODO: Calibration - Balance Board Calibration
+        /// <summary>Re-zeroes the gyro so the current orientation reads as "at rest".</summary>
+        public void Recenter()
+        {
+            gyroscope.Recenter();
+        }
+
+        // TODO: Calibration - Motion Plus sensitivity/scale calibration
         public void SetCalibration(Calibrations.CalibrationPreset preset)
         {
-            switch (preset)
-            {
-                case Calibrations.CalibrationPreset.Default:
-                    break;
-
-                case Calibrations.CalibrationPreset.Modest:
-                    break;
-
-                case Calibrations.CalibrationPreset.Extra:
-                    break;
-
-                case Calibrations.CalibrationPreset.Minimum:
-                    break;
-
-                case Calibrations.CalibrationPreset.None:
-                    break;
-            }
+            wiimote.SetCalibration(preset);
         }
 
         public void SetCalibration(INintrollerState from)
         {
+            if (from.CalibrationEmpty)
+            {
+                return;
+            }
+
             if (from.GetType() == typeof(WiimotePlus))
             {
-
+                wiimote.SetCalibration(((WiimotePlus)from).wiimote);
+            }
+            else if (from.GetType() == typeof(Wiimote))
+            {
+                wiimote.SetCalibration(from);
             }
         }
 
         public void SetCalibration(string calibrationString)
         {
-
         }
 
         public string GetCalibrationString()
@@ -61,7 +86,7 @@ namespace NintrollerLib
 
         public bool CalibrationEmpty
         {
-            get { return false; }
+            get { return wiimote.CalibrationEmpty; }
         }
 
         public IEnumerator<KeyValuePair<string, float>> GetEnumerator()
@@ -70,6 +95,13 @@ namespace NintrollerLib
             {
                 yield return input;
             }
+
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYROUP, gyroscope.NormalizedPitch > 0 ? gyroscope.NormalizedPitch : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYRODOWN, gyroscope.NormalizedPitch < 0 ? -gyroscope.NormalizedPitch : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYROLEFT, gyroscope.NormalizedYaw < 0 ? -gyroscope.NormalizedYaw : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYRORIGHT, gyroscope.NormalizedYaw > 0 ? gyroscope.NormalizedYaw : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYROFORWARD, gyroscope.NormalizedRoll > 0 ? gyroscope.NormalizedRoll : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYROBACKWARD, gyroscope.NormalizedRoll < 0 ? -gyroscope.NormalizedRoll : 0);
         }
 
         IEnumerator IEnumerable.GetEnumerator()

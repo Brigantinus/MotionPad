@@ -17,13 +17,6 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
-  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-    <DefineConstants>$(DefineConstants);WIINUPRO</DefineConstants>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-    <DefineConstants>$(DefineConstants);WIINUPRO</DefineConstants>
-  </PropertyGroup>
-
   <ItemGroup>
     <Reference Include="vJoyInterfaceWrap">
       <HintPath>..\vJoy\x64\vJoyInterfaceWrap.dll</HintPath>
@@ -63,6 +56,8 @@
     <Compile Include="Input\Mouse.cs" />
     <Compile Include="Input\NativeInput.cs" />
     <Compile Include="Input\VirtualKeyCode.cs" />
+    <Compile Include="Platform\DeviceListener.cs" />
+    <Compile Include="Platform\Globalization.cs" />
     <Page Include="Views\ControllersPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -521,13 +516,11 @@
 
   <ItemGroup>
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.0.8" />
-    <PackageReference Include="LibUsbDotNet" Version="2.2.8" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="SharpDX.DirectInput" Version="4.0.1" />
     <PackageReference Include="System.Speech" Version="10.0.0" />
     <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
   </ItemGroup>
 
-  <Import Project="..\Shared\Shared.projitems" Label="Shared" />
 
 </Project>

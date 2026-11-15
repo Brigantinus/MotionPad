@@ -1,5 +1,4 @@
-﻿#if WIINUPRO
-using System;
+﻿using System;
 using System.IO;
 using LibUsbDotNet;
 using LibUsbDotNet.Main;
@@ -133,4 +132,3 @@ namespace Shared.Windows
         #endregion
     }
 }
-#endif

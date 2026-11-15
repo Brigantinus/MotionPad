@@ -31,4 +31,22 @@
     <Compile Include="Utils.cs" />
   </ItemGroup>
 
+  <!-- Device layer (formerly the "Shared" project): streams, Bluetooth pairing, USB, dummy device -->
+  <ItemGroup>
+    <Compile Include="Devices\CommonStream.cs" />
+    <Compile Include="Devices\Delegates.cs" />
+    <Compile Include="Devices\DeviceInfo.cs" />
+    <Compile Include="Devices\DummyDevice.cs" />
+    <Compile Include="Devices\Extensions.cs" />
+    <Compile Include="Devices\ICommonStream.cs" />
+    <Compile Include="Devices\Windows\NativeImports.cs" />
+    <Compile Include="Devices\Windows\WinBtConnector.cs" />
+    <Compile Include="Devices\Windows\WinBtStream.cs" />
+    <Compile Include="Devices\Windows\WinUsbStream.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibUsbDotNet" Version="2.2.8" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Shared build settings for every project in this repository.
+    The version is set here only: it ends up in the file versions of WiinUPro.exe and
+    Nintroller.dll, the version shown in the app, and the installer's file name.
+  -->
+  <PropertyGroup>
+    <Version>0.9.9</Version>
+    <Authors>Justin Keys and contributors</Authors>
+    <Copyright>Copyright © 2014-2026 Justin Keys and contributors</Copyright>
+  </PropertyGroup>
+</Project>

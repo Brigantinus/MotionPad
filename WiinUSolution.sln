@@ -9,7 +9,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WiinUPro", "WiinUPro\WiinUP
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{FC462CE8-7328-4D08-A128-E8145164B265}"
 	ProjectSection(SolutionItems) = preProject
-		prebuild_version_update.ps1 = prebuild_version_update.ps1
 		Installers\wiinupro_installer.iss = Installers\wiinupro_installer.iss
 	EndProjectSection
 EndProject

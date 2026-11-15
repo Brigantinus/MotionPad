@@ -48,7 +48,7 @@ namespace WiinUPro.Views
                 try
                 {
                     var v = System.Reflection.Assembly.GetEntryAssembly().GetName().Version;
-                    version = $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
+                    version = $"{v.Major}.{v.Minor}.{v.Build}";
                 }
                 catch { }
                 aboutText.Text = Globalization.TranslateFormat("Settings_About_Text", version,

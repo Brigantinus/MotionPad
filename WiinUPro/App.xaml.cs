@@ -24,11 +24,7 @@ namespace WiinUPro
         }
         // Resolved against the exe's folder, not the working directory - shortcuts, autostart
         // and the installer's "launch" checkbox don't guarantee the working directory is {app}.
-#if DEBUG
-        static readonly string GLOBALIZATION_DATA_PATH = Path.Combine(AppContext.BaseDirectory, "lang_test.json");
-#else
         static readonly string GLOBALIZATION_DATA_PATH = Path.Combine(AppContext.BaseDirectory, "lang.json");
-#endif
 
         internal const string PROFILE_FILTER = "WiinUPro Profile|*.wup";
         internal const string JOY_CAL_FILTER = "Joystick Calibration|*.joy";

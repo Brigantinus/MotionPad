@@ -186,11 +186,6 @@ namespace WiinUPro
             controllersPage.RefreshAll();
         }
 
-        private void Device_RawInput(object sender, SharpDX.RawInput.RawInputEventArgs e)
-        {
-            System.Diagnostics.Debug.WriteLine(e is SharpDX.RawInput.HidInputEventArgs);
-        }
-
         private void DoConnect(DeviceStatus status, bool result)
         {
             if (result && status.Control != null)

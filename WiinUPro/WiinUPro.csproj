@@ -266,15 +266,10 @@
 
   <ItemGroup>
     <Resource Include="Images\Icons\ClassicPro_black_24.png" />
-    <Resource Include="Images\Icons\ClassicPro_white_24.png" />
     <Resource Include="Images\Icons\Classic_black_24.png" />
-    <Resource Include="Images\Icons\Classic_white_24.png" />
     <Resource Include="Images\Icons\ProController_black_24.png" />
-    <Resource Include="Images\Icons\ProController_white_24.png" />
     <Resource Include="Images\Icons\Wiimote+Nunchuck_black_24.png" />
-    <Resource Include="Images\Icons\Wiimote+Nunchuck_white_24.png" />
     <Resource Include="Images\Icons\wiimote_black_24.png" />
-    <Resource Include="Images\Icons\wiimote_white_24.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -291,30 +286,21 @@
     <Resource Include="Images\Controllers\Pro\problackLED4.png" />
     <Resource Include="Images\Controllers\Pro\problackthumbstick.png" />
     <Resource Include="Images\Controllers\Pro\problackthumbstickR.png" />
-    <Resource Include="Images\Controllers\Pro\proControllerBlack.png" />
     <Resource Include="Images\Controllers\Pro\proWhitea.png" />
     <Resource Include="Images\Controllers\Pro\proWhiteb.png" />
-    <Resource Include="Images\Controllers\Pro\proWhitedown.png" />
     <Resource Include="Images\Controllers\Pro\proWhitedownCropped.png" />
     <Resource Include="Images\Controllers\Pro\proWhitehome.png" />
-    <Resource Include="Images\Controllers\Pro\proWhitel.png" />
     <Resource Include="Images\Controllers\Pro\proWhitel2.png" />
-    <Resource Include="Images\Controllers\Pro\proWhiteleft.png" />
     <Resource Include="Images\Controllers\Pro\proWhiteleftCropped.png" />
     <Resource Include="Images\Controllers\Pro\proWhiteminus.png" />
     <Resource Include="Images\Controllers\Pro\proWhiteplus.png" />
-    <Resource Include="Images\Controllers\Pro\proWhiter.png" />
     <Resource Include="Images\Controllers\Pro\proWhiter2.png" />
-    <Resource Include="Images\Controllers\Pro\proWhiteright.png" />
     <Resource Include="Images\Controllers\Pro\proWhiterightCropped.png" />
     <Resource Include="Images\Controllers\Pro\proWhitethumbstick.png" />
-    <Resource Include="Images\Controllers\Pro\proWhiteup.png" />
     <Resource Include="Images\Controllers\Pro\proWhiteupCropped.png" />
     <Resource Include="Images\Controllers\Pro\proWhitex.png" />
     <Resource Include="Images\Controllers\Pro\proWhitey.png" />
-    <Resource Include="Images\Controllers\Pro\proWhitezl.png" />
     <Resource Include="Images\Controllers\Pro\proWhitezl2.png" />
-    <Resource Include="Images\Controllers\Pro\proWhitezr.png" />
     <Resource Include="Images\Controllers\Pro\proWhitezr2.png" />
   </ItemGroup>
 
@@ -454,14 +440,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Images\Icons\switch_jcl_black.png" />
-    <Resource Include="Images\Icons\switch_jcl_white.png" />
-    <Resource Include="Images\Icons\switch_jcr_black.png" />
-    <Resource Include="Images\Icons\switch_jcr_white.png" />
     <Resource Include="Images\Icons\switch_jc_black.png" />
-    <Resource Include="Images\Icons\switch_jc_white.png" />
-    <Resource Include="Images\Icons\switch_pro_black.png" />
-    <Resource Include="Images\Icons\switch_pro_white.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -491,7 +470,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Images\Icons\joystick_icon.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -543,7 +521,6 @@
     <PackageReference Include="LibUsbDotNet" Version="2.2.8" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
     <PackageReference Include="SharpDX.DirectInput" Version="4.0.1" />
-    <PackageReference Include="SharpDX.RawInput" Version="4.0.1" />
     <PackageReference Include="System.Speech" Version="10.0.0" />
     <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
   </ItemGroup>

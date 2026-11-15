@@ -376,34 +376,7 @@ namespace Shared.Windows
             {
                 if (UseWriteFile)
                 {
-                    uint written = 0;
-                    var nativeOverlap = new NativeOverlapped();
-
-                    // Provide a reset event that will get set once asynchronouse writing has completed
-                    var resetEvent = new ManualResetEvent(false);
-                    nativeOverlap.EventHandle = resetEvent.SafeWaitHandle.DangerousGetHandle();
-
-                    // success is most likely to be false which can mean it is being completed asynchronously, in this case we need to wait
-                    var dh = _fileHandle.DangerousGetHandle();
-                    bool success = false;
-                    try
-                    {
-                        success = WriteFile(dh, buffer, (uint)buffer.Length, out written, ref nativeOverlap);
-                    }
-                    catch (System.ComponentModel.Win32Exception ex)
-                    {
-#if DEBUG
-                        System.Diagnostics.Debug.WriteLine("caught native exception! " + ex.Message);
-#endif
-                    }
-                    
-                    uint error = GetLastError();
-
-                    // Wait for the async operation to complete
-                    if (!success && error == 997)
-                    {
-                        resetEvent.WaitOne(8000);
-                    }
+                    WriteFileBlocking(buffer);
 
                     // Example for async and callback
                     //bool success = WriteFileEx(_fileHandle.DangerousGetHandle(), buffer, out written, ref nativeOverlap, 
@@ -416,6 +389,57 @@ namespace Shared.Windows
                 {
                     _fileStream?.Write(buffer, 0, buffer.Length);
                     // Should we even bother using SetOutputReport?
+                }
+            }
+        }
+
+        /// <summary>
+        /// Overlapped WriteFile that waits for completion (up to 8s, then cancels).
+        ///
+        /// The handle is also wrapped in an async FileStream, which binds it to the .NET thread
+        /// pool's I/O completion port. A completion for this hand-made OVERLAPPED must NOT be
+        /// posted there: .NET (Core) would try to map it back to a managed Overlapped object and
+        /// crash with an AccessViolationException. Setting the low bit of hEvent tells Windows
+        /// to skip the completion-port notification (the event itself is still signaled).
+        ///
+        /// The buffer and OVERLAPPED stay pinned/allocated until the write is finished or
+        /// cancelled, so the kernel never touches memory the GC has moved or freed.
+        /// </summary>
+        private void WriteFileBlocking(byte[] buffer)
+        {
+            const int ERROR_IO_PENDING = 997;
+            var dh = _fileHandle.DangerousGetHandle();
+
+            using (var doneEvent = new ManualResetEvent(false))
+            {
+                var bufferPin = GCHandle.Alloc(buffer, GCHandleType.Pinned);
+                IntPtr overlapped = Marshal.AllocHGlobal(Marshal.SizeOf<NativeOverlapped>());
+
+                try
+                {
+                    var nativeOverlap = new NativeOverlapped
+                    {
+                        EventHandle = new IntPtr(doneEvent.SafeWaitHandle.DangerousGetHandle().ToInt64() | 1)
+                    };
+                    Marshal.StructureToPtr(nativeOverlap, overlapped, false);
+
+                    bool success = WriteFileOverlapped(dh, bufferPin.AddrOfPinnedObject(), (uint)buffer.Length, IntPtr.Zero, overlapped);
+                    if (!success && Marshal.GetLastWin32Error() == ERROR_IO_PENDING)
+                    {
+                        if (!doneEvent.WaitOne(8000))
+                        {
+                            CancelIoEx(dh, overlapped);
+                        }
+
+                        // Returns once the write completed or the cancellation took effect, so it's
+                        // safe to release the buffer and OVERLAPPED afterwards.
+                        GetOverlappedResult(dh, overlapped, out _, true);
+                    }
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(overlapped);
+                    bufferPin.Free();
                 }
             }
         }

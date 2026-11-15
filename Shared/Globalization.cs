@@ -27,6 +27,12 @@ namespace Shared
 
         public static void SetSelectedLanguage(int index)
         {
+            // Without translation data (e.g. lang.json missing), stay on the built-in English text.
+            if (_data.languages == null || _data.cultures == null)
+            {
+                return;
+            }
+
             if (index >= 0 && index < _data.languages.Length)
             {
                 _selectedLanguage = index;

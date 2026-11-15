@@ -28,6 +28,23 @@ namespace Shared.Windows
 
 
         /// <summary>
+        /// Overlapped WriteFile taking raw pointers, so the caller controls pinning of the buffer and
+        /// OVERLAPPED for the whole lifetime of a pending write (not just the duration of the call).
+        /// lpNumberOfBytesWritten should be IntPtr.Zero for overlapped I/O.
+        /// </summary>
+        [DllImport("kernel32.dll", EntryPoint = "WriteFile", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public extern static bool WriteFileOverlapped(IntPtr hFile, IntPtr lpBuffer, uint nNumberOfBytesToWrite, IntPtr lpNumberOfBytesWritten, IntPtr lpOverlapped);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public extern static bool CancelIoEx(IntPtr hFile, IntPtr lpOverlapped);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public extern static bool GetOverlappedResult(IntPtr hFile, IntPtr lpOverlapped, out uint lpNumberOfBytesTransferred, [MarshalAs(UnmanagedType.Bool)] bool bWait);
+
+        /// <summary>
         /// Async Callback for WriteFileEx
         /// </summary>
         public delegate void WriteFileCompletionDelegate(

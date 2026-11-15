@@ -1,5 +1,4 @@
-﻿using ScpControl;
-
+﻿
 namespace WiinUPro
 {
     public class XInputAxisAssignment : IAssignment
@@ -7,7 +6,7 @@ namespace WiinUPro
         /// <summary>
         /// The XInput Device to use
         /// </summary>
-        public ScpDirector.XInput_Device Device { get; set; }
+        public XInputDirector.XInput_Device Device { get; set; }
 
         /// <summary>
         /// The XInput Axis to be simulated.
@@ -16,7 +15,7 @@ namespace WiinUPro
 
         public XInputAxisAssignment() { }
 
-        public XInputAxisAssignment(X360Axis axis, ScpDirector.XInput_Device device = ScpDirector.XInput_Device.Device_A)
+        public XInputAxisAssignment(X360Axis axis, XInputDirector.XInput_Device device = XInputDirector.XInput_Device.Device_A)
         {
             Axis = axis;
             Device = device;
@@ -24,7 +23,7 @@ namespace WiinUPro
 
         public void Apply(float value)
         {
-            ScpDirector.Access.SetAxis(Axis, value, Device);
+            XInputDirector.Access.SetAxis(Axis, value, Device);
         }
 
         public bool SameAs(IAssignment assignment)

@@ -119,13 +119,13 @@ namespace WiinUPro
             // Attempt to cleanup any lingering virtual devices if there's a crash.
             AppDomain.CurrentDomain.UnhandledException += (s, args) =>
             {
-                ScpDirector.Access.DisconnectAll();
+                XInputDirector.Access.DisconnectAll();
             };
         }
 
         private void Application_Exit(object sender, ExitEventArgs e)
         {
-            ScpDirector.Access.DisconnectAll();
+            XInputDirector.Access.DisconnectAll();
         }
     }
 }

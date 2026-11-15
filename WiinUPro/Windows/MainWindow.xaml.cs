@@ -420,11 +420,11 @@ namespace WiinUPro
 
         #endregion
 
-        private void SetXInputDeviceStatus(ScpDirector.XInput_Device device)
+        private void SetXInputDeviceStatus(XInputDirector.XInput_Device device)
         {
             string status = Globalization.Translate("Status_Disconnected");
 
-            if (ScpDirector.Access.IsConnected(device))
+            if (XInputDirector.Access.IsConnected(device))
             {
                 status = Globalization.Translate("Status_Connected");
             }
@@ -433,16 +433,16 @@ namespace WiinUPro
 
             switch (device)
             {
-                case ScpDirector.XInput_Device.Device_A:
+                case XInputDirector.XInput_Device.Device_A:
                     xlabel1.Content = status;
                     break;
-                case ScpDirector.XInput_Device.Device_B:
+                case XInputDirector.XInput_Device.Device_B:
                     xlabel2.Content = status;
                     break;
-                case ScpDirector.XInput_Device.Device_C:
+                case XInputDirector.XInput_Device.Device_C:
                     xlabel3.Content = status;
                     break;
-                case ScpDirector.XInput_Device.Device_D:
+                case XInputDirector.XInput_Device.Device_D:
                     xlabel4.Content = status;
                     break;
             }
@@ -461,13 +461,13 @@ namespace WiinUPro
                     }
                 }
 
-                if (n > -1 && !ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_A))
+                if (n > -1 && !XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_A))
                 {
                     bool connected = false;
                     for (int i = 0; i < 4; i++)
                     {
-                        ScpDirector.Access.SetModifier(i);
-                        connected = ScpDirector.Access.ConnectDevice(ScpDirector.XInput_Device.Device_A);
+                        XInputDirector.Access.SetModifier(i);
+                        connected = XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_A);
                         if (connected) break;
                     }
 
@@ -477,23 +477,23 @@ namespace WiinUPro
                         xlabel1.Content = Globalization.TranslateFormat("XInput_Device_Num", "1", Globalization.Translate("Status_Auto"));
                     }
                 }
-                if (n > 0 && !ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_B))
+                if (n > 0 && !XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_B))
                 {
-                    if (ScpDirector.Access.ConnectDevice(ScpDirector.XInput_Device.Device_B))
+                    if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_B))
                     {
                         xlabel2.Content = Globalization.TranslateFormat("XInput_Device_Num", "2", Globalization.Translate("Status_Auto"));
                     }
                 }
-                if (n > 1 && !ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_C))
+                if (n > 1 && !XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_C))
                 {
-                    if (ScpDirector.Access.ConnectDevice(ScpDirector.XInput_Device.Device_C))
+                    if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_C))
                     {
                         xlabel3.Content = Globalization.TranslateFormat("XInput_Device_Num", "3", Globalization.Translate("Status_Auto"));
                     }
                 }
-                if (n > 2 && !ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_D))
+                if (n > 2 && !XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_D))
                 {
-                    if (ScpDirector.Access.ConnectDevice(ScpDirector.XInput_Device.Device_D))
+                    if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_D))
                     {
                         btnAddXinput.IsEnabled = false;
                         xlabel4.Content = Globalization.TranslateFormat("XInput_Device_Num", "4", Globalization.Translate("Status_Auto"));
@@ -504,13 +504,13 @@ namespace WiinUPro
 
         private void btnAddXinput_Click(object sender, RoutedEventArgs e)
         {
-            if (!ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_A))
+            if (!XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_A))
             {
                 bool connected = false;
                 for (int i = 0; i < 4; i++)
                 {
-                    ScpDirector.Access.SetModifier(i);
-                    connected = ScpDirector.Access.ConnectDevice(ScpDirector.XInput_Device.Device_A);
+                    XInputDirector.Access.SetModifier(i);
+                    connected = XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_A);
                     if (connected) break;
                 }
 
@@ -520,23 +520,23 @@ namespace WiinUPro
                     xlabel1.Content = Globalization.TranslateFormat("XInput_Device_Num", "1", Globalization.Translate("Status_Connected"));
                 }
             }
-            else if (!ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_B))
+            else if (!XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_B))
             {
-                if (ScpDirector.Access.ConnectDevice(ScpDirector.XInput_Device.Device_B))
+                if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_B))
                 {
                     xlabel2.Content = Globalization.TranslateFormat("XInput_Device_Num", "2", Globalization.Translate("Status_Connected"));
                 }
             }
-            else if (!ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_C))
+            else if (!XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_C))
             {
-                if (ScpDirector.Access.ConnectDevice(ScpDirector.XInput_Device.Device_C))
+                if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_C))
                 {
                     xlabel3.Content = Globalization.TranslateFormat("XInput_Device_Num", "3", Globalization.Translate("Status_Connected"));
                 }
             }
-            else if (!ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_D))
+            else if (!XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_D))
             {
-                if (ScpDirector.Access.ConnectDevice(ScpDirector.XInput_Device.Device_D))
+                if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_D))
                 {
                     btnAddXinput.IsEnabled = false;
                     xlabel4.Content = Globalization.TranslateFormat("XInput_Device_Num", "4", Globalization.Translate("Status_Connected"));
@@ -546,31 +546,31 @@ namespace WiinUPro
 
         private void btnRemoveXinput_Click(object sender, RoutedEventArgs e)
         {
-            if (ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_D))
+            if (XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_D))
             {
-                if (ScpDirector.Access.DisconnectDevice(ScpDirector.XInput_Device.Device_D))
+                if (XInputDirector.Access.DisconnectDevice(XInputDirector.XInput_Device.Device_D))
                 {
                     btnAddXinput.IsEnabled = true;
                     xlabel4.Content = Globalization.TranslateFormat("XInput_Device_Num", "4", Globalization.Translate("Status_Disconnected"));
                 }
             }
-            else if (ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_C))
+            else if (XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_C))
             {
-                if (ScpDirector.Access.DisconnectDevice(ScpDirector.XInput_Device.Device_C))
+                if (XInputDirector.Access.DisconnectDevice(XInputDirector.XInput_Device.Device_C))
                 {
                     xlabel3.Content = Globalization.TranslateFormat("XInput_Device_Num", "3", Globalization.Translate("Status_Disconnected"));
                 }
             }
-            else if (ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_B))
+            else if (XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_B))
             {
-                if (ScpDirector.Access.DisconnectDevice(ScpDirector.XInput_Device.Device_B))
+                if (XInputDirector.Access.DisconnectDevice(XInputDirector.XInput_Device.Device_B))
                 {
                     xlabel2.Content = Globalization.TranslateFormat("XInput_Device_Num", "2", Globalization.Translate("Status_Disconnected"));
                 }
             }
-            else if (ScpDirector.Access.IsConnected(ScpDirector.XInput_Device.Device_A))
+            else if (XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_A))
             {
-                if (ScpDirector.Access.DisconnectDevice(ScpDirector.XInput_Device.Device_A))
+                if (XInputDirector.Access.DisconnectDevice(XInputDirector.XInput_Device.Device_A))
                 {
                     btnRemoveXinput.IsEnabled = false;
                     xlabel1.Content = Globalization.TranslateFormat("XInput_Device_Num", "1", Globalization.Translate("Status_Disconnected"));
@@ -634,10 +634,10 @@ namespace WiinUPro
                 settingProfileQueuing.IsEnabled = true;
             }
 
-            SetXInputDeviceStatus(ScpDirector.XInput_Device.Device_A);
-            SetXInputDeviceStatus(ScpDirector.XInput_Device.Device_B);
-            SetXInputDeviceStatus(ScpDirector.XInput_Device.Device_C);
-            SetXInputDeviceStatus(ScpDirector.XInput_Device.Device_D);
+            SetXInputDeviceStatus(XInputDirector.XInput_Device.Device_A);
+            SetXInputDeviceStatus(XInputDirector.XInput_Device.Device_B);
+            SetXInputDeviceStatus(XInputDirector.XInput_Device.Device_C);
+            SetXInputDeviceStatus(XInputDirector.XInput_Device.Device_D);
 
             // Check Start Minimized
             if (AppPrefs.Instance.startMinimized)
@@ -676,7 +676,7 @@ namespace WiinUPro
             DeviceListener.Instance.OnDevicesUpdated -= WindowsDevicesChanged;
 
             // Disconnect all XInput devices
-            ScpDirector.Access.DisconnectAll();
+            XInputDirector.Access.DisconnectAll();
 
             // Save preferences
             AppPrefs.Save();

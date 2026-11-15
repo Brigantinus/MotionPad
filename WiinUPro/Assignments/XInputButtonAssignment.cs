@@ -1,5 +1,4 @@
 ﻿using System;
-using ScpControl;
 
 namespace WiinUPro
 {
@@ -8,7 +7,7 @@ namespace WiinUPro
         /// <summary>
         /// The XInput Device to use
         /// </summary>
-        public ScpDirector.XInput_Device Device { get; set; }
+        public XInputDirector.XInput_Device Device { get; set; }
 
         /// <summary>
         /// The Xbox 360 Button to be simulated
@@ -71,7 +70,7 @@ namespace WiinUPro
 
         public XInputButtonAssignment() { }
 
-        public XInputButtonAssignment(X360Button button, ScpDirector.XInput_Device device = ScpDirector.XInput_Device.Device_A)
+        public XInputButtonAssignment(X360Button button, XInputDirector.XInput_Device device = XInputDirector.XInput_Device.Device_A)
         {
             Button = button;
             Device = device;
@@ -92,7 +91,7 @@ namespace WiinUPro
                 {
                     if (_lastState)
                     {
-                        ScpDirector.Access.SetButton(Button, false, Device);
+                        XInputDirector.Access.SetButton(Button, false, Device);
                         _lastState = false;
                     }
 
@@ -105,12 +104,12 @@ namespace WiinUPro
                 {
                     if (_lastState)
                     {
-                        ScpDirector.Access.SetButton(Button, false, Device);
+                        XInputDirector.Access.SetButton(Button, false, Device);
                         _lastState = false;
                     }
                     else
                     {
-                        ScpDirector.Access.SetButton(Button, true, Device);
+                        XInputDirector.Access.SetButton(Button, true, Device);
                         _lastState = true;
                     }
 
@@ -119,7 +118,7 @@ namespace WiinUPro
             }
             else if (isDown != _lastState)
             {
-                ScpDirector.Access.SetButton(Button, isDown, Device);
+                XInputDirector.Access.SetButton(Button, isDown, Device);
                 _lastState = isDown;
             }
         }

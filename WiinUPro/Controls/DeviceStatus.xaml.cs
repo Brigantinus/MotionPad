@@ -268,16 +268,16 @@ namespace WiinUPro
             }
 
             // Figure out how many devices are already taken
-            int deviceNum = (int)ScpDirector.XInput_Device.Device_A;
-            for (; deviceNum <= (int)ScpDirector.XInput_Device.Device_D; deviceNum += 1)
+            int deviceNum = (int)XInputDirector.XInput_Device.Device_A;
+            for (; deviceNum <= (int)XInputDirector.XInput_Device.Device_D; deviceNum += 1)
             {
-                if (ScpDirector.Access.IsConnected((ScpDirector.XInput_Device)deviceNum))
+                if (XInputDirector.Access.IsConnected((XInputDirector.XInput_Device)deviceNum))
                     continue;
 
                 var targetProfile = $"{baseName}_x{deviceNum}.wup";
                 if (System.IO.File.Exists(targetProfile))
                 {
-                    _ = ScpDirector.Access.ConnectDevice((ScpDirector.XInput_Device)deviceNum);
+                    _ = XInputDirector.Access.ConnectDevice((XInputDirector.XInput_Device)deviceNum);
                     return targetProfile;
                 }
             }

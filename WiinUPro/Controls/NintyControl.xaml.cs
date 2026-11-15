@@ -29,7 +29,7 @@ namespace WiinUPro
         internal ShiftState _currentState;          // Current shift state being applied
         internal Shared.DeviceInfo _info;           // Info on this device, HID path, Type
 
-        internal ScpDirector _scp;                  // Quick reference to SCP Director
+        internal XInputDirector _scp;                  // Quick reference to SCP Director
         internal Dictionary<string, AssignmentCollection>[] _assignments;
 
         private bool[] _rumbleSubscriptions = new bool[4];
@@ -73,7 +73,7 @@ namespace WiinUPro
             };
 
             _info = deviceInfo;
-            _scp = ScpDirector.Access;
+            _scp = XInputDirector.Access;
         }
 
         public NintyControl(DeviceInfo deviceInfo, CommonStream stream) : this(deviceInfo)
@@ -271,7 +271,7 @@ namespace WiinUPro
 
             if (count == 1)
             {
-                ScpDirector.Access.DisconnectDevice((ScpDirector.XInput_Device)(index + 1));
+                XInputDirector.Access.DisconnectDevice((XInputDirector.XInput_Device)(index + 1));
             }
         }
 
@@ -453,11 +453,11 @@ namespace WiinUPro
                 {
                     if (loadedProfile.RumbleDevices[i])
                     {
-                        ScpDirector.Access.SubscribeToRumble((ScpDirector.XInput_Device)(i + 1), ApplyRumble);
+                        XInputDirector.Access.SubscribeToRumble((XInputDirector.XInput_Device)(i + 1), ApplyRumble);
                     }
                     else if (_rumbleSubscriptions[i])
                     {
-                        ScpDirector.Access.UnSubscribeToRumble((ScpDirector.XInput_Device)(i + 1), ApplyRumble);
+                        XInputDirector.Access.UnSubscribeToRumble((XInputDirector.XInput_Device)(i + 1), ApplyRumble);
                     }
                 }
 
@@ -534,7 +534,7 @@ namespace WiinUPro
             }
 
             // Send any XInput changes
-            //ScpDirector.Access.ApplyAll();
+            //XInputDirector.Access.ApplyAll();
             // TODO: only update devices this controller is emulating
             _scp.ApplyAll();
 
@@ -713,11 +713,11 @@ namespace WiinUPro
             {
                 if (win.Result[i])
                 {
-                    ScpDirector.Access.SubscribeToRumble((ScpDirector.XInput_Device)(i + 1), ApplyRumble);
+                    XInputDirector.Access.SubscribeToRumble((XInputDirector.XInput_Device)(i + 1), ApplyRumble);
                 }
                 else if (_rumbleSubscriptions[i])
                 {
-                    ScpDirector.Access.UnSubscribeToRumble((ScpDirector.XInput_Device)(i + 1), ApplyRumble);
+                    XInputDirector.Access.UnSubscribeToRumble((XInputDirector.XInput_Device)(i + 1), ApplyRumble);
                 }
             }
 

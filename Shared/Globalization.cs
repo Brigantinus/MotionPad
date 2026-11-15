@@ -56,15 +56,42 @@ namespace Shared
             ApplyTranslations(sender as DependencyObject);
         }
 
+        /// <summary>
+        /// Translates every element with a Uid under <paramref name="target"/>: its text (key = Uid)
+        /// and, if a "&lt;Uid&gt;_Tip" key exists, its tooltip. Walks both the visual and the logical
+        /// tree, so content that is collapsed or not templated yet (hidden pages, card rows,
+        /// expander content) is translated too.
+        /// </summary>
         public static void ApplyTranslations(DependencyObject target)
         {
+            ApplyTranslations(target, new HashSet<DependencyObject>());
+        }
+
+        private static void ApplyTranslations(DependencyObject target, HashSet<DependencyObject> visited)
+        {
+            if (target == null || !visited.Add(target))
+                return;
+
             var element = target as UIElement;
 
             if (element == null)
+            {
+                // Non-UI logical nodes (e.g. content objects) can still have UI children.
+                foreach (var logicalChild in LogicalTreeHelper.GetChildren(target))
+                {
+                    ApplyTranslations(logicalChild as DependencyObject, visited);
+                }
                 return;
+            }
 
             if (!string.IsNullOrEmpty(element.Uid))
             {
+                string tipKey = element.Uid + "_Tip";
+                if (element is FrameworkElement tipTarget && _data.hasData && _data.translations.ContainsKey(tipKey))
+                {
+                    tipTarget.ToolTip = Translate(tipKey);
+                }
+
                 if (element is TextBlock)
                 {
                     ((TextBlock)element).Text = Translate(element.Uid);
@@ -93,14 +120,17 @@ namespace Shared
 
             if (element is FrameworkElement && ((FrameworkElement)element).ContextMenu != null)
             {
-                ApplyTranslations(((FrameworkElement)element).ContextMenu);
+                foreach (var item in ((FrameworkElement)element).ContextMenu.Items)
+                {
+                    ApplyTranslations(item as DependencyObject, visited);
+                }
             }
 
             if (element is ComboBox)
             {
                 foreach (var child in ((ComboBox) element).Items)
                 {
-                    ApplyTranslations(child as UIElement);
+                    ApplyTranslations(child as DependencyObject, visited);
                 }
             }
 
@@ -108,8 +138,12 @@ namespace Shared
 
             for (int i = 0; i < childCount; i++)
             {
-                var child = VisualTreeHelper.GetChild(target, i) as UIElement;
-                ApplyTranslations(child);
+                ApplyTranslations(VisualTreeHelper.GetChild(target, i), visited);
+            }
+
+            foreach (var logicalChild in LogicalTreeHelper.GetChildren(target))
+            {
+                ApplyTranslations(logicalChild as DependencyObject, visited);
             }
         }
 

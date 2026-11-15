@@ -76,7 +76,7 @@ namespace WiinUPro.Windows
                     HorizontalAlignment = HorizontalAlignment.Left,
                     VerticalAlignment = VerticalAlignment.Top,
                     Padding = new Thickness(0),
-                    Foreground = (Brush)Application.Current.Resources["TextBody"]
+                    Foreground = (Brush)Application.Current.FindResource("TextFillColorPrimaryBrush")
                 });
 
                 calibrationWrap.Children.Add(stack);
@@ -96,49 +96,24 @@ namespace WiinUPro.Windows
             }
             if (!extFunc)
             {
-                comboExtProfile.Visibility = Visibility.Hidden;
-                labelExtProfile.Visibility = Visibility.Hidden;
-                btnExtProfile.Visibility = Visibility.Hidden;
-                extProfile.Visibility = Visibility.Hidden;
-                Thickness margin = labelDefaultCalibrations.Margin;
-                margin.Top = 114;
-                labelDefaultCalibrations.Margin = margin;
-                margin = calibrationViewer.Margin;
-                margin.Top = 140;
-                calibrationViewer.Margin = margin;
+                extensionSection.Visibility = Visibility.Collapsed;
             }
 
+            // Gyro settings are edited on the controller card / Mapping page, not here, but
+            // Accept copies _modifiedPrefs over the real prefs - so carry them through unchanged.
             _modifiedPrefs.gyroMaxDegreesPerSecond = devicePrefs.gyroMaxDegreesPerSecond;
-            if (type == ControllerType.MotionPlus || type == ControllerType.MotionPlusNunchuk)
-            {
-                ShowGyroSensitivity(devicePrefs.gyroMaxDegreesPerSecond);
-            }
+            _modifiedPrefs.gyroDeadzone = devicePrefs.gyroDeadzone;
+            _modifiedPrefs.gyroInvertYaw = devicePrefs.gyroInvertYaw;
+            _modifiedPrefs.gyroInvertPitch = devicePrefs.gyroInvertPitch;
+            _modifiedPrefs.homeRecentersGyro = devicePrefs.homeRecentersGyro;
+            _modifiedPrefs.icon = devicePrefs.icon;
         }
 
-        /// <summary>
-        /// Shows the Motion Plus gyro sensitivity slider in the slot the extension-profile
-        /// controls would use (Motion Plus types never show those), pushing calibrations down.
-        /// </summary>
+        /// <summary>Kept for the (now hidden) gyro slider; gyro settings live on the Mapping page.</summary>
         private void ShowGyroSensitivity(double maxDegreesPerSecond)
         {
-            const double extraHeight = 58;
-
-            labelGyroSensitivity.Visibility = Visibility.Visible;
-            gyroSensitivityValue.Visibility = Visibility.Visible;
-            gyroSensitivity.Visibility = Visibility.Visible;
-
             gyroSensitivity.Value = maxDegreesPerSecond > 0 ? maxDegreesPerSecond : Gyroscope.DefaultMaxDegreesPerSecond;
             UpdateGyroSensitivityLabel();
-
-            Thickness margin = labelDefaultCalibrations.Margin;
-            margin.Top = 114 + extraHeight;
-            labelDefaultCalibrations.Margin = margin;
-            margin = calibrationViewer.Margin;
-            margin.Top = 140 + extraHeight;
-            calibrationViewer.Margin = margin;
-
-            Height += extraHeight;
-            MinHeight += extraHeight;
         }
 
         private void UpdateGyroSensitivityLabel()

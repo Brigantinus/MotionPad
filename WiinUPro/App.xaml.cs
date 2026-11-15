@@ -110,6 +110,21 @@ namespace WiinUPro
 
         private void Application_Startup(object sender, StartupEventArgs e)
         {
+            // The Fluent theme follows the Windows light/dark setting. "--theme=light|dark"
+            // forces one (handy for testing); anything else keeps following Windows.
+            foreach (var arg in e.Args)
+            {
+                if (arg.StartsWith("--theme=", StringComparison.OrdinalIgnoreCase))
+                {
+                    switch (arg.Substring("--theme=".Length).ToLowerInvariant())
+                    {
+                        case "dark": ThemeMode = ThemeMode.Dark; break;
+                        case "light": ThemeMode = ThemeMode.Light; break;
+                        default: ThemeMode = ThemeMode.System; break;
+                    }
+                }
+            }
+
             if (LoadFromFile(GLOBALIZATION_DATA_PATH, out Shared.Globalization.Data data))
             {
                 data.hasData = data.translations != null;

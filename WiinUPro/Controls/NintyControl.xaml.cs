@@ -364,7 +364,7 @@ namespace WiinUPro
             if (prefs != null)
             {
                 LoadCalibrations(prefs);
-                _nintroller.GyroMaxDegreesPerSecond = prefs.gyroMaxDegreesPerSecond;
+                ApplyGyroPrefs(prefs);
             }
 
             switch (type)
@@ -428,6 +428,7 @@ namespace WiinUPro
                 }
             }
             RefreshToolTips();
+            OnMappingChanged?.Invoke();
         }
 
         /// <summary>
@@ -526,6 +527,8 @@ namespace WiinUPro
                 _rumbleSubscriptions = loadedProfile.RumbleDevices;
                 OnRumbleSubscriptionChange?.Invoke(_rumbleSubscriptions);
                 RefreshToolTips();
+                CurrentProfilePath = fileName;
+                OnMappingChanged?.Invoke();
             }
         }
 
@@ -595,9 +598,11 @@ namespace WiinUPro
                 }
             }
 
+            LastState = e.state;
+
             // Home button recenters the Motion Plus gyro (on press, not held) - this runs
             // alongside, not instead of, Home's normal Xbox Guide button assignment above.
-            if (e.controllerType == ControllerType.MotionPlus || e.controllerType == ControllerType.MotionPlusNunchuk)
+            if (HomeRecentersGyro && (e.controllerType == ControllerType.MotionPlus || e.controllerType == ControllerType.MotionPlusNunchuk))
             {
                 bool homePressed = e.state.GetValue(INPUT_NAMES.WIIMOTE.HOME) > 0.5f;
 
@@ -761,7 +766,11 @@ namespace WiinUPro
             {
                 AssignmentProfile profile = new AssignmentProfile(_assignments);
                 profile.RumbleDevices = _rumbleSubscriptions;
-                App.SaveToFile<AssignmentProfile>(dialog.FileName, profile);
+                if (App.SaveToFile<AssignmentProfile>(dialog.FileName, profile))
+                {
+                    CurrentProfilePath = dialog.FileName;
+                    OnMappingChanged?.Invoke();
+                }
             }
         }
 
@@ -813,7 +822,7 @@ namespace WiinUPro
                 };
             }
 
-            var win = new Windows.DevicePrefsWindow(prefs, _nintroller.Type);
+            var win = new Windows.DevicePrefsWindow(prefs, _nintroller.Type) { Owner = Window.GetWindow(this) ?? Application.Current.MainWindow };
             win.ShowDialog();
 
             if (win.DoSave)
@@ -1041,7 +1050,137 @@ namespace WiinUPro
                     _controller.SetInputTooltip(assignment.Key, assignment.Value?.ToString() ?? "");
                 }
             }
+
+            OnMappingChanged?.Invoke();
         }
+
+        #region API for the Controllers / Mapping pages
+
+        /// <summary>Raised (on the UI thread) whenever assignments, the profile or the controller type change.</summary>
+        public event Action OnMappingChanged;
+
+        /// <summary>The underlying device, or null before the first connect.</summary>
+        public Nintroller Device => _nintroller;
+
+        public ControllerType CurrentType => _nintroller?.Type ?? _info?.Type ?? ControllerType.Unknown;
+
+        /// <summary>Most recent input state (written from the reading thread; read-only snapshot use).</summary>
+        public INintrollerState LastState { get; private set; }
+
+        /// <summary>File the current mapping was loaded from or saved to; null for the built-in default.</summary>
+        public string CurrentProfilePath { get; private set; }
+
+        /// <summary>Whether a Home press also re-measures the gyro baseline.</summary>
+        public bool HomeRecentersGyro { get; set; } = true;
+
+        public void SaveProfileDialog() => btnSave_Click(this, new RoutedEventArgs());
+
+        public void LoadProfileDialog() => btnLoad_Click(this, new RoutedEventArgs());
+
+        public void OpenPreferences() => btnPrefs_Click(this, new RoutedEventArgs());
+
+        public void OpenRumbleSettings() => btnAddRumble_Click(this, new RoutedEventArgs());
+
+        /// <summary>Opens the assignment editor for one input in the current shift state.</summary>
+        public void EditInput(string key) => InputSelected(key);
+
+        /// <summary>Clears every shift state and re-applies the built-in default mapping (if this type has one).</summary>
+        public void ResetToDefaultMapping()
+        {
+            foreach (var shiftState in _assignments)
+            {
+                shiftState.Clear();
+            }
+
+            var type = CurrentType;
+            if (type == ControllerType.MotionPlus || type == ControllerType.MotionPlusNunchuk)
+            {
+                ApplyMotionPlusDefaultAssignments(type);
+            }
+
+            CurrentProfilePath = null;
+            RefreshToolTips();
+        }
+
+        /// <summary>Human-readable output(s) for an input in the current shift state, or "Not mapped".</summary>
+        public string DescribeInput(string key)
+        {
+            if (_assignments[ShiftIndex].TryGetValue(key, out var collection) && collection != null && collection.Assignments.Count > 0)
+            {
+                return MappingText.Describe(collection);
+            }
+
+            return Globalization.Translate("Mapping_Not_Mapped");
+        }
+
+        /// <summary>All virtual Xbox controllers this device's mapping sends to (any shift state).</summary>
+        public HashSet<XInputDirector.XInput_Device> XboxTargets()
+        {
+            var targets = new HashSet<XInputDirector.XInput_Device>();
+            foreach (var shiftState in _assignments)
+            {
+                foreach (var collection in shiftState.Values)
+                {
+                    if (collection == null) continue;
+                    foreach (var assignment in collection.Assignments)
+                    {
+                        if (assignment is XInputButtonAssignment b) targets.Add(b.Device);
+                        else if (assignment is XInputAxisAssignment a) targets.Add(a.Device);
+                    }
+                }
+            }
+            return targets;
+        }
+
+        /// <summary>Points every Xbox output of this mapping (and its rumble) at one virtual controller.</summary>
+        public void SetXboxTarget(XInputDirector.XInput_Device device)
+        {
+            foreach (var shiftState in _assignments)
+            {
+                foreach (var collection in shiftState.Values)
+                {
+                    if (collection == null) continue;
+                    foreach (var assignment in collection.Assignments)
+                    {
+                        if (assignment is XInputButtonAssignment b) b.Device = device;
+                        else if (assignment is XInputAxisAssignment a) a.Device = device;
+                    }
+                }
+            }
+
+            // Follow with rumble: if this device took rumble from some Xbox controller, take it from the new one.
+            bool hadRumble = false;
+            for (byte i = 0; i < 4; i++)
+            {
+                if (_rumbleSubscriptions[i])
+                {
+                    hadRumble = true;
+                    XInputDirector.Access.UnSubscribeToRumble((XInputDirector.XInput_Device)(i + 1), ApplyRumble);
+                    _rumbleSubscriptions[i] = false;
+                }
+            }
+            if (hadRumble)
+            {
+                int index = (int)device - 1;
+                _rumbleSubscriptions[index] = true;
+                XInputDirector.Access.SubscribeToRumble(device, ApplyRumble);
+                OnRumbleSubscriptionChange?.Invoke(_rumbleSubscriptions);
+            }
+
+            RefreshToolTips();
+        }
+
+        public void ApplyGyroPrefs(DevicePrefs prefs)
+        {
+            if (prefs == null || _nintroller == null) return;
+            _nintroller.GyroMaxDegreesPerSecond = prefs.gyroMaxDegreesPerSecond;
+            _nintroller.GyroDeadzone = prefs.gyroDeadzone;
+            _nintroller.GyroInvertYaw = prefs.gyroInvertYaw;
+            _nintroller.GyroInvertPitch = prefs.gyroInvertPitch;
+            HomeRecentersGyro = prefs.homeRecentersGyro;
+        }
+
+        #endregion
     }
 
     public interface INintyControl : IBaseControl

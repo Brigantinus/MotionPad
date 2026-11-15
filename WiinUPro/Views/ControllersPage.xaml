@@ -1,0 +1,88 @@
+<UserControl x:Class="WiinUPro.Views.ControllersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="36,28,36,28" MaxWidth="1000">
+
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Controllers" Uid="Nav_Controllers" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="Wii Remotes paired with this PC, and the Xbox controller each one plays as." Uid="Controllers_Subtitle"
+                               Style="{StaticResource Secondary}" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button x:Name="refreshBtn" Click="refreshBtn_Click" Margin="0,0,8,0" ToolTip="Look for newly paired controllers">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" FontSize="14" Text="&#xE72C;" Margin="0,0,8,0" />
+                            <TextBlock Text="Refresh" Uid="Refresh_Btn" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="pairBtn" Style="{StaticResource AccentButtonStyle}" Click="pairBtn_Click"
+                            ToolTip="Pair a Wiimote with Windows (Windows Bluetooth stack only)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" FontSize="14" Text="&#xE710;" Margin="0,0,8,0" />
+                            <TextBlock Text="Pair Wiimote" Uid="Controllers_Pair" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Shown when the virtual-controller driver is missing -->
+            <Border x:Name="vigemWarning" Style="{StaticResource Card}" Margin="0,0,0,16" Padding="16,12" Visibility="Collapsed"
+                    Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Margin="0,0,12,0" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                               Text="The ViGEmBus driver isn't installed, so games can't see any Xbox controllers. Re-run the WiinUPro setup or install ViGEmBus." Uid="Controllers_ViGEm_Missing" />
+                </StackPanel>
+            </Border>
+
+            <!-- Controller cards (DeviceStatus) are added here by the main window -->
+            <StackPanel x:Name="deviceStack" />
+
+            <Border x:Name="emptyState" Style="{StaticResource Card}" Padding="24,28" Margin="0,0,0,12"
+                    BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Style="{StaticResource Icon}" FontSize="28" Text="&#xE702;" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="No controllers found" Uid="Controllers_Empty_Title" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" Margin="0,10,0,4" />
+                    <TextBlock Text="Pair a Wiimote with Pair Wiimote, or press 1 + 2 on an already paired one and click Refresh." Uid="Controllers_Empty_Text"
+                               Style="{StaticResource Secondary}" HorizontalAlignment="Center" TextAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,8">
+                <TextBlock Text="Virtual Xbox controllers" Uid="Virtual_Title" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Bottom"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <TextBlock Text="What games see. Created automatically when a controller that uses one connects." Uid="Virtual_Subtitle"
+                           Style="{StaticResource Secondary}" Margin="12,0,0,1" VerticalAlignment="Bottom" />
+            </StackPanel>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <StackPanel x:Name="virtualList" />
+                    <Border x:Name="addRow" Style="{StaticResource CardRow}" BorderThickness="0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="28" Height="28" CornerRadius="14" BorderThickness="1" Margin="0,0,14,0"
+                                    BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}">
+                                <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE710;" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" x:Name="addHint" Text="Need another one, e.g. for local multiplayer?"
+                                       Style="{StaticResource Secondary}" VerticalAlignment="Center" />
+                            <Button Grid.Column="2" x:Name="addXboxBtn" Content="Add Xbox controller" Uid="Virtual_Add" Click="addXboxBtn_Click" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

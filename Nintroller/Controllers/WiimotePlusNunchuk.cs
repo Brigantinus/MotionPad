@@ -96,6 +96,11 @@ namespace NintrollerLib
             set { gyroscope.maxDegreesPerSecond = value; }
         }
 
+        public double GyroDeadzone { get { return gyroscope.deadzone; } set { gyroscope.deadzone = value; } }
+        public bool GyroInvertYaw { get { return gyroscope.invertYaw; } set { gyroscope.invertYaw = value; } }
+        public bool GyroInvertPitch { get { return gyroscope.invertPitch; } set { gyroscope.invertPitch = value; } }
+        public bool IsGyroCalibrated { get { return gyroscope.IsCalibrated; } }
+
         /// <summary>Re-zeroes the gyro so the current orientation reads as "at rest".</summary>
         public void Recenter()
         {

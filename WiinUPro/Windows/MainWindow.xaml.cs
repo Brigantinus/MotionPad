@@ -1,28 +1,32 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media.Imaging;
 using Shared.Windows;
-using Microsoft.Win32;
 using LibUsbDotNet.Main;
 using Shared;
 
 namespace WiinUPro
 {
     /// <summary>
-    /// Interaction logic for MainWindow.xaml
+    /// Main window: a navigation rail with three pages (Controllers, Mapping, Settings).
+    /// Owns device discovery and the controller cards, and keeps the virtual Xbox
+    /// controllers in step with what the connected controllers' mappings use.
     /// </summary>
     public partial class MainWindow : Window
     {
         public static SharpDX.DirectInput.DirectInput DInput;
 
+        /// <summary>
+        /// The device control whose live picture should be drawn (the one shown on the Mapping
+        /// page), or null. Controls skip visual updates when they aren't this.
+        /// </summary>
         public static object CurrentTab
         {
             get
             {
-                return _instance.tabControl.SelectedContent;
+                return _instance?.mappingPage?.CurrentControl;
             }
         }
 
@@ -31,9 +35,12 @@ namespace WiinUPro
         private static MainWindow _instance;
 
         public bool WindowHidden { get; private set; } = false;
-        
+
         List<DeviceStatus> _availableDevices;
         DateTime _lastRefreshTime;
+
+        /// <summary>Virtual Xbox controllers this window plugged in automatically (and may unplug).</summary>
+        private readonly HashSet<XInputDirector.XInput_Device> _autoCreated = new HashSet<XInputDirector.XInput_Device>();
 
         public MainWindow()
         {
@@ -43,8 +50,37 @@ namespace WiinUPro
 
             WinBtStream.OverrideSharingMode = true;
             WinBtStream.OverridenFileShare = System.IO.FileShare.ReadWrite;
+
+            controllersPage.Devices = () => _availableDevices;
+            controllersPage.RefreshRequested = Refresh;
+            controllersPage.PairRequested = OpenSyncWindow;
+            controllersPage.VirtualControllersChanged = () =>
+            {
+                // A user-removed controller shouldn't be re-created behind their back.
+                _autoCreated.RemoveWhere(d => !XInputDirector.Access.IsConnected(d));
+            };
+            mappingPage.Devices = () => _availableDevices;
         }
-        
+
+        #region Navigation
+
+        private void Nav_Checked(object sender, RoutedEventArgs e)
+        {
+            if (controllersPage == null || mappingPage == null || settingsPage == null) return; // during InitializeComponent
+
+            controllersPage.Visibility = navControllers.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            mappingPage.Visibility = navMapping.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            settingsPage.Visibility = navSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        public void ShowMapping(DeviceStatus device)
+        {
+            mappingPage.Show(device);
+            navMapping.IsChecked = true;
+        }
+
+        #endregion
+
         public void Refresh()
         {
             // Prevent this method from being spammed
@@ -69,6 +105,11 @@ namespace WiinUPro
                     continue;
                 }
                 else if (vid == "1234" && pid == "bead")
+                {
+                    continue;
+                }
+                // Our own virtual Xbox controllers (ViGEm) show up as Xbox 360 pads (045e:028e).
+                else if (vid == "045e" && pid == "028e")
                 {
                     continue;
                 }
@@ -117,58 +158,14 @@ namespace WiinUPro
                 {
                     var status = new DeviceStatus(info, info == gcnDevice ? gcnStream : null);
                     status.ConnectClick = DoConnect;
-                    status.TypeUpdated = (s, t) =>
-                    {
-                        var p = AppPrefs.Instance.GetDevicePreferences(s.Info.DevicePath);
-                        string title = "";
-
-                        if (p != null && !string.IsNullOrWhiteSpace(p.nickname))
-                        {
-                            title = p.nickname;
-                        }
-                        else
-                        {
-                            title = t.ToString();
-                        }
-
-                        foreach (var tab in tabControl.Items)
-                        {
-                            if (tab is TabItem && (tab as TabItem).Content == s.Control)
-                            {
-                                ChangeIcon(tab as TabItem, t);
-                                ChangeTitle(tab as TabItem, title);
-                            }
-                        }
-                    };
-                    status.CloseTab = (s) =>
-                    {
-                        // Find associated tab, skip first as it is home
-                        for (int i = 1; i < tabControl.Items.Count; i++)
-                        {
-                            var tab = tabControl.Items[i];
-                            if (tab is TabItem && (tab as TabItem).Content == s.Control)
-                            {
-                                tabControl.Items.RemoveAt(i);
-                                break;
-                            }
-                        }
-                    };
-                    status.OnPrefsChange = (s, p) =>
-                    {
-                        if (!string.IsNullOrWhiteSpace(p.nickname))
-                        {
-                            foreach (var tab in tabControl.Items)
-                            {
-                                if (tab is TabItem && (tab as TabItem).Content == s.Control)
-                                {
-                                    ChangeTitle(tab as TabItem, p.nickname);
-                                }
-                            }
-                        }
-                    };
+                    status.TypeUpdated = (s, t) => mappingPage.RefreshDevices();
+                    status.CloseTab = (s) => mappingPage.RefreshDevices();
+                    status.OnPrefsChange = (s, p) => mappingPage.RefreshDevices();
                     status.OnRumbleSubscriptionChange = RumbleSettingsChanged;
+                    status.EditMappingRequested = ShowMapping;
+                    status.XboxTargetsChanged = (s) => SyncXboxControllers();
                     _availableDevices.Add(status);
-                    statusStack.Children.Add(status);
+                    controllersPage.AddDevice(status);
 
                     DevicePrefs devicePrefs = AppPrefs.Instance.GetDevicePreferences(info.DeviceID);
                     if (devicePrefs.autoConnect)
@@ -185,7 +182,8 @@ namespace WiinUPro
                     }
                 }
             }
-            
+
+            controllersPage.RefreshAll();
         }
 
         private void Device_RawInput(object sender, SharpDX.RawInput.RawInputEventArgs e)
@@ -202,391 +200,104 @@ namespace WiinUPro
                 {
                     if (status.Joy.Type == JoyControl.JoystickType.LeftJoyCon || status.Joy.Type == JoyControl.JoystickType.RightJoyCon)
                     {
-                        foreach (var item in tabControl.Items)
+                        foreach (var other in _availableDevices)
                         {
-                            if (item is TabItem && ((TabItem)item).Content is JoyControl)
+                            var jc = other.Joy;
+                            if (jc == null || jc == status.Joy || !jc.Connected || jc.associatedJoyCon != null) continue;
+
+                            if ((jc.Type == JoyControl.JoystickType.LeftJoyCon || jc.Type == JoyControl.JoystickType.RightJoyCon)
+                                && jc.Type != status.Joy.Type)
                             {
-                                var jc = ((JoyControl)((TabItem)item).Content);
-                                if (jc.associatedJoyCon == null)
-                                {
-                                    if ((jc.Type == JoyControl.JoystickType.LeftJoyCon || jc.Type == JoyControl.JoystickType.RightJoyCon)
-                                        && jc.Type != status.Joy.Type)
-                                    {
-                                        jc.AssociateJoyCon(status.Joy);
-                                        return;
-                                    }
-                                }
+                                jc.AssociateJoyCon(status.Joy);
+                                return;
                             }
                         }
                     }
                 }
 
-                var prefs = AppPrefs.Instance.GetDevicePreferences(status.Info.DeviceID);
-
-                // If connection to device succeeds add a tab
-                TabItem tab = new TabItem();
-                StackPanel stack = new StackPanel { Orientation = Orientation.Horizontal };
-                stack.Children.Add(new Image
-                {
-                    Source = status.Icon,
-                    Height = 12,
-                    Margin = new Thickness(0, 0, 4, 0),
-                    VerticalAlignment = VerticalAlignment.Center,
-                    HorizontalAlignment = HorizontalAlignment.Left
-                });
-
-                // Use the nickname if there is one
-                if (prefs != null && !string.IsNullOrWhiteSpace(prefs.nickname))
-                {
-                    stack.Children.Add(new TextBlock { Text = prefs.nickname });
-                }
-                else
-                {
-                    stack.Children.Add(new TextBlock { Text = status.nickname.Content.ToString() });
-                }
-
-                tab.Header = stack;
-                tab.Content = status.Control;
-                tabControl.Items.Add(tab);
+                mappingPage.RefreshDevices();
+                SyncXboxControllers();
             }
-            else if (!AppPrefs.Instance.suppressConnectionLost)
+            else if (!result && !AppPrefs.Instance.suppressConnectionLost)
             {
-                // Display message
-                MessageBox.Show(
-                    Globalization.Translate("Error_Connection"), 
-                    Globalization.Translate("Error_Failed"), 
+                MessageBox.Show(this,
+                    Globalization.Translate("Error_Connection"),
+                    Globalization.Translate("Error_Failed"),
                     MessageBoxButton.OK, MessageBoxImage.Exclamation);
             }
         }
 
-        /***********
-         * The strategy here is once the program launches, it will gather all controller paths
-         * and all saved information on each device and use what was saved about the device
-         * to help populate details on each tab. The users can click on each tab and then
-         * attempt to connect that controller then they are good to go.
-         */
-
-        private void AddController(object sender, MouseButtonEventArgs e)
+        /// <summary>
+        /// Plugs in every virtual Xbox controller a connected controller's mapping uses, and
+        /// unplugs the ones this window plugged in that nothing uses any more.
+        /// </summary>
+        public void SyncXboxControllers()
         {
-            // More testing
-            TabItem test = new TabItem();
-            var stack = new StackPanel() { Orientation = Orientation.Horizontal };
-            stack.Children.Add(new Image()
+            if (AppPrefs.Instance.autoCreateXboxController && XInputDirector.Access.Available)
             {
-                Source = new BitmapImage(new Uri("../Images/Icons/ProController_white_24.png", UriKind.Relative)),
-                Height = 12,
-                Margin = new Thickness(0, 0, 4, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Left
-            });
-            stack.Children.Add(new TextBlock() { Text = "DUMMY " + tabControl.Items.Count.ToString() });
-            test.Header = stack;
-            NintyControl nin = new NintyControl(new Shared.DeviceInfo() { DevicePath = "Dummy", Type = NintrollerLib.ControllerType.ProController });
-            nin.OnTypeChange += (NintrollerLib.ControllerType type) =>
-            {
-                Dispatcher.Invoke(new Action(() =>
+                var wanted = new HashSet<XInputDirector.XInput_Device>();
+                foreach (var device in _availableDevices)
                 {
-                    ((Image)stack.Children[0]).Source = new BitmapImage(new Uri("../Images/Icons/ProController_black_24.png", UriKind.Relative));
-                }));
-            };
-            test.Content = nin;
-            tabControl.Items.Insert(tabControl.Items.Count - 1, test);
-            tabControl.SelectedIndex = tabControl.Items.Count - 2;
-            nin.Connect();
-        }
-
-        private void ChangeIcon(TabItem target, NintrollerLib.ControllerType type)
-        {
-            string img = "ProController_black_24.png";
-
-            switch (type)
-            {
-                case NintrollerLib.ControllerType.ProController:
-                    img = "ProController_black_24.png";
-                    break;
-
-                case NintrollerLib.ControllerType.Wiimote:
-                    img = "wiimote_black_24.png";
-                    break;
-
-                case NintrollerLib.ControllerType.Nunchuk:
-                case NintrollerLib.ControllerType.NunchukB:
-                    img = "Wiimote+Nunchuck_black_24.png";
-                    break;
-
-                case NintrollerLib.ControllerType.ClassicController:
-                    img = "Classic_black_24.png";
-                    break;
-
-                case NintrollerLib.ControllerType.ClassicControllerPro:
-                    img = "ClassicPro_black_24.png";
-                    break;
-            }
-
-            var stack = target.Header as StackPanel;
-            if (stack != null && stack.Children.Count > 0 && stack.Children[0].GetType() == typeof(Image))
-            {
-                ((Image)stack.Children[0]).Source = new BitmapImage(new Uri("../Images/Icons/" + img, UriKind.Relative));
-            }
-        }
-
-        private void ChangeTitle(TabItem target, string name)
-        {
-            var stack = target.Header as StackPanel;
-            if (stack != null && stack.Children.Count > 1 && stack.Children[1].GetType() == typeof(TextBlock))
-            {
-                ((TextBlock)stack.Children[1]).Text = name;
-            }
-        }
-
-        #region Settings Options
-
-        private void settingAutoStart_Checked(object sender, RoutedEventArgs e)
-        {
-            AppPrefs.Instance.SetAutoStart(settingAutoStart.IsChecked ?? false);
-        }
-
-        private void settingStartMinimized_Checked(object sender, RoutedEventArgs e)
-        {
-            AppPrefs.Instance.startMinimized = settingStartMinimized.IsChecked ?? false;
-        }
-
-        private void settingExclusiveMode_Checked(object sender, RoutedEventArgs e)
-        {
-            //WinBtStream.OverrideSharingMode = settingExclusiveMode.IsChecked ?? false;
-            WinBtStream.OverrideSharingMode = true;
-            
-            if (settingExclusiveMode.IsChecked ?? false)
-            {
-                WinBtStream.OverridenFileShare = System.IO.FileShare.None;
-            }
-            else
-            {
-                WinBtStream.OverridenFileShare = System.IO.FileShare.ReadWrite;
-            }
-
-            AppPrefs.Instance.useExclusiveMode = settingExclusiveMode.IsChecked ?? false;
-        }
-
-        private void settingToshibaMode_Checked(object sender, RoutedEventArgs e)
-        {
-            WinBtStream.ForceToshibaMode = settingToshibaMode.IsChecked ?? false;
-            AppPrefs.Instance.useToshibaMode = WinBtStream.ForceToshibaMode;
-        }
-
-        private void settingSuppressLostConn_Checked(object sender, RoutedEventArgs e)
-        {
-            AppPrefs.Instance.suppressConnectionLost = settingSuppressLostConn.IsChecked ?? false;
-        }
-
-        private void settingAutoAddXInputDevices_Checked(object sender, RoutedEventArgs e)
-        {
-            AppPrefs.Instance.autoAddXInputDevices = settingAutoAddXInputDevices.IsChecked ?? false;
-            settingProfileQueuing.IsEnabled = settingAutoAddXInputDevices.IsChecked ?? false;
-        }
-
-        private void settingLanguage_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (AppPrefs.Instance.language != settingLanguage.SelectedIndex)
-            {
-                AppPrefs.Instance.language = settingLanguage.SelectedIndex;
-                Globalization.SetSelectedLanguage(settingLanguage.SelectedIndex);
-
-                // This will apply some translations but not all since some are created in code instead of being tagged on the xaml
-                Globalization.ApplyTranslations(this);
-                if (tabControl.Items.Count > 1)
-                {
-                    for (int i = 1; i < tabControl.Items.Count; ++i)
+                    if (device.Connected && device.Ninty != null)
                     {
-                        Globalization.ApplyTranslations(tabControl.Items[i] as DependencyObject);
+                        wanted.UnionWith(device.Ninty.XboxTargets());
                     }
                 }
 
-                MessageBox.Show(
-                    Globalization.Translate("Restart_Msg"),
-                    Globalization.Translate("Restart"),
-                    MessageBoxButton.OK);
-            }
-        }
+                foreach (var target in wanted)
+                {
+                    if (!XInputDirector.Access.IsConnected(target) && XInputDirector.Access.ConnectDevice(target))
+                    {
+                        _autoCreated.Add(target);
+                    }
+                }
 
-        private void settingMinimizeOnClose_Checked(object sender, RoutedEventArgs e)
-        {
-            AppPrefs.Instance.minimizeToTray = settingMinimizeOnClose.IsChecked ?? false;
-        }
-        private void settingProfileQueuing_Checked(object sender, RoutedEventArgs e)
-        {
-            AppPrefs.Instance.profileQueuing = settingProfileQueuing.IsChecked ?? false;
-        }
-
-        #endregion
-
-        private void SetXInputDeviceStatus(XInputDirector.XInput_Device device)
-        {
-            string status = Globalization.Translate("Status_Disconnected");
-
-            if (XInputDirector.Access.IsConnected(device))
-            {
-                status = Globalization.Translate("Status_Connected");
+                foreach (var target in _autoCreated.ToList())
+                {
+                    if (!wanted.Contains(target))
+                    {
+                        XInputDirector.Access.DisconnectDevice(target);
+                        _autoCreated.Remove(target);
+                    }
+                }
             }
 
-            status = Globalization.TranslateFormat("XInput_Device_Num", (int)device, status);
-
-            switch (device)
-            {
-                case XInputDirector.XInput_Device.Device_A:
-                    xlabel1.Content = status;
-                    break;
-                case XInputDirector.XInput_Device.Device_B:
-                    xlabel2.Content = status;
-                    break;
-                case XInputDirector.XInput_Device.Device_C:
-                    xlabel3.Content = status;
-                    break;
-                case XInputDirector.XInput_Device.Device_D:
-                    xlabel4.Content = status;
-                    break;
-            }
+            controllersPage.RefreshAll();
         }
 
+        /// <summary>Legacy "auto add XInput devices": follow the rumble subscriptions of a profile.</summary>
         public void RumbleSettingsChanged(DeviceStatus s, bool[] rumbleSubscriptions)
         {
             if (AppPrefs.Instance.autoAddXInputDevices)
             {
-                int n = 3;
-                for (; n > -1; n--)
+                int highest = -1;
+                for (int n = 3; n > -1; n--)
                 {
                     if (rumbleSubscriptions[n])
                     {
+                        highest = n;
                         break;
                     }
                 }
 
-                if (n > -1 && !XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_A))
+                for (int n = 0; n <= highest; n++)
                 {
-                    bool connected = false;
-                    for (int i = 0; i < 4; i++)
+                    var device = (XInputDirector.XInput_Device)(n + 1);
+                    if (!XInputDirector.Access.IsConnected(device))
                     {
-                        XInputDirector.Access.SetModifier(i);
-                        connected = XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_A);
-                        if (connected) break;
-                    }
-
-                    if (connected)
-                    {
-                        btnRemoveXinput.IsEnabled = true;
-                        xlabel1.Content = Globalization.TranslateFormat("XInput_Device_Num", "1", Globalization.Translate("Status_Auto"));
-                    }
-                }
-                if (n > 0 && !XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_B))
-                {
-                    if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_B))
-                    {
-                        xlabel2.Content = Globalization.TranslateFormat("XInput_Device_Num", "2", Globalization.Translate("Status_Auto"));
-                    }
-                }
-                if (n > 1 && !XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_C))
-                {
-                    if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_C))
-                    {
-                        xlabel3.Content = Globalization.TranslateFormat("XInput_Device_Num", "3", Globalization.Translate("Status_Auto"));
-                    }
-                }
-                if (n > 2 && !XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_D))
-                {
-                    if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_D))
-                    {
-                        btnAddXinput.IsEnabled = false;
-                        xlabel4.Content = Globalization.TranslateFormat("XInput_Device_Num", "4", Globalization.Translate("Status_Auto"));
+                        XInputDirector.Access.ConnectDevice(device);
                     }
                 }
             }
+
+            controllersPage.RefreshAll();
         }
 
-        private void btnAddXinput_Click(object sender, RoutedEventArgs e)
+        private void OpenSyncWindow()
         {
-            if (!XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_A))
-            {
-                bool connected = false;
-                for (int i = 0; i < 4; i++)
-                {
-                    XInputDirector.Access.SetModifier(i);
-                    connected = XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_A);
-                    if (connected) break;
-                }
-
-                if (connected)
-                {
-                    btnRemoveXinput.IsEnabled = true;
-                    xlabel1.Content = Globalization.TranslateFormat("XInput_Device_Num", "1", Globalization.Translate("Status_Connected"));
-                }
-            }
-            else if (!XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_B))
-            {
-                if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_B))
-                {
-                    xlabel2.Content = Globalization.TranslateFormat("XInput_Device_Num", "2", Globalization.Translate("Status_Connected"));
-                }
-            }
-            else if (!XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_C))
-            {
-                if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_C))
-                {
-                    xlabel3.Content = Globalization.TranslateFormat("XInput_Device_Num", "3", Globalization.Translate("Status_Connected"));
-                }
-            }
-            else if (!XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_D))
-            {
-                if (XInputDirector.Access.ConnectDevice(XInputDirector.XInput_Device.Device_D))
-                {
-                    btnAddXinput.IsEnabled = false;
-                    xlabel4.Content = Globalization.TranslateFormat("XInput_Device_Num", "4", Globalization.Translate("Status_Connected"));
-                }
-            }
-        }
-
-        private void btnRemoveXinput_Click(object sender, RoutedEventArgs e)
-        {
-            if (XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_D))
-            {
-                if (XInputDirector.Access.DisconnectDevice(XInputDirector.XInput_Device.Device_D))
-                {
-                    btnAddXinput.IsEnabled = true;
-                    xlabel4.Content = Globalization.TranslateFormat("XInput_Device_Num", "4", Globalization.Translate("Status_Disconnected"));
-                }
-            }
-            else if (XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_C))
-            {
-                if (XInputDirector.Access.DisconnectDevice(XInputDirector.XInput_Device.Device_C))
-                {
-                    xlabel3.Content = Globalization.TranslateFormat("XInput_Device_Num", "3", Globalization.Translate("Status_Disconnected"));
-                }
-            }
-            else if (XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_B))
-            {
-                if (XInputDirector.Access.DisconnectDevice(XInputDirector.XInput_Device.Device_B))
-                {
-                    xlabel2.Content = Globalization.TranslateFormat("XInput_Device_Num", "2", Globalization.Translate("Status_Disconnected"));
-                }
-            }
-            else if (XInputDirector.Access.IsConnected(XInputDirector.XInput_Device.Device_A))
-            {
-                if (XInputDirector.Access.DisconnectDevice(XInputDirector.XInput_Device.Device_A))
-                {
-                    btnRemoveXinput.IsEnabled = false;
-                    xlabel1.Content = Globalization.TranslateFormat("XInput_Device_Num", "1", Globalization.Translate("Status_Disconnected"));
-                }
-            }
-        }
-
-        private void btnSync_Click(object sender, RoutedEventArgs e)
-        {
-            Windows.SyncWindow sync = new Windows.SyncWindow();
+            var sync = new Windows.SyncWindow { Owner = this };
             sync.ShowDialog();
-            Refresh();
-        }
-
-        private void btnRefresh_Click(object sender, RoutedEventArgs e)
-        {
+            _lastRefreshTime = DateTime.MinValue;
             Refresh();
         }
 
@@ -594,77 +305,20 @@ namespace WiinUPro
         {
             Globalization.ApplyTranslations(this);
 
-            foreach (string language in Globalization.GetAvailableLanguages()) 
-            {
-                var languageBox = new ComboBoxItem
-                {
-                    Content = language
-                };
-                settingLanguage.Items.Add(languageBox);
-            }
-
-            settingLanguage.SelectedIndex = AppPrefs.Instance.language;
-
-            // Get the application version
             try
             {
                 Version version = System.Reflection.Assembly.GetEntryAssembly().GetName().Version;
-                versionLabel.Content = $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
+                versionLabel.Text = Globalization.TranslateFormat("Main_Version", $"{version.Major}.{version.Minor}.{version.Build}");
             }
             catch { }
 
-            // Check if auto start is enabled via registry
-            try
-            {
-                RegistryKey key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
-                settingAutoStart.IsChecked |= key.GetValue("WiinUPro") != null;
-            }
-            catch { }
+            settingsPage.Load();
 
-            // Check if auto start is enabled
-            settingAutoStart.IsChecked = AppPrefs.Instance.GetAutoStartSet();
-
-            // Check Suppress Connection Lost
-            settingSuppressLostConn.IsChecked = AppPrefs.Instance.suppressConnectionLost;
-
-            // Check Auto Add Xinput Devices
-            if (AppPrefs.Instance.autoAddXInputDevices)
-            {
-                settingAutoAddXInputDevices.IsChecked = true;
-                settingProfileQueuing.IsEnabled = true;
-            }
-
-            SetXInputDeviceStatus(XInputDirector.XInput_Device.Device_A);
-            SetXInputDeviceStatus(XInputDirector.XInput_Device.Device_B);
-            SetXInputDeviceStatus(XInputDirector.XInput_Device.Device_C);
-            SetXInputDeviceStatus(XInputDirector.XInput_Device.Device_D);
-
-            // Check Start Minimized
             if (AppPrefs.Instance.startMinimized)
             {
-                settingStartMinimized.IsChecked = true;
+                WindowState = WindowState.Minimized;
                 HideWindow();
             }
-
-            // Check Exclusive Mode
-            if (AppPrefs.Instance.useExclusiveMode)
-            {
-                settingExclusiveMode.IsChecked = true;
-                settingExclusiveMode_Checked(this, new RoutedEventArgs());
-            }
-
-            // Check Toshiba Mode
-            if (AppPrefs.Instance.useToshibaMode)
-            {
-                settingToshibaMode.IsChecked = true;
-                settingToshibaMode_Checked(this, new RoutedEventArgs());
-            }
-
-            // Check Minimize To System Tray
-            settingMinimizeOnClose.IsChecked = AppPrefs.Instance.minimizeToTray;
-
-            // Check Profile Queuing
-            settingProfileQueuing.IsChecked = AppPrefs.Instance.profileQueuing;
 
             Refresh();
         }
@@ -695,9 +349,7 @@ namespace WiinUPro
 
         public void HideWindow()
         {
-            // Currently only minimizing if option is selected.
-            // Users may not want to have it minimize to tray all the time.
-            // Contemplating if minimize on close should be another option or not...
+            // Only hide to the tray if that option is on; otherwise a normal minimize.
             if (AppPrefs.Instance.minimizeToTray)
             {
                 trayIcon.Visibility = Visibility.Visible;
@@ -710,6 +362,7 @@ namespace WiinUPro
             trayIcon.Visibility = Visibility.Hidden;
             Show();
             WindowState = WindowState.Normal;
+            Activate();
         }
 
         protected override void OnSourceInitialized(EventArgs e)
@@ -750,6 +403,6 @@ namespace WiinUPro
             return true;
         }
 
-        public event EventHandler CanExecuteChanged;
+        public event EventHandler CanExecuteChanged { add { } remove { } }
     }
 }

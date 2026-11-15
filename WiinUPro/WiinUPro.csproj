@@ -13,6 +13,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- WPF0001: the Fluent (Windows 11) theme / ThemeMode API is still flagged experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
@@ -56,6 +58,25 @@
     </Compile>
     <Compile Include="Assignments\MouseAbsoluteAssignment.cs" />
     <Compile Include="DevicePrefs.cs" />
+    <Compile Include="Controls\MappingText.cs" />
+    <Page Include="Views\ControllersPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\ControllersPage.xaml.cs">
+      <DependentUpon>ControllersPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\MappingPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\MappingPage.xaml.cs">
+      <DependentUpon>MappingPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\SettingsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\SettingsPage.xaml.cs">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Controls\GameCubeControl.xaml.cs">
       <DependentUpon>GameCubeControl.xaml</DependentUpon>
     </Compile>

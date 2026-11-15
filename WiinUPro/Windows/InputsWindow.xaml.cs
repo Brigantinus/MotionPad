@@ -402,7 +402,7 @@ namespace WiinUPro
                         VerticalContentAlignment = VerticalAlignment.Center,
                         Width = 136,
                         FontWeight = FontWeights.Bold,
-                        Foreground = FindResource("TextHeader") as SolidColorBrush
+                        Foreground = FindResource("TextFillColorPrimaryBrush") as Brush
                     };
 
                     var pos = new Button()
@@ -476,7 +476,7 @@ namespace WiinUPro
                         VerticalContentAlignment = VerticalAlignment.Center,
                         Width = 32,
                         FontWeight = FontWeights.Bold,
-                        Foreground = FindResource("TextHeader") as SolidColorBrush
+                        Foreground = FindResource("TextFillColorPrimaryBrush") as Brush
                     };
 
                     var up = new Button()

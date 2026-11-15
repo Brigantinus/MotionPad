@@ -3,38 +3,54 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:WiinUPro.Windows"
         mc:Ignorable="d"
-        Title="Device Properties" Height="345" Width="327" MinHeight="300" MinWidth="240" Background="{StaticResource BackgroundMain}" Uid="Properties_Title" Loaded="Window_Loaded">
-    <Grid Background="{StaticResource BackgroundSub}" Margin="10">
-        <Button x:Name="acceptBtn" Content="Accept" HorizontalAlignment="Right" Margin="0,0,10,10" Width="76" Click="acceptBtn_Click" Height="24" VerticalAlignment="Bottom" Style="{StaticResource AcceptButton}" Uid="Button_Accept"/>
-        <Button x:Name="cancelBtn" Content="Cancel" Margin="10,0,0,10" Click="cancelBtn_Click" Height="22" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="75" Style="{StaticResource WarningButton}" Uid="Button_Cancel"/>
-        <Label x:Name="deviceID" Content="" Margin="0,-6,-1,0" VerticalAlignment="Top" FontSize="8" Foreground="{DynamicResource TextBody}"/>
-        <Label x:Name="labelNickname" Content="Nickname:" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource TextHeader}" Uid="Properties_Nickname"/>
-        <TextBox x:Name="nickname" Height="23" Margin="10,36,10,0" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Foreground="#FF444444"/>
-        <CheckBox x:Name="autoConnect" Content="Auto Connect" Margin="0,16,10,0" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Uid="Properties_Auto_Connect"/>
-        <Label x:Name="labelDefaultProfile" Content="Default Profile:" HorizontalAlignment="Left" Margin="10,63,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource TextHeader}" Uid="Properties_Profile"/>
-        <TextBox x:Name="defaultProfile" Height="23" Margin="10,89,10,0" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Foreground="#FF444444"/>
-        <Button x:Name="btnDefaultProfile" Content=". . ." HorizontalAlignment="Right" Margin="0,66,10,0" VerticalAlignment="Top" Width="32" Style="{StaticResource BasicButton}" Click="btnDefaultProfile_Click"/>
-        <Label x:Name="labelDefaultCalibrations" Content="Default Calibrations:" HorizontalAlignment="Left" Margin="10,195,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource TextHeader}" Uid="Properties_Calibrations"/>
-        <ScrollViewer x:Name="calibrationViewer" Margin="10,221,10,39" VerticalScrollBarVisibility="Auto">
-            <StackPanel Orientation="Vertical" x:Name="calibrationWrap">
+        Title="Device Properties" Width="440" SizeToContent="Height" MinWidth="360" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Uid="Properties_Title" Loaded="Window_Loaded">
+    <DockPanel Margin="20,12,20,16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="cancelBtn" Content="Cancel" MinWidth="90" Click="cancelBtn_Click" Margin="0,0,8,0" Uid="Button_Cancel"/>
+            <Button x:Name="acceptBtn" Content="Accept" MinWidth="90" Click="acceptBtn_Click" Style="{StaticResource AccentButtonStyle}" Uid="Button_Accept" IsDefault="True"/>
+        </StackPanel>
+
+        <StackPanel>
+            <Label x:Name="deviceID" Content="" Padding="0" FontSize="10" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,0,12"/>
+
+            <Label x:Name="labelNickname" Content="Nickname" Padding="0" Margin="0,0,0,4" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Properties_Nickname"/>
+            <TextBox x:Name="nickname" Text="" Margin="0,0,0,12"/>
+
+            <CheckBox x:Name="autoConnect" Content="Connect automatically" Margin="0,0,0,12" Uid="Properties_Auto_Connect"/>
+
+            <Label x:Name="labelDefaultProfile" Content="Default profile" Padding="0" Margin="0,0,0,4" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Properties_Profile"/>
+            <DockPanel Margin="0,0,0,12">
+                <Button x:Name="btnDefaultProfile" DockPanel.Dock="Right" Content="Browse…" Uid="Properties_Browse" Margin="8,0,0,0" Click="btnDefaultProfile_Click"/>
+                <TextBox x:Name="defaultProfile" Text=""/>
+            </DockPanel>
+
+            <StackPanel x:Name="extensionSection">
+                <Label x:Name="labelExtProfile" Content="Profile for a specific extension" Padding="0" Margin="0,0,0,4" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Properties_Extension_Profile"/>
+                <ComboBox x:Name="comboExtProfile" SelectedIndex="0" MinWidth="200" HorizontalAlignment="Left" Margin="0,0,0,6" SelectionChanged="comboExtProfSelect_SelectionChanged">
+                    <ComboBoxItem Content="No Extension" Uid="Properties_Extension_None"/>
+                    <ComboBoxItem Content="Nunchuk"/>
+                    <ComboBoxItem Content="Classic Controller"/>
+                    <ComboBoxItem Content="Classic Controller Pro"/>
+                    <ComboBoxItem Content="Guitar"/>
+                    <ComboBoxItem Content="Taiko Drum"/>
+                </ComboBox>
+                <DockPanel Margin="0,0,0,12">
+                    <Button x:Name="btnExtProfile" DockPanel.Dock="Right" Content="Browse…" Uid="Properties_Browse" Margin="8,0,0,0" Click="btnExtProfile_Click"/>
+                    <TextBox x:Name="extProfile" Text=""/>
+                </DockPanel>
             </StackPanel>
-        </ScrollViewer>
-        <ComboBox x:Name="comboExtProfile" Margin="12,140,0,0" VerticalAlignment="Top" SelectedIndex="0" Height="24" HorizontalAlignment="Left" Width="146" SelectionChanged="comboExtProfSelect_SelectionChanged">
-            <ComboBoxItem Content="No Extension" Uid="Properties_Extension_None"/>
-            <ComboBoxItem Content="Nunchuk"/>
-            <ComboBoxItem Content="Classic Controller"/>
-            <ComboBoxItem Content="Classic Controller Pro"/>
-            <ComboBoxItem Content="Guitar"/>
-            <ComboBoxItem Content="Taiko Drum"/>
-        </ComboBox>
-        <Label x:Name="labelExtProfile" Content="Extension Specific Profile:" HorizontalAlignment="Left" Margin="10,114,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource TextHeader}" Uid="Properties_Extension_Profile"/>
-        <TextBox x:Name="extProfile" Height="23" Margin="10,167,10,0" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Foreground="#FF444444"/>
-        <Label x:Name="labelGyroSensitivity" Content="Gyro Sensitivity:" HorizontalAlignment="Left" Margin="10,114,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource TextHeader}" Uid="Properties_Gyro_Sensitivity" Visibility="Collapsed"/>
-        <Label x:Name="gyroSensitivityValue" Content="" HorizontalAlignment="Right" Margin="0,114,10,0" VerticalAlignment="Top" Foreground="{DynamicResource TextBody}" Visibility="Collapsed"/>
-        <Slider x:Name="gyroSensitivity" Margin="12,140,12,0" VerticalAlignment="Top" Height="22" Minimum="50" Maximum="1000" TickFrequency="10" IsSnapToTickEnabled="True" SmallChange="10" LargeChange="50" IsDirectionReversed="True" ValueChanged="gyroSensitivity_ValueChanged" Visibility="Collapsed"
-                ToolTip="Rotation speed that gives full right-stick deflection. Slide right for a faster camera (fewer degrees/sec needed), left for slower. Double-click to reset." MouseDoubleClick="gyroSensitivity_MouseDoubleClick"/>
-        <Button x:Name="btnExtProfile" Content=". . ." HorizontalAlignment="Right" Margin="0,144,10,0" VerticalAlignment="Top" Width="32" Style="{StaticResource BasicButton}" Click="btnExtProfile_Click"/>
-    </Grid>
+
+            <!-- Gyro sensitivity moved to the controller card / Mapping page; kept (hidden) for the code-behind -->
+            <Label x:Name="labelGyroSensitivity" Visibility="Collapsed" Uid="Properties_Gyro_Sensitivity"/>
+            <Label x:Name="gyroSensitivityValue" Visibility="Collapsed"/>
+            <Slider x:Name="gyroSensitivity" Visibility="Collapsed" Minimum="50" Maximum="1000" ValueChanged="gyroSensitivity_ValueChanged" MouseDoubleClick="gyroSensitivity_MouseDoubleClick"/>
+
+            <Label x:Name="labelDefaultCalibrations" Content="Default calibrations" Padding="0" Margin="0,0,0,4" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Properties_Calibrations"/>
+            <ScrollViewer x:Name="calibrationViewer" MaxHeight="140" VerticalScrollBarVisibility="Auto">
+                <StackPanel Orientation="Vertical" x:Name="calibrationWrap" />
+            </ScrollViewer>
+        </StackPanel>
+    </DockPanel>
 </Window>

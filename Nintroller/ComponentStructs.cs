@@ -265,9 +265,15 @@ namespace NintrollerLib
             YawSpeed = RollSpeed = PitchSpeed = 0;
         }
 
-        public float NormalizedYaw { get { return Normalize(YawSpeed); } }
+        /// <summary>Fraction (0..0.9) of the normalized range ignored around zero; the rest is rescaled to 0..1.</summary>
+        public double deadzone;
+
+        /// <summary>Flip the sign of the yaw (left/right) or pitch (up/down) output.</summary>
+        public bool invertYaw, invertPitch;
+
+        public float NormalizedYaw { get { return Normalize(invertYaw ? -YawSpeed : YawSpeed); } }
         public float NormalizedRoll { get { return Normalize(RollSpeed); } }
-        public float NormalizedPitch { get { return Normalize(PitchSpeed); } }
+        public float NormalizedPitch { get { return Normalize(invertPitch ? -PitchSpeed : PitchSpeed); } }
 
         private float Normalize(double speed)
         {
@@ -276,6 +282,13 @@ namespace NintrollerLib
 
             if (n > 1.0) n = 1.0;
             if (n < -1.0) n = -1.0;
+
+            double dz = Math.Min(Math.Max(deadzone, 0), 0.9);
+            if (dz > 0)
+            {
+                double magnitude = Math.Abs(n);
+                n = magnitude <= dz ? 0 : Math.Sign(n) * (magnitude - dz) / (1 - dz);
+            }
 
             return (float)n;
         }

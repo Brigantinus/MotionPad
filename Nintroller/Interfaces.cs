@@ -35,6 +35,10 @@ namespace NintrollerLib
     public interface IGyroSensitivity
     {
         double GyroMaxDegreesPerSecond { get; set; }
+        double GyroDeadzone { get; set; }
+        bool GyroInvertYaw { get; set; }
+        bool GyroInvertPitch { get; set; }
+        bool IsGyroCalibrated { get; }
     }
 
     // TODO: I likely don't need this interface. Also clashes with IR

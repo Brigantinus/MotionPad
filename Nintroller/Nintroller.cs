@@ -465,6 +465,42 @@ namespace NintrollerLib
             }
         }
 
+        private double _gyroDeadzone;
+        private bool _gyroInvertYaw, _gyroInvertPitch;
+
+        /// <summary>Fraction (0..0.9) of the gyro's normalized range treated as zero.</summary>
+        public double GyroDeadzone
+        {
+            get { return _gyroDeadzone; }
+            set { _gyroDeadzone = Math.Min(Math.Max(value, 0), 0.9); ApplyGyroSensitivity(); }
+        }
+
+        /// <summary>Flip the gyro's left/right output.</summary>
+        public bool GyroInvertYaw
+        {
+            get { return _gyroInvertYaw; }
+            set { _gyroInvertYaw = value; ApplyGyroSensitivity(); }
+        }
+
+        /// <summary>Flip the gyro's up/down output.</summary>
+        public bool GyroInvertPitch
+        {
+            get { return _gyroInvertPitch; }
+            set { _gyroInvertPitch = value; ApplyGyroSensitivity(); }
+        }
+
+        /// <summary>True when a Motion Plus is active and its at-rest baseline has been measured.</summary>
+        public bool GyroCalibrated
+        {
+            get { return (_state as IGyroSensitivity)?.IsGyroCalibrated ?? false; }
+        }
+
+        /// <summary>True when the current state includes a Motion Plus gyro.</summary>
+        public bool HasGyro
+        {
+            get { return _state is IGyroSensitivity; }
+        }
+
         private void ApplyGyroSensitivity()
         {
             // _state holds a boxed struct, so setting through the interface mutates the live state.
@@ -472,6 +508,9 @@ namespace NintrollerLib
             if (gyroState != null)
             {
                 gyroState.GyroMaxDegreesPerSecond = _gyroMaxDegreesPerSecond;
+                gyroState.GyroDeadzone = _gyroDeadzone;
+                gyroState.GyroInvertYaw = _gyroInvertYaw;
+                gyroState.GyroInvertPitch = _gyroInvertPitch;
             }
         }
 

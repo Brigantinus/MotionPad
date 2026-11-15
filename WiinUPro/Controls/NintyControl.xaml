@@ -11,18 +11,20 @@
             when disconnect is pressed remove this tab 
             Add calibrate button
         -->
-        <Button x:Name="btnDisconnect" Content="Disconnect" HorizontalAlignment="Left" Margin="9,30,0,0" VerticalAlignment="Top" Click="btnDisconnect_Click" Style="{StaticResource WarningButton}" Uid="Controller_Disconnect" MinWidth="75" Height="20"/>
-        <Button x:Name="btnSave" Content="Save Profile" Margin="0,5,90,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnSave_Click" Style="{StaticResource AcceptButton}" Uid="Controller_Save_Profile" MinWidth="75" Height="20"/>
-        <Button x:Name="btnLoad" Content="Load Profile" Margin="0,5,10,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnLoad_Click" Style="{StaticResource CautionButton}" Uid="Controller_Load_Profile" MinWidth="75" Height="20"/>
-        <Button x:Name="btnAddRumble" Content="+/- Rumble" Margin="0,30,90,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnAddRumble_Click" Style="{StaticResource BasicButton}" Uid="Controller_Rumble" MinWidth="75" Height="20"/>
-        <Button x:Name="btnPrefs" Content="Options" Margin="0,30,10,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnPrefs_Click" Style="{StaticResource BasicButton}" Uid="Controller_Options" MinWidth="75" Height="20"/>
-        <Viewbox x:Name="_view" Margin="0,62,-0.5,0" />
-        <Label Content="Shift State" HorizontalAlignment="Left" Margin="10,2,0,0" VerticalAlignment="Top" Width="74" Foreground="{StaticResource TextHeader}" FontWeight="Bold" Uid="Controller_Shift_State"/>
-        <ComboBox x:Name="dropShift" HorizontalAlignment="Left" Margin="89,0,0,0" VerticalAlignment="Top" SelectedIndex="0" Padding="0,3,5,3" Width="76" SelectionChanged="dropShift_SelectionChanged">
-            <MenuItem Header="None" Padding="-24,0,0,0" IsHitTestVisible="False" Uid="Shift_None"/>
-            <MenuItem Foreground="#ab1b1b" Header="Red" Padding="-24,0,0,0" IsHitTestVisible="False" Uid="Shift_1"/>
-            <MenuItem Foreground="#441da1" Header="Blue" Padding="-24,0,0,0" IsHitTestVisible="False" Uid="Shift_2"/>
-            <MenuItem Foreground="#174d1a" Header="Green" Padding="-24,0,0,0" IsHitTestVisible="False" Uid="Shift_3"/>
+        <Button x:Name="btnDisconnect" Visibility="Collapsed" Content="Disconnect" HorizontalAlignment="Left" Margin="9,30,0,0" VerticalAlignment="Top" Click="btnDisconnect_Click" Style="{StaticResource WarningButton}" Uid="Controller_Disconnect" MinWidth="75" Height="20"/>
+        <Button x:Name="btnSave" Visibility="Collapsed" Content="Save Profile" Margin="0,5,90,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnSave_Click" Style="{StaticResource AcceptButton}" Uid="Controller_Save_Profile" MinWidth="75" Height="20"/>
+        <Button x:Name="btnLoad" Visibility="Collapsed" Content="Load Profile" Margin="0,5,10,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnLoad_Click" Style="{StaticResource CautionButton}" Uid="Controller_Load_Profile" MinWidth="75" Height="20"/>
+        <!-- Rumble and Options now live on the Mapping page / controller card -->
+        <Button x:Name="btnAddRumble" Visibility="Collapsed" Content="+/- Rumble" Click="btnAddRumble_Click" Uid="Controller_Rumble"/>
+        <Button x:Name="btnPrefs" Visibility="Collapsed" Content="Options" Click="btnPrefs_Click" Uid="Controller_Options"/>
+        <Viewbox x:Name="_view" Margin="0,48,0,0" />
+        <TextBlock Text="Shift state" HorizontalAlignment="Left" Margin="8,9,0,0" VerticalAlignment="Top" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" Uid="Controller_Shift_State"/>
+        <ComboBox x:Name="dropShift" Uid="Controller_Shift_Dropdown" HorizontalAlignment="Left" Margin="96,0,0,0" VerticalAlignment="Top" SelectedIndex="0" MinWidth="130" SelectionChanged="dropShift_SelectionChanged"
+                  AutomationProperties.Name="Shift state" ToolTip="Shift states let one button switch the whole mapping to another layer">
+            <ComboBoxItem Content="None" Uid="Shift_None"/>
+            <ComboBoxItem Foreground="#E5534B" Content="Red" Uid="Shift_1"/>
+            <ComboBoxItem Foreground="#6E8EF5" Content="Blue" Uid="Shift_2"/>
+            <ComboBoxItem Foreground="#3FAF6A" Content="Green" Uid="Shift_3"/>
         </ComboBox>
         <Grid.ContextMenu>
             <ContextMenu x:Name="subMenu">

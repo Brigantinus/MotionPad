@@ -72,6 +72,13 @@ namespace WiinUPro
         public bool minimizeToTray;
         public bool profileQueuing;
         public int language;
+        /// <summary>
+        /// When a controller connects, plug in the virtual Xbox controller(s) its mapping targets,
+        /// and unplug them again when it disconnects (unless another controller still uses them).
+        /// New field (default on) rather than reusing autoAddXInputDevices, whose old meaning
+        /// (follow rumble subscriptions) is kept as-is for existing profiles.
+        /// </summary>
+        public bool autoCreateXboxController = true;
 
         public static string ToFileName(string text)
         {

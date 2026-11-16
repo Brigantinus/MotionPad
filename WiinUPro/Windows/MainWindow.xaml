@@ -63,6 +63,20 @@
                 <views:ControllersPage x:Name="controllersPage" />
                 <views:MappingPage x:Name="mappingPage" Visibility="Collapsed" />
                 <views:SettingsPage x:Name="settingsPage" Visibility="Collapsed" />
+
+                <!-- Pages that replace the old pop-up dialogs (device properties, rumble, sync, ...) -->
+                <Grid x:Name="subPageHost" Visibility="Collapsed">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="28,20,36,12">
+                            <Button x:Name="subPageBack" DockPanel.Dock="Left" Style="{StaticResource SubtleButton}" Click="SubPageBack_Click"
+                                    AutomationProperties.Name="Back" Margin="0,0,10,0" Padding="10,8">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE72B;" />
+                            </Button>
+                            <TextBlock x:Name="subPageTitle" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ContentPresenter x:Name="subPageContent" />
+                    </DockPanel>
+                </Grid>
             </Grid>
         </Border>
     </Grid>

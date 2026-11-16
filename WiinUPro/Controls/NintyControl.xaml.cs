@@ -747,23 +747,24 @@ namespace WiinUPro
 
         private void btnAddRumble_Click(object sender, RoutedEventArgs e)
         {
-            var win = new Windows.RumbleWindow(_rumbleSubscriptions);
-            win.ShowDialog();
-
-            for (byte i = 0; i < 4; i++)
+            var page = new Views.RumblePage(_rumbleSubscriptions);
+            page.Open(() =>
             {
-                if (win.Result[i])
+                for (byte i = 0; i < 4; i++)
                 {
-                    XInputDirector.Access.SubscribeToRumble((XInputDirector.XInput_Device)(i + 1), ApplyRumble);
+                    if (page.Result[i])
+                    {
+                        XInputDirector.Access.SubscribeToRumble((XInputDirector.XInput_Device)(i + 1), ApplyRumble);
+                    }
+                    else if (_rumbleSubscriptions[i])
+                    {
+                        XInputDirector.Access.UnSubscribeToRumble((XInputDirector.XInput_Device)(i + 1), ApplyRumble);
+                    }
                 }
-                else if (_rumbleSubscriptions[i])
-                {
-                    XInputDirector.Access.UnSubscribeToRumble((XInputDirector.XInput_Device)(i + 1), ApplyRumble);
-                }
-            }
 
-            _rumbleSubscriptions = win.Result;
-            OnRumbleSubscriptionChange?.Invoke(_rumbleSubscriptions);
+                _rumbleSubscriptions = page.Result;
+                OnRumbleSubscriptionChange?.Invoke(_rumbleSubscriptions);
+            });
         }
 
         private void btnPrefs_Click(object sender, RoutedEventArgs e)
@@ -778,17 +779,14 @@ namespace WiinUPro
                 };
             }
 
-            var win = new Windows.DevicePrefsWindow(prefs, _nintroller.Type) { Owner = Window.GetWindow(this) ?? Application.Current.MainWindow };
-            win.ShowDialog();
-
-            if (win.DoSave)
+            var page = new Views.DevicePrefsPage(prefs, _nintroller.Type);
+            page.Open(() =>
             {
-                AppPrefs.Instance.SaveDevicePrefs(win.Preferences);
-                _nintroller.GyroMaxDegreesPerSecond = win.Preferences.gyroMaxDegreesPerSecond;
-                OnPrefsChange?.Invoke(win.Preferences);
-            }
-
-            win = null;
+                if (!page.DoSave) return;
+                AppPrefs.Instance.SaveDevicePrefs(page.Preferences);
+                _nintroller.GyroMaxDegreesPerSecond = page.Preferences.gyroMaxDegreesPerSecond;
+                OnPrefsChange?.Invoke(page.Preferences);
+            });
         }
 
         private void AssignMenu_Click(object sender, RoutedEventArgs e)

@@ -65,9 +65,8 @@ namespace WiinUPro
         {
             if (controllersPage == null || mappingPage == null || settingsPage == null) return; // during InitializeComponent
 
-            controllersPage.Visibility = navControllers.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-            mappingPage.Visibility = navMapping.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-            settingsPage.Visibility = navSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            CancelSubPages();
+            UpdatePageVisibility();
         }
 
         public void ShowMapping(DeviceStatus device)
@@ -218,11 +217,83 @@ namespace WiinUPro
 
         private void OpenSyncWindow()
         {
-            var sync = new Windows.SyncWindow { Owner = this };
-            sync.ShowDialog();
-            _lastRefreshTime = DateTime.MinValue;
-            Refresh();
+            new Views.SyncPage().Open(() =>
+            {
+                _lastRefreshTime = DateTime.MinValue;
+                Refresh();
+            });
         }
+
+        #region Sub pages (in-window replacement for pop-up dialogs)
+
+        /// <summary>Shows the page selected in the navigation rail, unless a sub page is open on top of it.</summary>
+        private void UpdatePageVisibility()
+        {
+            bool none = _subPages.Count == 0;
+            controllersPage.Visibility = none && navControllers.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            mappingPage.Visibility = none && navMapping.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            settingsPage.Visibility = none && navSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            subPageHost.Visibility = none ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private readonly Stack<InlinePage> _subPages = new Stack<InlinePage>();
+
+        public void ShowSubPage(InlinePage page)
+        {
+            _subPages.Push(page);
+            ShowTopSubPage();
+        }
+
+        public void CloseSubPage(InlinePage page)
+        {
+            if (_subPages.Count > 0 && _subPages.Peek() == page) _subPages.Pop();
+            ShowTopSubPage();
+        }
+
+        private void ShowTopSubPage()
+        {
+            if (_subPages.Count == 0)
+            {
+                subPageContent.Content = null;
+                UpdatePageVisibility();
+                return;
+            }
+
+            var top = _subPages.Peek();
+            subPageTitle.Text = Globalization.Translate(top.TitleKey);
+            subPageContent.Content = top;
+            UpdatePageVisibility();
+        }
+
+        /// <summary>Cancels every open sub page (used when the user navigates elsewhere).</summary>
+        private void CancelSubPages()
+        {
+            while (_subPages.Count > 0)
+            {
+                int before = _subPages.Count;
+                _subPages.Peek().OnCancelRequested();
+                if (_subPages.Count >= before) _subPages.Pop(); // page did not close itself
+            }
+            ShowTopSubPage();
+        }
+
+        private void SubPageBack_Click(object sender, RoutedEventArgs e)
+        {
+            if (_subPages.Count > 0) _subPages.Peek().OnCancelRequested();
+        }
+
+        protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Escape && _subPages.Count > 0)
+            {
+                _subPages.Peek().OnCancelRequested();
+                e.Handled = true;
+                return;
+            }
+            base.OnPreviewKeyDown(e);
+        }
+
+        #endregion
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {

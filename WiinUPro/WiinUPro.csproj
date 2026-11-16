@@ -42,6 +42,25 @@
     <Page Include="Views\ControllersPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Compile Include="Controls\InlinePage.cs" />
+    <Page Include="Views\DevicePrefsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\DevicePrefsPage.xaml.cs">
+      <DependentUpon>DevicePrefsPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\RumblePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\RumblePage.xaml.cs">
+      <DependentUpon>RumblePage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\SyncPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\SyncPage.xaml.cs">
+      <DependentUpon>SyncPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\ControllersPage.xaml.cs">
       <DependentUpon>ControllersPage.xaml</DependentUpon>
     </Compile>
@@ -60,17 +79,8 @@
     <Compile Include="Windows\DebugDeviceWindow.xaml.cs">
       <DependentUpon>DebugDeviceWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Windows\DevicePrefsWindow.xaml.cs">
-      <DependentUpon>DevicePrefsWindow.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Windows\IRCalibrationWindow.xaml.cs">
       <DependentUpon>IRCalibrationWindow.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Windows\RumbleWindow.xaml.cs">
-      <DependentUpon>RumbleWindow.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Windows\SyncWindow.xaml.cs">
-      <DependentUpon>SyncWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\TriggerCalibrationWindow.xaml.cs">
       <DependentUpon>TriggerCalibrationWindow.xaml</DependentUpon>
@@ -97,10 +107,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\DebugDeviceWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Windows\DevicePrefsWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -164,14 +170,6 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Page Include="Windows\RumbleWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Windows\SyncWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Windows\TriggerCalibrationWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

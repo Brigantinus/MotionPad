@@ -392,13 +392,13 @@ namespace WiinUPro
 
             var prefs = Prefs;
             if (prefs == null) return;
-            var win = new Windows.DevicePrefsWindow(prefs) { Owner = Window.GetWindow(this) };
-            win.ShowDialog();
-            if (win.DoSave)
+            var page = new Views.DevicePrefsPage(prefs);
+            page.Open(() =>
             {
-                AppPrefs.Instance.SaveDevicePrefs(win.Preferences);
-                Ninty_OnPrefsChange(win.Preferences);
-            }
+                if (!page.DoSave) return;
+                AppPrefs.Instance.SaveDevicePrefs(page.Preferences);
+                Ninty_OnPrefsChange(page.Preferences);
+            });
         }
 
         private void debug_Click(object sender, RoutedEventArgs e)

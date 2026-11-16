@@ -267,6 +267,16 @@ namespace WiinUPro
             ShowWindow();
         }
 
+        /// <summary>Shows a Windows notification (balloon) from the tray icon. Only while the window is hidden to the tray;
+        /// otherwise the controller cards already show the state.</summary>
+        public void ShowTrayNotification(string title, string text)
+        {
+            if (trayIcon.Visibility == Visibility.Visible)
+            {
+                trayIcon.ShowBalloonTip(title, text, Hardcodet.Wpf.TaskbarNotification.BalloonIcon.Warning);
+            }
+        }
+
         public void HideWindow()
         {
             // Only hide to the tray if that option is on; otherwise a normal minimize.

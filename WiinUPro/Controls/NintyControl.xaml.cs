@@ -508,10 +508,12 @@ namespace WiinUPro
         #region Nintroller Events
         private void _nintroller_LowBattery(object sender, LowBatteryEventArgs e)
         {
-            // Indicate that this controller's battery is low
-            System.Speech.Synthesis.SpeechSynthesizer s = new System.Speech.Synthesis.SpeechSynthesizer();
-            s.SelectVoiceByHints(System.Speech.Synthesis.VoiceGender.Female);
-            s.SpeakAsync("Low Battery");
+            // Warn the user; the controller card also shows the low battery state.
+            var name = DeviceStatus.FriendlyName(_nintroller.Type);
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                MainWindow.Instance?.ShowTrayNotification(Globalization.Translate("Warning_Battery_Low"), name);
+            }));
         }
 
         private void _nintroller_Disconnected(object sender, DisconnectedEventArgs e)

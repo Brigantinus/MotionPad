@@ -327,6 +327,8 @@ namespace WiinUPro
                     var device = Ninty.Device;
                     var parts = new[] { ExtensionText(device.Type), BatteryText(device.BatteryLevel) };
                     details.Text = string.Join(" · ", parts.Where(p => !string.IsNullOrEmpty(p)));
+                    bool lowBattery = device.BatteryLevel == BatteryStatus.Low || device.BatteryLevel == BatteryStatus.VeryLow;
+                    details.SetResourceReference(TextBlock.ForegroundProperty, lowBattery ? "SystemFillColorCriticalBrush" : "TextFillColorSecondaryBrush");
 
                     // Plays as
                     playsAsRow.Visibility = Visibility.Visible;

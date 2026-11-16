@@ -2,7 +2,6 @@
 {
     public enum ControllerType : long
     {
-        Other                = -2,              // Some other Nintendo, non-Wii device
         Unknown              = -1,              // not yet determined
         Wiimote              = 0x000000000000,  // Wiimote, no extension
         ProController        = 0x0000A4200120,  // Wii U Pro Controller

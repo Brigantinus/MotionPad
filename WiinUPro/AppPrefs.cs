@@ -214,7 +214,7 @@ namespace WiinUPro
                 {
                     if (key.GetValue("WiinUPro") == null)
                     {
-                        key.SetValue("WiinUPro", (new Uri(System.Reflection.Assembly.GetEntryAssembly().CodeBase)).LocalPath);
+                        key.SetValue("WiinUPro", Environment.ProcessPath);
                     }
                 }
                 else
@@ -231,7 +231,7 @@ namespace WiinUPro
                         IShellLink link = (IShellLink)new ShellLink();
 
                         link.SetDescription("WiinUPro");
-                        link.SetPath(new Uri(System.Reflection.Assembly.GetEntryAssembly().CodeBase).LocalPath);
+                        link.SetPath(Environment.ProcessPath);
 
                         IPersistFile file = (IPersistFile)link;
                         file.Save(Path.Combine(startupDir, "WiinUPro.lnk"), false);

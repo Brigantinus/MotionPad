@@ -1372,12 +1372,16 @@ namespace NintrollerLib
                             // let's try not including the sender
                             StateUpdate(null, arg);
                         }
+                        #if DEBUG
                         catch (Exception ex)
                         {
-#if DEBUG
                             Debug.WriteLine("State Update Exception: " + ex.Message);
-#endif
                         }
+#else
+                        catch (Exception)
+                        {
+                        }
+#endif
                     }
                     break;
                 #endregion

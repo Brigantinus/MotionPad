@@ -93,7 +93,7 @@ namespace WiinUPro
                     return false;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 output = default(T);
                 return false;

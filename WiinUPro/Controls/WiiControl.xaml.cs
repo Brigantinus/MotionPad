@@ -13,7 +13,9 @@ namespace WiinUPro
     /// </summary>
     public partial class WiiControl : BaseControl, INintyControl
     {
+#pragma warning disable CS0067 // required by INintyControl; the Wii view has no LED controls of its own
         public event Delegates.BoolArrDel OnChangeLEDs;
+#pragma warning restore CS0067
         public event Action<IRCamMode> OnChangeCameraMode;
         public event Action<IRCamSensitivity> OnChangeCameraSensitivty;
         public event Delegates.JoystickDel OnJoystickCalibrated;

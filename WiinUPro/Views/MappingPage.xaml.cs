@@ -180,7 +180,7 @@ namespace WiinUPro.Views
             _rows.Clear();
 
             var type = Current?.Ninty?.CurrentType ?? ControllerType.Unknown;
-            bool wiiRemote = Current?.Ninty != null && type != ControllerType.ProController && type != ControllerType.Other && type != ControllerType.Unknown;
+            bool wiiRemote = Current?.Ninty != null && type != ControllerType.ProController && type != ControllerType.Unknown;
             bool nunchuk = type == ControllerType.Nunchuk || type == ControllerType.NunchukB || type == ControllerType.MotionPlusNunchuk;
             bool gyro = type == ControllerType.MotionPlus || type == ControllerType.MotionPlusNunchuk;
 

@@ -25,7 +25,7 @@ namespace WiinUPro.Windows
             InitializeComponent();
         }
 
-        public DevicePrefsWindow(DevicePrefs devicePrefs, ControllerType type = ControllerType.Other) : this()
+        public DevicePrefsWindow(DevicePrefs devicePrefs, ControllerType type = ControllerType.Unknown) : this()
         {
             Preferences = devicePrefs;
             deviceID.Content = devicePrefs.deviceId;

@@ -329,8 +329,6 @@ namespace WiinUPro
             _nintroller.SetCalibration(gutCalibration);
         }
 
-        // This attribute will allow Access Violation exceptions to be caught in try/catch
-        [System.Runtime.ExceptionServices.HandleProcessCorruptedStateExceptions]
         private void CreateController(ControllerType type)
         {
             var prefs = AppPrefs.Instance.GetDevicePreferences(_info.DevicePath);

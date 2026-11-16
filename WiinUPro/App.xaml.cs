@@ -102,12 +102,20 @@ namespace WiinUPro
             return true;
         }
 
+        /// <summary>Set by "--dummy-devices": lists simulated controllers (see DummyWindow) for testing without hardware.</summary>
+        public static bool UseDummyDevices { get; private set; }
+
         private void Application_Startup(object sender, StartupEventArgs e)
         {
             // The Fluent theme follows the Windows light/dark setting. "--theme=light|dark"
             // forces one (handy for testing); anything else keeps following Windows.
             foreach (var arg in e.Args)
             {
+                if (arg.Equals("--dummy-devices", StringComparison.OrdinalIgnoreCase))
+                {
+                    UseDummyDevices = true;
+                }
+
                 if (arg.StartsWith("--theme=", StringComparison.OrdinalIgnoreCase))
                 {
                     switch (arg.Substring("--theme=".Length).ToLowerInvariant())

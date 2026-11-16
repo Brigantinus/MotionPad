@@ -245,11 +245,9 @@ namespace WiinUPro
                 }
             }
 
-#if DEBUG
             if (Info.DevicePath != null && Info.DevicePath.StartsWith("Dummy"))
                 nickname.Text = Info.DevicePath;
             else
-#endif
                 nickname.Text = deviceName;
         }
 

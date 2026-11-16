@@ -87,11 +87,14 @@ namespace WiinUPro
             // Wii Remotes and Wii U Pro Controllers paired over Bluetooth
             var devices = WinBtStream.GetPaths();
 
-#if DEBUG
-            // Test devices (simulated input, see DummyWindow)
+            // Test devices (simulated input, see DummyWindow); Debug builds or "--dummy-devices"
+#if !DEBUG
+            if (App.UseDummyDevices)
+#endif
+            {
             devices.Add(new Shared.DeviceInfo() { DevicePath = "Dummy", Type = NintrollerLib.ControllerType.ProController });
             devices.Add(new Shared.DeviceInfo() { DevicePath = "Dummy Wiimote", Type = NintrollerLib.ControllerType.Wiimote });
-#endif
+            }
 
             foreach (var info in devices)
             {

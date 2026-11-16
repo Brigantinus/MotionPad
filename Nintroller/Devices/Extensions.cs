@@ -14,8 +14,6 @@ namespace Shared
                     return "Wiimote";
                 case ControllerType.ProController:
                     return "Pro Controlller";
-                case ControllerType.BalanceBoard:
-                    return "Balance Board";
                 case ControllerType.Nunchuk:
                     return "Nunchuk";
                 case ControllerType.NunchukB:

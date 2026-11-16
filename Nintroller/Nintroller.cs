@@ -564,7 +564,6 @@ namespace NintrollerLib
                 case ControllerType.TurnTable:
                 case ControllerType.DrawTablet:
                 case ControllerType.ProController:
-                case ControllerType.BalanceBoard:
                 default:
                     report = InputReport.ExtOnly;
                     break;
@@ -943,11 +942,6 @@ namespace NintrollerLib
                                         {
                                             _state.SetCalibration(_calibrations.ProCalibration);
                                         }
-                                        applyReport = InputReport.ExtOnly;
-                                        break;
-
-                                    case ControllerType.BalanceBoard:
-                                        _state = new BalanceBoard();
                                         applyReport = InputReport.ExtOnly;
                                         break;
 

@@ -5,7 +5,6 @@
         Unknown              = -1,              // not yet determined
         Wiimote              = 0x000000000000,  // Wiimote, no extension
         ProController        = 0x0000A4200120,  // Wii U Pro Controller
-        BalanceBoard         = 0x0000A4200402,  // Balance Board
         Nunchuk              = 0x0000A4200000,  // Wiimote + Nunchuk
         NunchukB             = 0xFF00A4200000,  // Wiimote + Nunchuk (type 2)
         ClassicController    = 0x0000A4200101,  // Wiimote + Classic Controller

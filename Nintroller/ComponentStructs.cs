@@ -703,17 +703,6 @@ namespace NintrollerLib
         }
     }
 
-    // Balance Board
-    //if (offset == 0)
-    //    return;
-
-    //raw.TopRight     = (short)((short)r[offset    ] << 8 | r[offset + 1]);
-    //raw.BottomRight  = (short)((short)r[offset + 2] << 8 | r[offset + 3]);
-    //raw.TopLeft      = (short)((short)r[offset + 4] << 8 | r[offset + 5]);
-    //raw.BottomLeft   = (short)((short)r[offset + 6] << 8 | r[offset + 7]);
-
-    // Calculate other members (like weight distribution)
-
     /// <summary>
     /// Represents a circular boundry
     /// </summary>

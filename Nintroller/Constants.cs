@@ -29,10 +29,6 @@
         // Write 0x55 to initialze motion plus's extiontion
         public const int REGISTER_MOTIONPLUS_EXT = 0x04A600F0;
 
-        // Length and Width between Balance Board Sensors
-        public const int BB_LENGTH = 43;
-        public const int BB_WIDTH = 24;
-
         // Pound - KG Conversion
         public const float KG_TO_LBS = 2.20462262f;
     }

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -19,7 +19,6 @@
     <Compile Include="Calibrations.cs" />
     <Compile Include="ComponentStructs.cs" />
     <Compile Include="Enums.cs" />
-    <Compile Include="Controllers\GameCubeAdapter.cs" />
     <Compile Include="Controllers\Guitar.cs" />
     <Compile Include="INPUT_NAMES.cs" />
     <Compile Include="Interfaces.cs" />
@@ -43,11 +42,9 @@
     <Compile Include="Devices\Windows\NativeImports.cs" />
     <Compile Include="Devices\Windows\WinBtConnector.cs" />
     <Compile Include="Devices\Windows\WinBtStream.cs" />
-    <Compile Include="Devices\Windows\WinUsbStream.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="LibUsbDotNet" Version="2.2.8" />
   </ItemGroup>
 
 </Project>

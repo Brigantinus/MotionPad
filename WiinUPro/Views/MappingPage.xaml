@@ -154,7 +154,7 @@
                             </StackPanel>
                             <TextBlock Text="Click a button in the picture to assign it; right-click for copy, paste and clear." Uid="Mapping_Advanced_Hint"
                                        Style="{StaticResource Caption}" Margin="0,0,0,8" />
-                            <!-- The classic picture editor (NintyControl / JoyControl) is placed here -->
+                            <!-- The classic picture editor (NintyControl) is placed here -->
                             <ContentControl x:Name="classicHost" Height="560" />
                         </StackPanel>
                     </Expander>

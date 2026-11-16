@@ -25,14 +25,6 @@ namespace WiinUPro.Windows
             if (deviceName.StartsWith("Nintendo RVL"))
                 return WinBtConnector.ConnectType.WiiLike;
 
-            switch (deviceName)
-            {
-                case "Pro Controller":
-                case "Joy-Con (L)":
-                case "Joy-Con (R)":
-                    return WinBtConnector.ConnectType.Unauthenticated;
-            }
-
             return WinBtConnector.ConnectType.Unsupported;
         }
 

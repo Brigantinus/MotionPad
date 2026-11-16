@@ -118,26 +118,16 @@ namespace WiinUPro
 
             if (_info.DevicePath != null && _info.DevicePath.StartsWith("Dummy"))
             {
-                if (_info.DevicePath.Contains("GCN"))
+                if (_info.DevicePath.Contains("Wiimote"))
                 {
-                    var dummyGameCubeAdapter = new GameCubeAdapter();
-                    dummyGameCubeAdapter.SetCalibration(Calibrations.CalibrationPreset.Default);
-                    _dummy = new DummyDevice(dummyGameCubeAdapter);
-                    _nintroller = new Nintroller(_dummy, 0x0337);
+                    _dummy = new DummyDevice(Calibrations.Defaults.WiimoteDefault);
                 }
                 else
                 {
-                    if (_info.DevicePath.Contains("Wiimote"))
-                    {
-                        _dummy = new DummyDevice(Calibrations.Defaults.WiimoteDefault);
-                    }
-                    else
-                    {
-                        _dummy = new DummyDevice(Calibrations.Defaults.ProControllerDefault);
-                    }
-
-                    _nintroller = new Nintroller(_dummy, ControllerType.Unknown);
+                    _dummy = new DummyDevice(Calibrations.Defaults.ProControllerDefault);
                 }
+
+                _nintroller = new Nintroller(_dummy, ControllerType.Unknown);
 
                 var dumWin = new Windows.DummyWindow(_dummy);
                 dumWin.Show();
@@ -166,11 +156,8 @@ namespace WiinUPro
             {
                 _nintroller.BeginReading();
 
-                if (_nintroller.Type != ControllerType.Other)
-                {
-                    _nintroller.GetStatus();
+                _nintroller.GetStatus();
                     _nintroller.SetPlayerLED(1);
-                }
 
                 // We need a function we can await for the type to come back
                 // But the hint type may be present
@@ -238,13 +225,7 @@ namespace WiinUPro
                 {
                     ((WiiControl)_controller).OnJoystickCalibrated -= _nintroller_JoystickCalibrated;
                     ((WiiControl)_controller).OnTriggerCalibrated -= _nintroller_TriggerCalibrated;
-                }
-
-                if (_controller is GameCubeControl)
-                {
-                    ((GameCubeControl)_controller).OnSelectedPortChanged -= GameCubeSelectedPortChanged;
-                }
-            }
+                }            }
 
             _view.Child = null;
             _controller = null;
@@ -291,13 +272,6 @@ namespace WiinUPro
             ClassicController ccCalibration = Calibrations.Defaults.ClassicControllerDefault;
             ClassicControllerPro ccpCalibration = Calibrations.Defaults.ClassicControllerProDefault;
             Guitar gutCalibration = Calibrations.Defaults.GuitarDefault;
-            GameCubeAdapter gcnCalibration = new GameCubeAdapter(true)
-            {
-                port1 = Calibrations.Defaults.GameCubeControllerDefault,
-                port2 = Calibrations.Defaults.GameCubeControllerDefault,
-                port3 = Calibrations.Defaults.GameCubeControllerDefault,
-                port4 = Calibrations.Defaults.GameCubeControllerDefault,
-            };
             
             foreach (var calibrationFile in prefs.calibrationFiles)
             {
@@ -353,7 +327,6 @@ namespace WiinUPro
             _nintroller.SetCalibration(ccCalibration);
             _nintroller.SetCalibration(ccpCalibration);
             _nintroller.SetCalibration(gutCalibration);
-            _nintroller.SetCalibration(gcnCalibration);
         }
 
         // This attribute will allow Access Violation exceptions to be caught in try/catch
@@ -401,15 +374,6 @@ namespace WiinUPro
                     if (type == ControllerType.MotionPlus || type == ControllerType.MotionPlusNunchuk)
                     {
                         ApplyMotionPlusDefaultAssignments(type);
-                    }
-                    break;
-
-                case ControllerType.Other:
-                    if (_info.PID == "0337")
-                    {
-                        _controller = new GameCubeControl(_info.DeviceID);
-                        ((GameCubeControl)_controller).OnJoyCalibrated += _nintroller_JoystickCalibrated;
-                        ((GameCubeControl)_controller).OnSelectedPortChanged += GameCubeSelectedPortChanged;
                     }
                     break;
             }
@@ -706,11 +670,6 @@ namespace WiinUPro
             _nintroller.SetCalibration(wmCal);
 
             AppPrefs.Instance.PromptToSaveCalibration(_info.DevicePath, App.CAL_WII_IR, file);
-        }
-
-        private void GameCubeSelectedPortChanged(int obj)
-        {
-            RefreshToolTips();
         }
         #endregion
 
@@ -1192,4 +1151,4 @@ namespace WiinUPro
         void SetInputTooltip(string inputName, string tooltip);
         void ClearTooltips();
     }
-}
+}

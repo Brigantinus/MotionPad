@@ -134,7 +134,6 @@ namespace WiinUPro
             switch (type)
             {
                 case ControllerType.ProController: return "Pro Controller";
-                case ControllerType.Other: return "GameCube Adapter";
                 case ControllerType.Unknown: return "Wii Remote";
                 default: return "Wiimote";
             }
@@ -156,7 +155,6 @@ namespace WiinUPro
                 case ControllerType.MotionPlusCC: return Globalization.Translate("Ext_MotionPlus_Classic");
                 case ControllerType.PartiallyInserted: return Globalization.Translate("Ext_Partial");
                 case ControllerType.ProController: return Globalization.Translate("Ext_Pro");
-                case ControllerType.Other: return Globalization.Translate("Ext_GCN");
                 default: return "";
             }
         }
@@ -318,7 +316,7 @@ namespace WiinUPro
 
                 if (!connected)
                 {
-                    details.Text = Globalization.Translate(Joy != null ? "Status_Not_Connected" : "Device_Hint_Connect");
+                    details.Text = Globalization.Translate("Device_Hint_Connect");
                     playsAsRow.Visibility = Visibility.Collapsed;
                     gyroRow.Visibility = Visibility.Collapsed;
                     return;
@@ -327,7 +325,7 @@ namespace WiinUPro
                 if (Ninty?.Device != null)
                 {
                     var device = Ninty.Device;
-                    var parts = new[] { ExtensionText(device.Type), device.Type == ControllerType.Other ? "" : BatteryText(device.BatteryLevel) };
+                    var parts = new[] { ExtensionText(device.Type), BatteryText(device.BatteryLevel) };
                     details.Text = string.Join(" · ", parts.Where(p => !string.IsNullOrEmpty(p)));
 
                     // Plays as
@@ -399,16 +397,6 @@ namespace WiinUPro
             if (Ninty != null)
             {
                 result = Ninty.Connect();
-            }
-            else if (Joy != null)
-            {
-                result = Joy.Connect();
-
-                var prefs = AppPrefs.Instance.GetDevicePreferences(Info.DeviceID);
-                if (prefs != null && !string.IsNullOrEmpty(prefs.defaultProfile))
-                {
-                    Joy.LoadProfile(prefs.defaultProfile);
-                }
             }
 
             ConnectClick?.Invoke(this, result);

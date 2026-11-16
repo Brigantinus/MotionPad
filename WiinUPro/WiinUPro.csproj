@@ -39,18 +39,6 @@
     <Compile Include="Controls\WiiControl.xaml.cs">
       <DependentUpon>WiiControl.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\JoyControl.xaml.cs">
-      <DependentUpon>JoyControl.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Controls\JoyConRControl.xaml.cs">
-      <DependentUpon>JoyConRControl.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Controls\JoyConLControl.xaml.cs">
-      <DependentUpon>JoyConLControl.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Controls\SwitchProControl.xaml.cs">
-      <DependentUpon>SwitchProControl.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Assignments\MouseAbsoluteAssignment.cs" />
     <Compile Include="DevicePrefs.cs" />
     <Compile Include="Controls\MappingText.cs" />
@@ -77,12 +65,6 @@
     </Page>
     <Compile Include="Views\SettingsPage.xaml.cs">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Controls\GameCubeControl.xaml.cs">
-      <DependentUpon>GameCubeControl.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Windows\AxisCalibrationWindow.xaml.cs">
-      <DependentUpon>AxisCalibrationWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\DebugDeviceWindow.xaml.cs">
       <DependentUpon>DebugDeviceWindow.xaml</DependentUpon>
@@ -120,30 +102,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\WiiControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Controls\JoyControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Controls\JoyConRControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Controls\JoyConLControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Controls\SwitchProControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Controls\GameCubeControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Windows\AxisCalibrationWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -371,80 +329,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Images\Controllers\JoyConL\Joy-Con-L-base.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Images\Controllers\JoyConL\jclDown.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclJoy.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclJoyS.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclL.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclLeft.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclMinus.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclRight.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclSL.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclSR.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclUp.png" />
-    <Resource Include="Images\Controllers\JoyConL\jclZL.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Images\Controllers\JoyConR\jcrA.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrB.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrHome.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrJoy.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrJS.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrPlus.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrR.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrSL.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrSR.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrX.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrY.png" />
-    <Resource Include="Images\Controllers\JoyConR\jcrZR.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Images\Controllers\JoyConR\Joy-Con-R-base.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Images\Controllers\JoyConL\jclShare.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Images\Icons\switch_jc_black.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Images\Controllers\SwitchPro\spcA.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcB.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcCenter.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcDown.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcHome.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcJoy.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcJoyStick.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcL.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcLeft.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcMinus.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcPlus.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcR.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcRight.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcShare.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcUp.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcX.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcY.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcZL.png" />
-    <Resource Include="Images\Controllers\SwitchPro\spcZR.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="Images\Controllers\SwitchPro\SwitchPro-base.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-  </ItemGroup>
-
-  <ItemGroup>
     <Resource Include="Images\Controllers\Nunchuk\nunC.png" />
     <Resource Include="Images\Controllers\Nunchuk\nunchuck-back.png" />
     <Resource Include="Images\Controllers\Nunchuk\nunchuk-base.png" />
@@ -471,12 +355,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Images\Controllers\GameCube\gcnBase.png" />
-    <Resource Include="Images\Controllers\GameCube\gcnCStick.png" />
-    <Resource Include="Images\Controllers\GameCube\gcnJoy.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Resource Include="Images\Controllers\Guitar\guitarBase.png" />
   </ItemGroup>
 
@@ -491,7 +369,6 @@
   <ItemGroup>
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.0.8" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
-    <PackageReference Include="SharpDX.DirectInput" Version="4.0.1" />
     <PackageReference Include="System.Speech" Version="10.0.0" />
     <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
   </ItemGroup>

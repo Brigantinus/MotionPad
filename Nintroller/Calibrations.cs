@@ -260,46 +260,6 @@
                 }
             };
 
-            /// <summary>
-            /// Raw calibration for the GameCube Controller
-            /// </summary>
-            public GameCubeController GameCubeControllerRaw = new GameCubeController()
-            {
-                joystick = new Joystick()
-                {
-                    centerX = 128,
-                    minX = 0,
-                    maxX = 255,
-                    deadX = 0,
-
-                    centerY = 128,
-                    minY = 0,
-                    maxY = 255,
-                    deadY = 0
-                },
-                cStick = new Joystick()
-                {
-                    centerX = 128,
-                    minX = 0,
-                    maxX = 255,
-                    deadX = 0,
-
-                    centerY = 128,
-                    minY = 0,
-                    maxY = 255,
-                    deadY = 0
-                },
-                L = new Trigger()
-                {
-                    min = 0,
-                    max = 255
-                },
-                R = new Trigger()
-                {
-                    min = 0,
-                    max = 255
-                }
-            };
         }
 
         /// <summary>
@@ -506,46 +466,6 @@
                 }
             };
 
-            /// <summary>
-            /// Minimum calibration for the GameCube Controller
-            /// </summary>
-            public GameCubeController GameCubeControllerMinimal = new GameCubeController()
-            {
-                joystick = new Joystick()
-                {
-                    centerX = 128,
-                    minX = 12,
-                    maxX = 244,
-                    deadX = 8,
-
-                    centerY = 128,
-                    minY = 12,
-                    maxY = 244,
-                    deadY = 8
-                },
-                cStick = new Joystick()
-                {
-                    centerX = 128,
-                    minX = 12,
-                    maxX = 244,
-                    deadX = 8,
-
-                    centerY = 128,
-                    minY = 12,
-                    maxY = 244,
-                    deadY = 8
-                },
-                L = new Trigger()
-                {
-                    min = 32,
-                    max = 220
-                },
-                R = new Trigger()
-                {
-                    min = 32,
-                    max = 220
-                }
-            };
         }
 
         /// <summary>
@@ -782,50 +702,6 @@
                 }
             };
 
-            /// <summary>
-            /// Default calibration for the GameCube Controller
-            /// </summary>
-            public GameCubeController GameCubeControllerDefault = new GameCubeController()
-            {
-                joystick = new Joystick()
-                {
-                    rawX = 128,
-                    centerX = 128,
-                    minX = 30,
-                    maxX = 232,
-                    deadX = 16,
-
-                    rawY = 128,
-                    centerY = 128,
-                    minY = 30,
-                    maxY = 220,
-                    deadY = 16
-                },
-                cStick = new Joystick()
-                {
-                    rawX = 128,
-                    centerX = 128,
-                    minX = 42,
-                    maxX = 220,
-                    deadX = 12,
-
-                    rawY = 128,
-                    centerY = 128,
-                    minY = 42,
-                    maxY = 220,
-                    deadY = 12
-                },
-                L = new Trigger()
-                {
-                    min = 40,
-                    max = 200
-                },
-                R = new Trigger()
-                {
-                    min = 40,
-                    max = 200
-                }
-            };
         }
 
         /// <summary>
@@ -1032,46 +908,6 @@
                 }
             };
 
-            /// <summary>
-            /// Modest calibration for the GameCube Controller
-            /// </summary>
-            public GameCubeController GameCubeControllerModest = new GameCubeController()
-            {
-                joystick = new Joystick()
-                {
-                    centerX = 128,
-                    minX = 48,
-                    maxX = 210,
-                    deadX = 20,
-
-                    centerY = 128,
-                    minY = 48,
-                    maxY = 210,
-                    deadY = 20
-                },
-                cStick = new Joystick()
-                {
-                    centerX = 128,
-                    minX = 56,
-                    maxX = 200,
-                    deadX = 20,
-
-                    centerY = 128,
-                    minY = 56,
-                    maxY = 200,
-                    deadY = 20
-                },
-                L = new Trigger()
-                {
-                    min = 48,
-                    max = 180
-                },
-                R = new Trigger()
-                {
-                    min = 48,
-                    max = 180
-                }
-            };
         }
 
         /// <summary>
@@ -1277,47 +1113,6 @@
                     max = 28
                 }
             };
-            /// <summary>
-            /// Extra calibration for the GameCube Controller
-            /// </summary>
-            public GameCubeController GameCubeControllerExtra = new GameCubeController()
-            {
-                joystick = new Joystick()
-                {
-                    centerX = 128,
-                    minX = 56,
-                    maxX = 200,
-                    deadX = 32,
-
-                    centerY = 128,
-                    minY = 56,
-                    maxY = 200,
-                    deadY = 32
-                },
-                cStick = new Joystick()
-                {
-                    centerX = 128,
-                    minX = 64,
-                    maxX = 192,
-                    deadX = 32,
-
-                    centerY = 128,
-                    minY = 64,
-                    maxY = 192,
-                    deadY = 32
-                },
-                L = new Trigger()
-                {
-                    min = 56,
-                    max = 170
-                },
-                R = new Trigger()
-                {
-                    min = 56,
-                    max = 170
-                }
-            };
-
         }
         #endregion
     }
@@ -1348,8 +1143,6 @@
         /// </summary>
         public ClassicControllerPro ClassicProCalibration;
 
-        public GameCubeAdapter GameCubeAdapterCalibration;
-
         public Guitar GuitarCalibration;
 
         /// <summary>
@@ -1363,14 +1156,6 @@
             ClassicCalibration    = Calibrations.Defaults.ClassicControllerDefault;
             ClassicProCalibration = Calibrations.Defaults.ClassicControllerProDefault;
             GuitarCalibration     = Calibrations.Defaults.GuitarDefault;
-
-            GameCubeAdapterCalibration = new GameCubeAdapter(true)
-            {
-                port1 = Calibrations.Defaults.GameCubeControllerDefault,
-                port2 = Calibrations.Defaults.GameCubeControllerDefault,
-                port3 = Calibrations.Defaults.GameCubeControllerDefault,
-                port4 = Calibrations.Defaults.GameCubeControllerDefault,
-            };
         }
 
         /// <summary>
@@ -1414,10 +1199,6 @@
                 {
                     ProCalibration.SetCalibration(calStr);
                 }
-                else if (calStr.StartsWith("gcn"))
-                {
-                    GameCubeAdapterCalibration.SetCalibration(calStr);
-                }
                 else if (calStr.StartsWith("gut"))
                 {
                     GuitarCalibration.SetCalibration(calStr);
@@ -1439,15 +1220,7 @@
                     NunchukCalibration    = Calibrations.Defaults.NunchukDefault;
                     ClassicCalibration    = Calibrations.Defaults.ClassicControllerDefault;
                     ClassicProCalibration = Calibrations.Defaults.ClassicControllerProDefault;
-                    GuitarCalibration     = Calibrations.Defaults.GuitarDefault;
-                    GameCubeAdapterCalibration = new GameCubeAdapter(true)
-                    {
-                        port1 = Calibrations.Defaults.GameCubeControllerDefault,
-                        port2 = Calibrations.Defaults.GameCubeControllerDefault,
-                        port3 = Calibrations.Defaults.GameCubeControllerDefault,
-                        port4 = Calibrations.Defaults.GameCubeControllerDefault,
-                    };
-                    break;
+                    GuitarCalibration     = Calibrations.Defaults.GuitarDefault;                    break;
 
                 case Calibrations.CalibrationPreset.Modest:
                     ProCalibration        = Calibrations.Moderate.ProControllerModest;
@@ -1455,15 +1228,7 @@
                     NunchukCalibration    = Calibrations.Moderate.NunchukModest;
                     ClassicCalibration    = Calibrations.Moderate.ClassicControllerModest;
                     ClassicProCalibration = Calibrations.Moderate.ClassicControllerProModest;
-                    GuitarCalibration     = Calibrations.Moderate.GuitarModest;
-                    GameCubeAdapterCalibration = new GameCubeAdapter(true)
-                    {
-                        port1 = Calibrations.Moderate.GameCubeControllerModest,
-                        port2 = Calibrations.Moderate.GameCubeControllerModest,
-                        port3 = Calibrations.Moderate.GameCubeControllerModest,
-                        port4 = Calibrations.Moderate.GameCubeControllerModest,
-                    };
-                    break;
+                    GuitarCalibration     = Calibrations.Moderate.GuitarModest;                    break;
 
                 case Calibrations.CalibrationPreset.Extra:
                     ProCalibration        = Calibrations.Extras.ProControllerExtra;
@@ -1471,15 +1236,7 @@
                     NunchukCalibration    = Calibrations.Extras.NunchukExtra;
                     ClassicCalibration    = Calibrations.Extras.ClassicControllerExtra;
                     ClassicProCalibration = Calibrations.Extras.ClassicControllerProExtra;
-                    GuitarCalibration     = Calibrations.Extras.GuitarExtra;
-                    GameCubeAdapterCalibration = new GameCubeAdapter(true)
-                    {
-                        port1 = Calibrations.Extras.GameCubeControllerExtra,
-                        port2 = Calibrations.Extras.GameCubeControllerExtra,
-                        port3 = Calibrations.Extras.GameCubeControllerExtra,
-                        port4 = Calibrations.Extras.GameCubeControllerExtra,
-                    };
-                    break;
+                    GuitarCalibration     = Calibrations.Extras.GuitarExtra;                    break;
 
                 case Calibrations.CalibrationPreset.Minimum:
                     ProCalibration        = Calibrations.Minimum.ProControllerMinimal;
@@ -1487,15 +1244,7 @@
                     NunchukCalibration    = Calibrations.Minimum.NunchukMinimal;
                     ClassicCalibration    = Calibrations.Minimum.ClassicControllerMinimal;
                     ClassicProCalibration = Calibrations.Minimum.ClassicControllerProMinimal;
-                    GuitarCalibration     = Calibrations.Minimum.GuitarMinimal;
-                    GameCubeAdapterCalibration = new GameCubeAdapter(true)
-                    {
-                        port1 = Calibrations.Minimum.GameCubeControllerMinimal,
-                        port2 = Calibrations.Minimum.GameCubeControllerMinimal,
-                        port3 = Calibrations.Minimum.GameCubeControllerMinimal,
-                        port4 = Calibrations.Minimum.GameCubeControllerMinimal,
-                    };
-                    break;
+                    GuitarCalibration     = Calibrations.Minimum.GuitarMinimal;                    break;
 
                 case Calibrations.CalibrationPreset.None:
                     ProCalibration        = Calibrations.None.ProControllerRaw;
@@ -1503,15 +1252,7 @@
                     NunchukCalibration    = Calibrations.None.NunchukRaw;
                     ClassicCalibration    = Calibrations.None.ClassicControllerRaw;
                     ClassicProCalibration = Calibrations.None.ClassicControllerProRaw;
-                    GuitarCalibration     = Calibrations.None.GuitarRaw;
-                    GameCubeAdapterCalibration = new GameCubeAdapter(true)
-                    {
-                        port1 = Calibrations.None.GameCubeControllerRaw,
-                        port2 = Calibrations.None.GameCubeControllerRaw,
-                        port3 = Calibrations.None.GameCubeControllerRaw,
-                        port4 = Calibrations.None.GameCubeControllerRaw,
-                    };
-                    break;
+                    GuitarCalibration     = Calibrations.None.GuitarRaw;                    break;
             }
         }
 
@@ -1528,7 +1269,6 @@
             text += ClassicCalibration.GetCalibrationString();
             text += ClassicProCalibration.GetCalibrationString();
             text += ProCalibration.GetCalibrationString();
-            text += GameCubeAdapterCalibration.GetCalibrationString();
 
             return text;
         }

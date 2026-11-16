@@ -337,21 +337,6 @@ namespace NintrollerLib
         /// <param name="pid">The Product ID of the device.</param>
         public Nintroller(Stream dataStream, string pid) : this(dataStream)
         {
-            if (pid == Constants.PID3.ToString("X4"))
-            {
-                _streamSize = Constants.REPORT_LENGTH_GCN;
-                _currentType = ControllerType.Other;
-                _state = new GameCubeAdapter(true);
-
-                if (_calibrations.GameCubeAdapterCalibration.CalibrationEmpty)
-                {
-                    _state.SetCalibration(Calibrations.CalibrationPreset.Default);
-                }
-                else
-                {
-                    _state.SetCalibration(_calibrations.GameCubeAdapterCalibration);
-                }
-            }
         }
 
         /// <summary>
@@ -651,14 +636,7 @@ namespace NintrollerLib
 
                 RawUpdate?.Invoke(result);
 
-                if (_currentType == ControllerType.Other)
-                {
-                    ParseOtherReport(result);
-                }
-                else
-                {
-                    ParseReport(result);
-                }
+                ParseReport(result);
 
                 // start another read if we are still to be reading
                 if (_reading)
@@ -741,11 +719,6 @@ namespace NintrollerLib
         // sends bytes to the device
         private void SendData(byte[] report)
         {
-            if (_currentType == ControllerType.Other)
-            {
-                Log("Not going to use this method to send Wii data to other devices!");
-            }
-
             if (!_connected)
             {
                 Log("Can't Send data, we are not connected!");
@@ -1415,13 +1388,6 @@ namespace NintrollerLib
             }
         }
 
-        private void ParseOtherReport(byte[] report)
-        {
-            _state.Update(report);
-            var arg = new NintrollerStateEventArgs(_currentType, _state, BatteryLevel);
-            StateUpdate?.Invoke(null, arg);
-         }
-
         #endregion
 
         #region General
@@ -1767,20 +1733,6 @@ namespace NintrollerLib
                 _state.SetCalibration(gutCalibration);
             }
         }
-        /// <summary>
-        /// Sets the calibrations for the GameCube Adapter
-        /// </summary>
-        /// <param name="gcnCalibration">The GameCubeAdapter Struct with the calibration values to use</param>
-        public void SetCalibration(GameCubeAdapter gcnCalibration)
-        {
-            _calibrations.GameCubeAdapterCalibration = gcnCalibration;
-
-            if (_state != null && _currentType == ControllerType.Other)
-            {
-                _state.SetCalibration(gcnCalibration);
-            }
-        }
-
 
         #endregion
     }

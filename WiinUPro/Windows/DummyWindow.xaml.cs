@@ -21,7 +21,6 @@ namespace WiinUPro.Windows
         bool isPro { get { return Device.State is ProController; } }
         bool isGuitar { get { return Device.State is Guitar; } }
         bool isTaiko { get { return Device.State is TaikoDrum; } }
-        bool isGCN { get { return Device.State is GameCubeAdapter; } }
 
         public DummyWindow(DummyDevice device)
         {
@@ -63,7 +62,6 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
-                    gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
                 case ControllerType.Nunchuk:
@@ -91,7 +89,6 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
-                    gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
                 case ControllerType.ClassicController:
@@ -122,7 +119,6 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Visible;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
-                    gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
                 case ControllerType.ClassicControllerPro:
@@ -149,7 +145,6 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
-                    gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
                 case ControllerType.ProController:
@@ -176,7 +171,6 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
-                    gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
                 case ControllerType.Guitar:
@@ -201,7 +195,6 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Visible;
                     groupTaiko.Visibility = Visibility.Hidden;
-                    gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
                 case ControllerType.TaikoDrum:
@@ -215,49 +208,6 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Visible;
-                    gcnGrid.Visibility = Visibility.Hidden;
-                    break;
-
-
-                case ControllerType.Other:
-                    if (init || Device.State == null || !isGCN)
-                    {
-                        var gJoy = Calibrations.Defaults.GameCubeControllerDefault.joystick;
-                        var gCJoy = Calibrations.Defaults.GameCubeControllerDefault.cStick;
-
-                        Device.State = new GameCubeAdapter
-                        {
-                            port1 = new GameCubeController(INPUT_NAMES.GCN_ADAPTER.PORT_1_PREFIX)
-                            {
-                                joystick = gJoy,
-                                cStick = gCJoy
-                            },
-                            port2 = new GameCubeController(INPUT_NAMES.GCN_ADAPTER.PORT_2_PREFIX)
-                            {
-                                joystick = gJoy,
-                                cStick = gCJoy
-                            },
-                            port3 = new GameCubeController(INPUT_NAMES.GCN_ADAPTER.PORT_3_PREFIX)
-                            {
-                                joystick = gJoy,
-                                cStick = gCJoy
-                            },
-                            port4 = new GameCubeController(INPUT_NAMES.GCN_ADAPTER.PORT_4_PREFIX)
-                            {
-                                joystick = gJoy,
-                                cStick = gCJoy
-                            }
-                        };
-                    }
-                    groupCore.Visibility = Visibility.Hidden;
-                    wiimoteGrid.Visibility = Visibility.Hidden;
-                    groupNun.Visibility = Visibility.Hidden;
-                    groupPad.Visibility = Visibility.Hidden;
-                    groupSticks.Visibility = Visibility.Hidden;
-                    groupTriggers.Visibility = Visibility.Hidden;
-                    groupGuitar.Visibility = Visibility.Hidden;
-                    groupTaiko.Visibility = Visibility.Hidden;
-                    gcnGrid.Visibility = Visibility.Visible;
                     break;
             }
         }
@@ -299,10 +249,6 @@ namespace WiinUPro.Windows
             else if (isTaiko)
             {
                 Device.State = ChangeTaikoBoolean("tak" + baseBtn);
-            }
-            else if (isGCN)
-            {
-                Device.State = ChangeGCNBoolean("gcn" + baseBtn);
             }
         }
 
@@ -351,18 +297,6 @@ namespace WiinUPro.Windows
             else if (isGuitar)
             {
                 Device.State = ChangeGuitarAnalog("gut" + analogInput, value);
-            }
-            else if (isGCN)
-            {
-                GameCubeAdapter gcn = (GameCubeAdapter)Device.State;
-                GameCubeController controller = GetFromSelectedPort(gcn);
-
-                if (analogInput == "LX") analogInput = "JoyX";
-                if (analogInput == "LY") analogInput = "JoyY";
-                if (analogInput == "RX") analogInput = "CX";
-                if (analogInput == "RY") analogInput = "CY";
-
-                Device.State = ChangeGCNAnalog("gcn" + analogInput, value);
             }
         }
 
@@ -710,132 +644,6 @@ namespace WiinUPro.Windows
             }
 
             return tak;
-        }
-
-        #endregion
-
-        #region GCN Modification
-
-        private void PortChanged(object sender, RoutedEventArgs e)
-        {
-            if (isGCN)
-            {
-                GameCubeAdapter gcn = (GameCubeAdapter)Device.State;
-
-                gcn.port1Connected = checkGPort1.IsChecked ?? false;
-                gcn.port2Connected = checkGPort2.IsChecked ?? false;
-                gcn.port3Connected = checkGPort3.IsChecked ?? false;
-                gcn.port4Connected = checkGPort4.IsChecked ?? false;
-
-                Device.State = gcn;
-            }
-        }
-
-        private GameCubeController GetFromSelectedPort(GameCubeAdapter gcn)
-        {
-            switch (comboGPortSelect.SelectedIndex)
-            {
-                case 1: return gcn.port2;
-                case 2: return gcn.port3;
-                case 3: return gcn.port4;
-                default: return gcn.port1;
-            }
-        }
-
-        private GameCubeAdapter ApplyToSelectedPort(GameCubeAdapter gcn, GameCubeController controller)
-        {
-            switch (comboGPortSelect.SelectedIndex)
-            {
-                case 1: gcn.port2 = controller; break;
-                case 2: gcn.port3 = controller; break;
-                case 3: gcn.port4 = controller; break;
-                default: gcn.port1 = controller; break;
-            }
-
-            return gcn;
-        }
-
-        private GameCubeAdapter ChangeGCNBoolean(string property)
-        {
-            GameCubeAdapter gcn = (GameCubeAdapter)Device.State;
-            GameCubeController controller = GetFromSelectedPort(gcn);
-
-            switch (property)
-            {
-                case INPUT_NAMES.GCN_CONTROLLER.A: controller.A = !controller.A; break;
-                case INPUT_NAMES.GCN_CONTROLLER.B: controller.B = !controller.B; break;
-                case INPUT_NAMES.GCN_CONTROLLER.X: controller.X = !controller.X; break;
-                case INPUT_NAMES.GCN_CONTROLLER.Y: controller.Y = !controller.Y; break;
-                case INPUT_NAMES.GCN_CONTROLLER.Z: controller.Z = !controller.Z; break;
-                case INPUT_NAMES.GCN_CONTROLLER.UP: controller.Up = !controller.Up; break;
-                case INPUT_NAMES.GCN_CONTROLLER.DOWN: controller.Down = !controller.Down; break;
-                case INPUT_NAMES.GCN_CONTROLLER.LEFT: controller.Left = !controller.Left; break;
-                case INPUT_NAMES.GCN_CONTROLLER.RIGHT: controller.Right = !controller.Right; break;
-                case INPUT_NAMES.GCN_CONTROLLER.START: controller.Start = !controller.Start; break;
-            }
-
-            switch (comboGPortSelect.SelectedIndex)
-            {
-                case 1: gcn.port2 = controller; break;
-                case 2: gcn.port3 = controller; break;
-                case 3: gcn.port4 = controller; break;
-                default: gcn.port1 = controller; break;
-            }
-
-            return ApplyToSelectedPort(gcn, controller);
-        }
-
-        private GameCubeAdapter ChangeGCNAnalog(string property, float value)
-        {
-            GameCubeAdapter gcn = (GameCubeAdapter)Device.State;
-            GameCubeController controller = GetFromSelectedPort(gcn);
-
-            switch (property)
-            {
-                case INPUT_NAMES.GCN_CONTROLLER.JOY_X:
-                    controller.joystick.X = value;
-                    controller.joystick.rawX = CalculateRaw(controller.joystick.minX, controller.joystick.maxX, value);
-                    break;
-
-                case INPUT_NAMES.GCN_CONTROLLER.JOY_Y:
-                    controller.joystick.Y = value;
-                    controller.joystick.rawY = CalculateRaw(controller.joystick.minY, controller.joystick.maxY, value);
-                    break;
-
-                case INPUT_NAMES.GCN_CONTROLLER.C_X:
-                    controller.cStick.X = value;
-                    controller.cStick.rawX = CalculateRaw(controller.cStick.minX, controller.joystick.maxX, value);
-                    break;
-
-                case INPUT_NAMES.GCN_CONTROLLER.C_Y:
-                    controller.cStick.Y = value;
-                    controller.cStick.rawY = CalculateRaw(controller.cStick.minX, controller.cStick.maxX, value);
-                    break;
-
-                case INPUT_NAMES.GCN_CONTROLLER.L:
-                case INPUT_NAMES.GCN_CONTROLLER.LT:
-                    controller.L.full = value >= 0.9f;
-                    controller.L.value = value;
-                    controller.L.rawValue = (short)(value * 255);
-                    break;
-
-                case INPUT_NAMES.GCN_CONTROLLER.R:
-                case INPUT_NAMES.GCN_CONTROLLER.RT:
-                    controller.R.full = value >= 0.9f;
-                    controller.R.value = value;
-                    controller.R.rawValue = (short)(value * 255);
-                    break;
-            }
-
-            switch (comboGPortSelect.SelectedIndex)
-            {
-                case 1: gcn.port2 = controller; break;
-                case 2: gcn.port3 = controller; break;
-                case 3: gcn.port4 = controller; break;
-                default: gcn.port1 = controller; break;
-            }
-
-            return ApplyToSelectedPort(gcn, controller);
         }
 
         #endregion

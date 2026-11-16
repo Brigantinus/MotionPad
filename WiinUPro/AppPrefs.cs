@@ -70,7 +70,6 @@ namespace WiinUPro
         public bool suppressConnectionLost;
         public bool autoAddXInputDevices;
         public bool minimizeToTray;
-        public bool profileQueuing;
         public int language;
         /// <summary>
         /// When a controller connects, plug in the virtual Xbox controller(s) its mapping targets,

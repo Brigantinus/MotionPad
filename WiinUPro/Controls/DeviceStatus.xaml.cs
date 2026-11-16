@@ -239,11 +239,6 @@ namespace WiinUPro
                     profileToLoad = prefs.defaultProfile ?? string.Empty;
                 }
 
-                if (AppPrefs.Instance.autoAddXInputDevices && AppPrefs.Instance.profileQueuing)
-                {
-                    profileToLoad = GetQueuedProfile(profileToLoad);
-                }
-
                 if (!string.IsNullOrWhiteSpace(profileToLoad))
                 {
                     Ninty.LoadProfile(profileToLoad);
@@ -256,43 +251,6 @@ namespace WiinUPro
             else
 #endif
                 nickname.Text = deviceName;
-        }
-
-        private string GetQueuedProfile(string originalProfile)
-        {
-            string baseName = string.Empty;
-            if (originalProfile.ToLower().EndsWith("_x1.wup"))
-            {
-                var i = originalProfile.ToLower().LastIndexOf("_x1.wup");
-                baseName = originalProfile.Substring(0, i);
-            }
-            else if (originalProfile.ToLower().EndsWith(".wup"))
-            {
-                var i = originalProfile.ToLower().LastIndexOf(".wup");
-                baseName = originalProfile.Substring(0, i);
-            }
-
-            if (string.IsNullOrEmpty(baseName))
-            {
-                return originalProfile;
-            }
-
-            // Figure out how many devices are already taken
-            int deviceNum = (int)XInputDirector.XInput_Device.Device_A;
-            for (; deviceNum <= (int)XInputDirector.XInput_Device.Device_D; deviceNum += 1)
-            {
-                if (XInputDirector.Access.IsConnected((XInputDirector.XInput_Device)deviceNum))
-                    continue;
-
-                var targetProfile = $"{baseName}_x{deviceNum}.wup";
-                if (System.IO.File.Exists(targetProfile))
-                {
-                    _ = XInputDirector.Access.ConnectDevice((XInputDirector.XInput_Device)deviceNum);
-                    return targetProfile;
-                }
-            }
-
-            return originalProfile;
         }
 
         /// <summary>Updates every live part of the card (status, battery, Xbox target, gyro).</summary>

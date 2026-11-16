@@ -21,13 +21,13 @@ for current Windows. All credit for the original program goes to him; see [Credi
 ## Features
 
 - Wiimote with Nunchuk, Classic Controller (Pro), Guitar, Taiko Drum and MotionPlus; Wii U Pro
-  Controller; GameCube adapter; Switch Pro Controller / Joy-Cons and other DirectInput joysticks.
+  Controller. (GameCube adapter, Switch Pro Controller, Joy-Cons, other DirectInput joysticks and
+  vJoy output were removed from this fork; Steam Input covers those better.)
   *This fork has been tested with the Wiimote + MotionPlus + Nunchuk; the other controllers are
   untested since the modernization.*
 - Up to four virtual Xbox 360 controllers, in any combination with any number of controllers,
   with rumble.
 - Keyboard and mouse output, several outputs per input, turbo.
-- Optional DirectInput output via vJoy (driver not included).
 - Shift states (see below), joystick/trigger/IR calibration, saved profiles (`.wup`).
 - English, Spanish, French, Polish and German.
 
@@ -79,8 +79,8 @@ The second command publishes a self-contained win-x64 build and creates
 | Folder | Contents |
 |---|---|
 | `Nintroller/` | Controller protocol library: report parsing, extensions, calibration, MotionPlus; device connection (`Devices/`: Bluetooth and USB streams, pairing) |
-| `WiinUPro/` | The app: UI (`Views/`, `Controls/`, `Windows/`), input assignments, output (`Directors/`: Xbox via ViGEm, keyboard, mouse, vJoy), keyboard/mouse input (`Input/`), translations (`lang.json`) |
-| `Installers/` | Inno Setup script, build script, bundled ViGEmBus and Zadig installers |
+| `WiinUPro/` | The app: UI (`Views/`, `Controls/`, `Windows/`), input assignments, output (`Directors/`: Xbox via ViGEm, keyboard, mouse), keyboard/mouse input (`Input/`), translations (`lang.json`) |
+| `Installers/` | Inno Setup script, build script, bundled ViGEmBus installer |
 
 ### Translations
 

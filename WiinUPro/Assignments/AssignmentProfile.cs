@@ -141,18 +141,6 @@ namespace WiinUPro
                         info.type = AssignmentType.XboxButton;
                         info.xinputButtonAssignment = (XInputButtonAssignment)a;
                         break;
-                    case VJoyButtonAssignment _:
-                        info.type = AssignmentType.VJoyButton;
-                        info.vjoyButtonAssignment = (VJoyButtonAssignment)a;
-                        break;
-                    case VJoyAxisAssignment _:
-                        info.type = AssignmentType.VJoyAxis;
-                        info.vjoyAxisAssignment = (VJoyAxisAssignment)a;
-                        break;
-                    case VJoyPOVAssignment _:
-                        info.type = AssignmentType.VJoyPOV;
-                        info.vjoyPOVAssignment = (VJoyPOVAssignment)a;
-                        break;
                     case RumbleAssignment _:
                         info.type = AssignmentType.Rumble;
                         info.rumbleAssignment = (RumbleAssignment)a;
@@ -181,9 +169,6 @@ namespace WiinUPro
                     case AssignmentType.Shift:       result.Add(c.shiftAssignment); break;
                     case AssignmentType.XboxAxis:    result.Add(c.xinputAxisAssignment); break;
                     case AssignmentType.XboxButton:  result.Add(c.xinputButtonAssignment); break;
-                    case AssignmentType.VJoyButton:  result.Add(c.vjoyButtonAssignment); break;
-                    case AssignmentType.VJoyAxis:    result.Add(c.vjoyAxisAssignment); break;
-                    case AssignmentType.VJoyPOV:     result.Add(c.vjoyPOVAssignment); break;
                     case AssignmentType.Rumble:      result.Add(c.rumbleAssignment); break;
                 }
             }
@@ -202,9 +187,6 @@ namespace WiinUPro
         public ShiftAssignment shiftAssignment;
         public XInputAxisAssignment xinputAxisAssignment;
         public XInputButtonAssignment xinputButtonAssignment;
-        public VJoyButtonAssignment vjoyButtonAssignment;
-        public VJoyAxisAssignment vjoyAxisAssignment;
-        public VJoyPOVAssignment vjoyPOVAssignment;
         public RumbleAssignment rumbleAssignment;
     }
 
@@ -218,9 +200,8 @@ namespace WiinUPro
         Shift,
         XboxAxis,
         XboxButton,
-        VJoyButton,
-        VJoyAxis,
-        VJoyPOV,
-        Rumble
+        // 7-9 were vJoy assignments (support removed); the numbers stay reserved so saved profiles keep their meaning.
+        // Such entries are skipped when a profile is loaded.
+        Rumble = 10
     }
 }

@@ -244,8 +244,6 @@
         "Input_Clear": [ "Clear", "Borrar", "Effacer", "Wyczyść", "Leeren" ],
         "Input_Fast": [ "Fast", "Rápido", "Rapide", "Szybko", "Schnell" ],
         "Input_Invert": [ "Inverse Input", "Invertir", "Inverser", "Odwróć", "Eingabe umkehren" ],
-        "Input_Joystick": [ "Joystick", "Mando", "Joystick", "Analog", "Analogstick" ],
-        "Input_Joystick_None": [ "vJoy is not available", "vJoy no detectado", "vJoy n'est pas disponible", "vJoy jest niedostępny", "vJoy ist nicht verfügbar" ],
         "Input_Keyboard": [ "Keyboard", "Teclado", "Clavier", "Klawiatura", "Tastatur" ],
         "Input_Keyboard_Detect": [ "Click for key detection", "Presiona una tecla", "Détection d'une touche", "Kliknij aby wykryć przycisk", "Für Tastenerkennung klicken" ],
         "Input_Mouse": [ "Mouse", "Mouse", "Souris", "Mysz", "Maus" ],

@@ -403,30 +403,6 @@
             </TabItem>
             <TabItem>
                 <TabItem.Header>
-                    <TextBlock Text="Joystick" FontWeight="Bold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Joystick"></TextBlock>
-                </TabItem.Header>
-                <Grid Background="Transparent" Loaded="Element_Loaded">
-                    <Label x:Name="vJoyOffLabel" Content="vJoy is not available" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" Visibility="Visible" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="Bold" Uid="Input_Joystick_None"/>
-                    <ComboBox x:Name="joystickSelection" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" Width="120" SelectionChanged="joystickSelection_SelectionChanged" Visibility="Collapsed"/>
-                    <StackPanel x:Name="groupStack" HorizontalAlignment="Left" Height="272" Margin="10,37,0,0" VerticalAlignment="Top" Width="902" Orientation="Horizontal">
-                        <GroupBox x:Name="joyBtnGroup" Header="Buttons" HorizontalAlignment="Left" VerticalAlignment="Top" Height="267" Width="254" Visibility="Collapsed"  Style="{StaticResource GroupBoxStyle}">
-                            <ScrollViewer>
-                                <WrapPanel x:Name="buttonsWrap" Margin="0,5" ItemHeight="50" ItemWidth="50"/>
-                            </ScrollViewer>
-                        </GroupBox>
-                        <GroupBox x:Name="joyAxisGroup" Header="Axis" HorizontalAlignment="Left" VerticalAlignment="Top" Height="267" Width="284" Visibility="Collapsed"  Style="{StaticResource GroupBoxStyle}">
-                            <ScrollViewer>
-                                <StackPanel x:Name="axisStack" VerticalAlignment="Top" />
-                            </ScrollViewer>
-                        </GroupBox>
-                        <GroupBox x:Name="joyPOVGroup" Header="POVs" HorizontalAlignment="Left" VerticalAlignment="Top" Height="267" Width="254" Visibility="Collapsed" Style="{StaticResource GroupBoxStyle}">
-                            <StackPanel x:Name="povStack" VerticalAlignment="Top"/>
-                        </GroupBox>
-                    </StackPanel>
-                </Grid>
-            </TabItem>
-            <TabItem>
-                <TabItem.Header>
                     <TextBlock Text="Shift" FontWeight="Bold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Shift"></TextBlock>
                 </TabItem.Header>
                 <Grid Background="Transparent" Loaded="Element_Loaded">

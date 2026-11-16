@@ -32,9 +32,6 @@ namespace WiinUPro
         private List<InputManager.Mouse.ScrollDirection> _selectedMouseScroll;
         private List<X360Button> _selectedXInputButtons;
         private List<X360Axis> _selectedXInputAxes;
-        private List<int> _selectedVJoyButtons;
-        private List<VJoyDirector.AxisDirection> _selectedVJoyAxes;
-        private List<VJoyDirector.POVDirection> _selectedVJoyPOVs;
 
         public InputsWindow()
         {
@@ -44,26 +41,12 @@ namespace WiinUPro
             keyStyle = (Style)Application.Current.Resources["KeyButton"];
             keySelectedStyle = (Style)Application.Current.Resources["KeyButtonActive"];
 
-            vJoyOffLabel.Visibility = VJoyDirector.Access.Available ? Visibility.Collapsed : Visibility.Visible;
-            if (vJoyOffLabel.Visibility == Visibility.Collapsed && VJoyDirector.Access.Devices.Count > 0)
-            {
-                foreach (var joyDevice in VJoyDirector.Access.Devices)
-                {
-                    joystickSelection.Items.Add("Joystick " + joyDevice.ID);
-                }
-
-                joystickSelection.SelectedIndex = 0;
-            }
-
             _selectedKeys = new List<VirtualKeyCode>();
             _selectedMouseDirections = new List<MouseInput>();
             _selectedMouseButtons = new List<InputManager.Mouse.MouseKeys>();
             _selectedMouseScroll = new List<InputManager.Mouse.ScrollDirection>();
             _selectedXInputButtons = new List<X360Button>();
             _selectedXInputAxes = new List<X360Axis>();
-            _selectedVJoyButtons = new List<int>();
-            _selectedVJoyAxes = new List<VJoyDirector.AxisDirection>();
-            _selectedVJoyPOVs = new List<VJoyDirector.POVDirection>();
         }
 
         public InputsWindow(IDeviceControl control) : this()
@@ -115,12 +98,12 @@ namespace WiinUPro
                     }
                 }
 
-                tabControl.SelectedIndex = 4;
+                tabControl.SelectedIndex = 3;
                 return;
             }
 
             // Show a tab where the user has assignments chosen
-            bool hasKey = false, hasMouse = false, hasJoy = false, hasX = false, hasShift = false;
+            bool hasKey = false, hasMouse = false, hasX = false, hasShift = false;
 
             // fill the window with current assignments
             foreach (var item in collection)
@@ -224,74 +207,6 @@ namespace WiinUPro
                     // Remove once multiple xinput devices can be selected
                     deviceSelection.SelectedIndex = (int)(item as XInputAxisAssignment).Device - 1;
                 }
-                else if (item is VJoyButtonAssignment)
-                {
-                    hasJoy = true;
-                    var vb = (item as VJoyButtonAssignment);
-                    if (joystickSelection.HasItems && joystickSelection.Items.Contains("Joystick " + vb.DeviceId))
-                    {
-                        joystickSelection.SelectedItem = "Joystick " + vb.DeviceId;
-                        var btn = buttonsWrap.Children.OfType<Button>().ToList().Find((b) => b.Tag.ToString() == vb.Button.ToString());
-                        if (btn != null)
-                        {
-                            btn.Style = keySelectedStyle;
-                            _selectedVJoyButtons.Add(vb.Button);
-                        }
-                    }
-                }
-                else if (item is VJoyAxisAssignment)
-                {
-                    hasJoy = true;
-                    var va = (item as VJoyAxisAssignment);
-                    if (joystickSelection.HasItems && joystickSelection.Items.Contains("Joystick " + va.DeviceId))
-                    {
-                        joystickSelection.SelectedItem = "Joystick " + va.DeviceId;
-                        string lblStr = va.Axis.ToString().Replace("HID_USAGE_", "");
-                        if (lblStr.Length > 2) lblStr = lblStr.Substring(0, 2);
-                        foreach (StackPanel stack in axisStack.Children)
-                        {
-                            if ((stack.Children[0] as Label).Content.ToString().ToUpper().StartsWith(lblStr.ToUpper()))
-                            {
-                                VJoyDirector.AxisDirection e;
-                                int index = va.Positive ? 2 : 1;
-
-                                if (va.Axis == HID_USAGES.HID_USAGE_SL0 && (stack.Children[index] as Button).Tag.ToString().Contains("1"))
-                                {
-                                    continue;
-                                }
-
-                                if (va.Axis == HID_USAGES.HID_USAGE_SL1 && (stack.Children[index] as Button).Tag.ToString().Contains("0"))
-                                {
-                                    continue;
-                                }
-
-                                    if (Enum.TryParse((stack.Children[index] as Button).Tag.ToString(), out e))
-                                {
-                                    (stack.Children[index] as Button).Style = keySelectedStyle;
-                                    _selectedVJoyAxes.Add(e);
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-                else if (item is VJoyPOVAssignment)
-                {
-                    hasJoy = true;
-                    var vp = (item as VJoyPOVAssignment);
-                    if (joystickSelection.HasItems && joystickSelection.Items.Contains("Joystick " + vp.DeviceId))
-                    {
-                        joystickSelection.SelectedItem = "Joystick " + vp.DeviceId;
-                        int index = vp.POVNum - 1;
-                        if (povStack.Children.Count > index)
-                        {
-                            StackPanel stack = povStack.Children[index] as StackPanel;
-                            var btn = stack.Children[(int)vp.Direction % 4 + 1] as Button;
-                            btn.Style = keySelectedStyle;
-                            _selectedVJoyPOVs.Add(vp.Direction);
-                        }
-                    }
-                }
                 else if (item is RumbleAssignment)
                 {
                     rumbleOnPress.IsChecked = true;
@@ -308,256 +223,15 @@ namespace WiinUPro
                 case 0: changeTab = !hasKey; break;
                 case 1: changeTab = !hasMouse; break;
                 case 2: changeTab = !hasX; break;
-                case 3: changeTab = !hasJoy; break;
-                case 4: changeTab = !hasShift; break;
+                case 3: changeTab = !hasShift; break;
             }
 
-            if (changeTab && (hasKey || hasMouse || hasX || hasJoy || hasShift))
+            if (changeTab && (hasKey || hasMouse || hasX || hasShift))
             {
                 if (hasKey) tabControl.SelectedIndex = 0;
                 else if (hasMouse) tabControl.SelectedIndex = 1;
                 else if (hasX) tabControl.SelectedIndex = 2;
-                else if (hasJoy) tabControl.SelectedIndex = 3;
-                else if (hasShift) tabControl.SelectedIndex = 4;
-            }
-        }
-
-        private void SetupJoystick(uint id)
-        {
-            buttonsWrap.Children.Clear();
-            axisStack.Children.Clear();
-            povStack.Children.Clear();
-
-            var device = VJoyDirector.Access.Devices.Find((d) => d.ID == id);
-
-            if (device != null)
-            {
-                // Add buttons
-                for (int b = 1; b <= device.Buttons; b++)
-                {
-                    var btn = new Button()
-                    {
-                        Content = b.ToString(),
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Top,
-                        Width = 42,
-                        Height = 42,
-                        Background = new SolidColorBrush(Color.FromArgb(0xFF, 0xCD, 0xCD, 0xCD)),
-                        BorderBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0x21, 0x21, 0x21)),
-                        FontWeight = FontWeights.Bold,
-                        FontSize = 16,
-                        Tag = b,
-                        Style = FindResource("KeyButton") as Style
-                    };
-                    btn.Click += ToggleVJoyButton;
-                    buttonsWrap.Children.Add(btn);
-                }
-
-                joyBtnGroup.Visibility = device.Buttons > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-                // Add Axes
-                foreach (var axis in device.Axes)
-                {
-                    string tag = "";
-                    switch (axis)
-                    {
-                        case "X Axis":
-                            tag = "X";
-                            break;
-                        case "Y Axis":
-                            tag = "Y";
-                            break;
-                        case "Z Axis":
-                            tag = "Z";
-                            break;
-                        case "Rx Axis":
-                            tag = "RX";
-                            break;
-                        case "Ry Axis":
-                            tag = "RY";
-                            break;
-                        case "Rz Axis":
-                            tag = "RZ";
-                            break;
-                        case "Slider 1":
-                            tag = "SL0";
-                            break;
-                        case "Slider 2":
-                            tag = "SL1";
-                            break;
-                        default: tag = "X"; break;
-                    }
-
-                    var stack = new StackPanel()
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Height = 50,
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Top
-                    };
-
-                    var lbl = new Label()
-                    {
-                        Content = axis,
-                        VerticalContentAlignment = VerticalAlignment.Center,
-                        Width = 136,
-                        FontWeight = FontWeights.Bold,
-                        Foreground = FindResource("TextFillColorPrimaryBrush") as Brush
-                    };
-
-                    var pos = new Button()
-                    {
-                        Content = "+",
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Top,
-                        Width = 42,
-                        Height = 42,
-                        Background = new SolidColorBrush(Color.FromArgb(0xFF, 0xCD, 0xCD, 0xCD)),
-                        BorderBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0x21, 0x21, 0x21)),
-                        FontWeight = FontWeights.Bold,
-                        FontSize = 16,
-                        Tag = tag + "_Pos",
-                        Margin = new Thickness(10, 0, 0, 0),
-                        Style = FindResource("KeyButton") as Style
-                    };
-
-                    var neg = new Button()
-                    {
-                        Content = "-",
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Top,
-                        Width = 42,
-                        Height = 42,
-                        Background = new SolidColorBrush(Color.FromArgb(0xFF, 0xCD, 0xCD, 0xCD)),
-                        BorderBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0x21, 0x21, 0x21)),
-                        FontWeight = FontWeights.Bold,
-                        FontSize = 16,
-                        Tag = tag + "_Neg",
-                        Margin = new Thickness(10, 0, 0, 0),
-                        Style = FindResource("KeyButton") as Style
-                    };
-
-                    pos.Click += ToggleVJoyAxis;
-                    neg.Click += ToggleVJoyAxis;
-
-                    stack.Children.Add(lbl);
-                    stack.Children.Add(neg);
-                    stack.Children.Add(pos);
-
-                    axisStack.Children.Add(stack);
-                }
-
-                joyAxisGroup.Visibility = device.Axes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-                // Add POVs
-                for (int i = 1; i <= device.POVs + device.POV4Ds; i++)
-                {
-                    var stack = new StackPanel()
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Height = 50,
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Top
-                    };
-
-                    string txt;
-                    switch (i)
-                    {
-                        case 1: txt = "1st"; break;
-                        case 2: txt = "2nd"; break;
-                        case 3: txt = "3rd"; break;
-                        case 4: txt = "4th"; break;
-                        default: txt = "POV"; break;
-                    }
-
-                    var lbl = new Label()
-                    {
-                        Content = txt,
-                        VerticalContentAlignment = VerticalAlignment.Center,
-                        Width = 32,
-                        FontWeight = FontWeights.Bold,
-                        Foreground = FindResource("TextFillColorPrimaryBrush") as Brush
-                    };
-
-                    var up = new Button()
-                    {
-                        Content = "Up",
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Top,
-                        Width = 42,
-                        Height = 42,
-                        Background = new SolidColorBrush(Color.FromArgb(0xFF, 0xCD, 0xCD, 0xCD)),
-                        BorderBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0x21, 0x21, 0x21)),
-                        FontWeight = FontWeights.Bold,
-                        FontSize = 16,
-                        Tag = "_" + i + "Up",
-                        Margin = new Thickness(10, 0, 0, 0),
-                        Style = FindResource("KeyButton") as Style
-                    };
-
-                    var down = new Button()
-                    {
-                        Content = "Dn",
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Top,
-                        Width = 42,
-                        Height = 42,
-                        Background = new SolidColorBrush(Color.FromArgb(0xFF, 0xCD, 0xCD, 0xCD)),
-                        BorderBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0x21, 0x21, 0x21)),
-                        FontWeight = FontWeights.Bold,
-                        FontSize = 16,
-                        Tag = "_" + i + "Down",
-                        Margin = new Thickness(10, 0, 0, 0),
-                        Style = FindResource("KeyButton") as Style
-                    };
-
-                    var left = new Button()
-                    {
-                        Content = "Lt",
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Top,
-                        Width = 42,
-                        Height = 42,
-                        Background = new SolidColorBrush(Color.FromArgb(0xFF, 0xCD, 0xCD, 0xCD)),
-                        BorderBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0x21, 0x21, 0x21)),
-                        FontWeight = FontWeights.Bold,
-                        FontSize = 16,
-                        Tag = "_" + i + "Left",
-                        Margin = new Thickness(10, 0, 0, 0),
-                        Style = FindResource("KeyButton") as Style
-                    };
-
-                    var right = new Button()
-                    {
-                        Content = "Rt",
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Top,
-                        Width = 42,
-                        Height = 42,
-                        Background = new SolidColorBrush(Color.FromArgb(0xFF, 0xCD, 0xCD, 0xCD)),
-                        BorderBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0x21, 0x21, 0x21)),
-                        FontWeight = FontWeights.Bold,
-                        FontSize = 16,
-                        Tag = "_" + i + "Right",
-                        Margin = new Thickness(10, 0, 0, 0),
-                        Style = FindResource("KeyButton") as Style
-                    };
-
-                    up.Click += ToggleVJoyPOV;
-                    down.Click += ToggleVJoyPOV;
-                    left.Click += ToggleVJoyPOV;
-                    right.Click += ToggleVJoyPOV;
-
-                    stack.Children.Add(lbl);
-                    stack.Children.Add(up);
-                    stack.Children.Add(down);
-                    stack.Children.Add(left);
-                    stack.Children.Add(right);
-
-                    povStack.Children.Add(stack);
-                }
-
-                joyPOVGroup.Visibility = device.POVs + device.POV4Ds > 0 ? Visibility.Visible : Visibility.Collapsed;
+                else if (hasShift) tabControl.SelectedIndex = 3;
             }
         }
 
@@ -659,79 +333,6 @@ namespace WiinUPro
             }
         }
 
-        private void AddToList(object obj, List<int> list)
-        {
-            var elm = obj as FrameworkElement;
-
-            if (elm != null)
-            {
-                int inputType;
-                if (int.TryParse(elm.Tag.ToString(), out inputType))
-                {
-                    bool selected = list.Contains(inputType);
-
-                    // This can be a Button or an Image or a shape
-                    var btn = obj as Button;
-                    if (btn != null)
-                    {
-                        selected &= btn.Style == keySelectedStyle;
-                    }
-
-                    var img = obj as Image;
-                    if (img != null)
-                    {
-                        selected &= img.Opacity > 0;
-                    }
-
-                    var shape = obj as Shape;
-                    if (shape != null)
-                    {
-                        selected &= shape.Opacity > 0;
-                    }
-
-                    if (selected)
-                    {
-                        // Deselect and remove from list
-                        list.Remove(inputType);
-
-                        if (btn != null)
-                        {
-                            btn.Style = keyStyle;
-                        }
-
-                        if (img != null)
-                        {
-                            img.Opacity = 0;
-                        }
-
-                        if (shape != null)
-                        {
-                            shape.Opacity = 0;
-                        }
-                    }
-                    else
-                    {
-                        list.Add(inputType);
-
-                        if (btn != null)
-                        {
-                            btn.Style = keySelectedStyle;
-                        }
-
-                        if (img != null)
-                        {
-                            img.Opacity = 100;
-                        }
-
-                        if (shape != null)
-                        {
-                            shape.Opacity = 100;
-                        }
-                    }
-                }
-            }
-        }
-
         #region Toggle Assignment Events
 
         private void ToggleKey(object sender, RoutedEventArgs e)
@@ -789,21 +390,6 @@ namespace WiinUPro
             AddToList(sender, _selectedXInputAxes);
         }
 
-        private void ToggleVJoyButton(object sender, RoutedEventArgs e)
-        {
-            AddToList(sender, _selectedVJoyButtons);
-        }
-
-        private void ToggleVJoyAxis(object sender, RoutedEventArgs e)
-        {
-            AddToList(sender, _selectedVJoyAxes);
-        }
-
-        private void ToggleVJoyPOV(object sender, RoutedEventArgs e)
-        {
-            AddToList(sender, _selectedVJoyPOVs);
-        }
-
         #endregion
 
         #region Button Click Events
@@ -817,7 +403,7 @@ namespace WiinUPro
             }
             
             // If on the Shift Tab, that is the only assignments that can be had
-            if (tabControl.SelectedIndex == 4)
+            if (tabControl.SelectedIndex == 3)
             {
                 var shifty = new ShiftAssignment(_control);
                 shifty.Toggles = radioToggle.IsChecked ?? false;
@@ -916,29 +502,6 @@ namespace WiinUPro
                 {
                     Result.Add(new XInputAxisAssignment(xAxis, _selectedDevice));
                 }
-
-                uint vDevice = 1;
-                if (joystickSelection.SelectedIndex > -1)
-                {
-                    uint.TryParse(joystickSelection.SelectedValue.ToString().Replace("Joystick ", ""), out vDevice);
-                    VJoyDirector.Access.AquireDevice(vDevice);
-                }
-
-                foreach (var vBtn in _selectedVJoyButtons)
-                {
-                    Result.Add(new VJoyButtonAssignment(vBtn, vDevice));
-                }
-
-                foreach (var vAxis in _selectedVJoyAxes)
-                {
-                    bool p = false;
-                    Result.Add(new VJoyAxisAssignment(ToHidAxis(vAxis, out p), p, vDevice));
-                }
-
-                foreach (var vPOV in _selectedVJoyPOVs)
-                {
-                    Result.Add(new VJoyPOVAssignment(vPOV, vDevice));
-                }
             }
 
             Apply = true;
@@ -1010,11 +573,6 @@ namespace WiinUPro
                 var btn = keyboardGrid.Children.OfType<Button>().Where(x => x.Tag.ToString() == detectedKey.ToString()).FirstOrDefault();
                 ToggleKey(btn, null);
             }
-        }
-
-        private void joystickSelection_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            SetupJoystick(VJoyDirector.Access.Devices[joystickSelection.SelectedIndex].ID);
         }
 
         private void Border_MouseEnter(object sender, MouseEventArgs e)
@@ -1226,13 +784,6 @@ namespace WiinUPro
             }
 
             return null;
-        }
-
-        static HID_USAGES ToHidAxis(VJoyDirector.AxisDirection axis, out bool positive)
-        {
-            var split = axis.ToString().Split('_');
-            positive = split[1] == "Pos";
-            return (HID_USAGES)Enum.Parse(typeof(HID_USAGES), "HID_USAGE_" + split[0]);
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)

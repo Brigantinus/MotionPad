@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using Shared;
 
@@ -30,10 +30,6 @@ namespace WiinUPro
                     return Globalization.TranslateFormat("Out_Mouse", assignment.GetDisplayName());
                 case ShiftAssignment _:
                     return Globalization.TranslateFormat("Out_Shift", assignment.GetDisplayName());
-                case VJoyAxisAssignment _:
-                case VJoyButtonAssignment _:
-                case VJoyPOVAssignment _:
-                    return "vJoy " + assignment.GetDisplayName();
                 default:
                     return assignment?.GetDisplayName() ?? "";
             }

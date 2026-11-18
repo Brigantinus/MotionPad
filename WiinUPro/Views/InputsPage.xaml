@@ -14,8 +14,9 @@
                 <Button x:Name="clearBtn" Content="Clear" Uid="Input_Clear" MinWidth="96" Click="clearBtn_Click" />
             </StackPanel>
         </DockPanel>
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-        <TabControl x:Name="tabControl" MinWidth="930" MinHeight="400" Background="{DynamicResource LayerFillColorDefaultBrush}">
+        <!-- The key and controller layouts are fixed-size drawings: shrink them if the window is narrower, never enlarge -->
+        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <TabControl x:Name="tabControl" Width="960" Height="450" Background="{DynamicResource LayerFillColorDefaultBrush}">
             <TabItem>
                 <TabItem.Header>
                     <TextBlock Text="Keyboard" FontWeight="Bold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Keyboard"></TextBlock>
@@ -168,13 +169,19 @@
                     <Button Content="Prt" Tag="VK_SNAPSHOT" Margin="680,94,0,0" ToolTip="Print Screen" Click="ToggleKey" Width="{StaticResource KeySize}" Height="{StaticResource KeySize}" Style="{StaticResource KeyButton}"/>
                     <Button Content="Scr" Tag="VK_SCROLL" Margin="680,141,0,0" ToolTip="Scroll Break" Click="ToggleKey" Width="{StaticResource KeySize}" Height="{StaticResource KeySize}" Style="{StaticResource KeyButton}"/>
                     <Button Content="PBr" Tag="VK_PAUSE" Margin="680,188,0,0" ToolTip="Pause Break" Click="ToggleKey" Width="{StaticResource KeySize}" Height="{StaticResource KeySize}" Style="{StaticResource KeyButton}"/>
-                    <CheckBox x:Name="keyTurboCheck" Content="Turbo" HorizontalAlignment="Left" Margin="10,292,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Uid="Input_Turbo"/>
-                    <Slider x:Name="keyTurboRate" HorizontalAlignment="Left" Margin="167,291,0,0" VerticalAlignment="Top" Width="205" Minimum="1" Value="5" SmallChange="1" IsDirectionReversed="True" IsSnapToTickEnabled="True" Style="{StaticResource BasicSliderStyle}"/>
-                    <Label x:Name="label" Content="Turbo Rate" HorizontalAlignment="Left" Margin="85,286,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Turbo_Rate"/>
-                    <CheckBox x:Name="keyInverseCheck" Content="Inverse Input" HorizontalAlignment="Left" Margin="396,292,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Uid="Input_Invert"/>
+                    <StackPanel Orientation="Horizontal" Margin="10,276,0,0" VerticalAlignment="Top" HorizontalAlignment="Left">
+                        <CheckBox x:Name="keyTurboCheck" Content="Turbo" VerticalAlignment="Center" Margin="0,0,28,0" Style="{StaticResource CheckBoxStyle}" Uid="Input_Turbo"/>
+                        <StackPanel Margin="0,0,28,0">
+                            <TextBlock Text="Turbo Rate" Uid="Input_Turbo_Rate" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <Slider x:Name="keyTurboRate" Width="205" HorizontalAlignment="Left" Minimum="1" Value="5" SmallChange="1" IsDirectionReversed="True" IsSnapToTickEnabled="True" Style="{StaticResource BasicSliderStyle}"/>
+                            <DockPanel Width="205" HorizontalAlignment="Left">
+                                <TextBlock DockPanel.Dock="Right" Text="Fast" Uid="Input_Fast" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Text="Slow" Uid="Input_Slow" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </DockPanel>
+                        </StackPanel>
+                        <CheckBox x:Name="keyInverseCheck" Content="Inverse Input" VerticalAlignment="Center" Style="{StaticResource CheckBoxStyle}" Uid="Input_Invert"/>
+                    </StackPanel>
                     <TextBox x:Name="detectBox" HorizontalAlignment="Left" Height="23" Margin="730,289,0,0" TextWrapping="Wrap" Text="Click for key detection" VerticalAlignment="Top" Width="184" IsReadOnly="True" KeyDown="detectBox_KeyDown" Uid="Input_Keyboard_Detect"/>
-                    <Label Content="Fast" HorizontalAlignment="Left" Margin="350,300,0,0" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Fast"/>
-                    <Label Content="Slow" HorizontalAlignment="Left" Margin="162,300,0,0" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Slow"/>
                 </Grid>
             </TabItem>
             <TabItem>
@@ -223,11 +230,17 @@
                                     </Image.RenderTransform>
                                 </Image>
                             </Button>
-                            <Slider x:Name="mMovementRate" HorizontalAlignment="Left" Margin="14,0,0,8" VerticalAlignment="Bottom" Width="204" Minimum="0.1" Value="1" Maximum="3" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="0.1" Style="{StaticResource BasicSliderStyle}"/>
-                            <Label Content="Fast" HorizontalAlignment="Left" Margin="190,261,0,-3" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Fast"/>
-                            <Label Content="Slow" HorizontalAlignment="Left" Margin="10,261,0,-3" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Slow"/>
-                            <Label Content="Movement Speed" HorizontalAlignment="Left" Margin="10,0,0,38" Height="26" VerticalAlignment="Bottom" FontWeight="Bold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Mouse_Move_Speed"/>
-                            <TextBlock x:Name="textBlock" HorizontalAlignment="Left" Margin="186,0,0,43" TextWrapping="Wrap" Text="{Binding ElementName=mMovementRate, Path=Value, StringFormat={}{0:P0}}" VerticalAlignment="Bottom" FontWeight="Bold" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                            <StackPanel VerticalAlignment="Bottom" Margin="14,0,14,10">
+                                <DockPanel Width="204" HorizontalAlignment="Left">
+                                    <TextBlock x:Name="textBlock" DockPanel.Dock="Right" Text="{Binding ElementName=mMovementRate, Path=Value, StringFormat={}{0:P0}}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                    <TextBlock Text="Movement Speed" Uid="Input_Mouse_Move_Speed" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                </DockPanel>
+                                <Slider x:Name="mMovementRate" Width="204" HorizontalAlignment="Left" Minimum="0.1" Value="1" Maximum="3" SmallChange="1" IsSnapToTickEnabled="True" TickFrequency="0.1" Style="{StaticResource BasicSliderStyle}"/>
+                                <DockPanel Width="204" HorizontalAlignment="Left">
+                                    <TextBlock DockPanel.Dock="Right" Text="Fast" Uid="Input_Fast" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="Slow" Uid="Input_Slow" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </DockPanel>
+                            </StackPanel>
                         </Grid>
                     </GroupBox>
                     <GroupBox x:Name="groupBox1" Header="Buttons" HorizontalAlignment="Left" Margin="255,10,0,0" VerticalAlignment="Top" Height="304" Width="241" Style="{StaticResource GroupBoxStyle}" Uid="Input_Mouse_Buttons">
@@ -235,23 +248,33 @@
                             <Button Content="L" HorizontalAlignment="Left" Margin="44,10,0,0" VerticalAlignment="Top" Width="42" Height="88" Background="#FFCDCDCD" BorderBrush="#FF212121" FontWeight="Bold" FontSize="16" Click="ToggleMouseButton" Tag="Left" Style="{StaticResource KeyButton}" Uid="Input_Mouse_Left"/>
                             <Button Content="M" HorizontalAlignment="Left" Margin="91,10,0,0" VerticalAlignment="Top" Width="42" Height="88" Background="#FFCDCDCD" BorderBrush="#FF212121" FontWeight="Bold" FontSize="16" Click="ToggleMouseButton" Tag="Middle" Style="{StaticResource KeyButton}" Uid="Input_Mouse_Middle"/>
                             <Button Content="R" HorizontalAlignment="Left" Margin="138,10,0,0" VerticalAlignment="Top" Width="42" Height="88" Background="#FFCDCDCD" BorderBrush="#FF212121" FontWeight="Bold" FontSize="16" Click="ToggleMouseButton" Tag="Right" Style="{StaticResource KeyButton}" Uid="Input_Mouse_Right"/>
-                            <CheckBox x:Name="mButtonTurboCheck" Content="Turbo" HorizontalAlignment="Left" Margin="14,190,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Uid="Input_Turbo"/>
-                            <Slider x:Name="mButtonTurboRate" HorizontalAlignment="Left" Margin="14,0,0,8" VerticalAlignment="Bottom" Width="204" Minimum="1" Value="10" Maximum="20" SmallChange="1" IsDirectionReversed="True" IsSnapToTickEnabled="True" Style="{StaticResource BasicSliderStyle}"/>
-                            <Label Content="Turbo Rate" HorizontalAlignment="Left" Margin="10,0,0,38" VerticalAlignment="Bottom" Height="26" FontWeight="Bold" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
-                            <Label Content="Fast" HorizontalAlignment="Left" Margin="190,261,0,-3" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Fast"/>
-                            <Label Content="Slow" HorizontalAlignment="Left" Margin="10,261,0,-3" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Slow"/>
-                            <CheckBox x:Name="mButtonInverseCheck" Content="Inverse Input" Margin="0,190,10,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Uid="Input_Invert" HorizontalAlignment="Right"/>
+                            <StackPanel VerticalAlignment="Bottom" Margin="14,0,14,10">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <CheckBox x:Name="mButtonTurboCheck" Content="Turbo" Margin="0,0,24,0" Style="{StaticResource CheckBoxStyle}" Uid="Input_Turbo"/>
+                                    <CheckBox x:Name="mButtonInverseCheck" Content="Inverse Input" Style="{StaticResource CheckBoxStyle}" Uid="Input_Invert"/>
+                                </StackPanel>
+                                <TextBlock Text="Turbo Rate" Uid="Input_Turbo_Rate" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <Slider x:Name="mButtonTurboRate" Width="204" HorizontalAlignment="Left" Minimum="1" Value="10" Maximum="20" SmallChange="1" IsDirectionReversed="True" IsSnapToTickEnabled="True" Style="{StaticResource BasicSliderStyle}"/>
+                                <DockPanel Width="204" HorizontalAlignment="Left">
+                                    <TextBlock DockPanel.Dock="Right" Text="Fast" Uid="Input_Fast" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="Slow" Uid="Input_Slow" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </DockPanel>
+                            </StackPanel>
                         </Grid>
                     </GroupBox>
                     <GroupBox x:Name="groupBox2" Header="Scroll" HorizontalAlignment="Left" Margin="500,10,0,0" VerticalAlignment="Top" Height="304" Width="240"  Style="{StaticResource GroupBoxStyle}" Uid="Input_Mouse_Scroll">
                         <Grid x:Name="mouseScrollGrid">
                             <Button Content="Scroll Up" HorizontalAlignment="Left" Margin="62,10,0,0" VerticalAlignment="Top" Height="42" Background="#FFCDCDCD" BorderBrush="#FF212121" FontWeight="Bold" FontSize="16" Click="ToggleMouseScroll" Tag="Up" Style="{StaticResource KeyButton}" Uid="Input_Mouse_Scroll_Up" MinWidth="98"/>
                             <Button Content="Scroll Down" HorizontalAlignment="Left" Margin="62,57,0,0" VerticalAlignment="Top" Height="42" Background="#FFCDCDCD" BorderBrush="#FF212121" FontWeight="Bold" FontSize="16" Click="ToggleMouseScroll" Tag="Down" Style="{StaticResource KeyButton}" Uid="Input_Mouse_Scroll_Down" MinWidth="98"/>
-                            <CheckBox x:Name="mScrollContinuousCheck" Content="Continuous" HorizontalAlignment="Left" Margin="14,190,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Uid="Input_Mouse_Scroll_Continuous"/>
-                            <Slider x:Name="mScrollRate" HorizontalAlignment="Left" Margin="14,0,0,8" VerticalAlignment="Bottom" Width="204" Minimum="1" Value="10" Maximum="20" SmallChange="1" IsDirectionReversed="True" IsSnapToTickEnabled="True" Style="{StaticResource BasicSliderStyle}"/>
-                            <Label Content="Scroll Rate" HorizontalAlignment="Left" Margin="10,0,0,38" VerticalAlignment="Bottom" Height="26" FontWeight="Bold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Mouse_Scroll_Rate"/>
-                            <Label Content="Fast" HorizontalAlignment="Left" Margin="190,261,0,-3" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Fast"/>
-                            <Label Content="Slow" HorizontalAlignment="Left" Margin="10,261,0,-3" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Slow"/>
+                            <StackPanel VerticalAlignment="Bottom" Margin="14,0,14,10">
+                                <CheckBox x:Name="mScrollContinuousCheck" Content="Continuous" Margin="0,0,0,12" Style="{StaticResource CheckBoxStyle}" Uid="Input_Mouse_Scroll_Continuous"/>
+                                <TextBlock Text="Scroll Rate" Uid="Input_Mouse_Scroll_Rate" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <Slider x:Name="mScrollRate" Width="204" HorizontalAlignment="Left" Minimum="1" Value="10" Maximum="20" SmallChange="1" IsDirectionReversed="True" IsSnapToTickEnabled="True" Style="{StaticResource BasicSliderStyle}"/>
+                                <DockPanel Width="204" HorizontalAlignment="Left">
+                                    <TextBlock DockPanel.Dock="Right" Text="Fast" Uid="Input_Fast" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="Slow" Uid="Input_Slow" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </DockPanel>
+                            </StackPanel>
                         </Grid>
                     </GroupBox>
                 </Grid>
@@ -390,20 +413,26 @@
                             <Image x:Name="xRLeft" HorizontalAlignment="Left" Height="33" VerticalAlignment="Top" Width="26" Source="/WiinUPro;component/Images/SelectArrow.png" MouseLeftButtonDown="ToggleXInputAxis" Tag="RX_Lo" ToolTip="Right Stick Left" RenderTransformOrigin="0.5,0.5" Opacity="0" />
                         </Border>
                     </Grid>
-                    <ComboBox x:Name="deviceSelection" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" Width="119" SelectedIndex="0" SelectionChanged="deviceSelection_SelectionChanged" FontWeight="Bold">
+                    <ComboBox x:Name="deviceSelection" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" Width="150" SelectedIndex="0" SelectionChanged="deviceSelection_SelectionChanged" FontWeight="Bold">
                         <ListBoxItem Content="Device A" Uid="Input_X_Device_A"/>
                         <ListBoxItem Content="Device B" Uid="Input_X_Device_B"/>
                         <ListBoxItem Content="Device C" Uid="Input_X_Device_C"/>
                         <ListBoxItem Content="Device D" Uid="Input_X_Device_D"/>
                     </ComboBox>
-                    <GroupBox x:Name="groupXBtns" Header="Button Options" HorizontalAlignment="Left" Margin="581,18,0,0" VerticalAlignment="Top" Height="114" Width="239"  Style="{StaticResource GroupBoxStyle}" Uid="Input_X_Options">
+                    <GroupBox x:Name="groupXBtns" Header="Button Options" HorizontalAlignment="Left" Margin="581,18,0,0" VerticalAlignment="Top" Width="260"  Style="{StaticResource GroupBoxStyle}" Uid="Input_X_Options">
                         <Grid>
-                            <CheckBox x:Name="xTurboCheck" Content="Turbo" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Uid="Input_Turbo"/>
-                            <Slider x:Name="xTurboRate" HorizontalAlignment="Left" Margin="10,61,-47,0" VerticalAlignment="Top" Width="205" Minimum="1" Value="10" Maximum="20" SmallChange="1" IsDirectionReversed="True" IsSnapToTickEnabled="True" Style="{StaticResource BasicSliderStyle}" Uid="Input_Turbo"/>
-                            <Label Content="Turbo Rate" HorizontalAlignment="Left" Margin="10,35,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Turbo_Rate"/>
-                            <Label Content="Fast" HorizontalAlignment="Left" Margin="190,70,0,-3" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Fast"/>
-                            <Label Content="Slow" HorizontalAlignment="Left" Margin="5,70,0,-3" VerticalAlignment="Top" FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Uid="Input_Slow"/>
-                            <CheckBox x:Name="xInverseCheck" Content="Inverse Input" Margin="0,10,9,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Uid="Input_Invert" HorizontalAlignment="Right"/>
+                            <StackPanel Margin="10,6,10,6">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <CheckBox x:Name="xTurboCheck" Content="Turbo" Margin="0,0,24,0" Style="{StaticResource CheckBoxStyle}" Uid="Input_Turbo"/>
+                                    <CheckBox x:Name="xInverseCheck" Content="Inverse Input" Style="{StaticResource CheckBoxStyle}" Uid="Input_Invert"/>
+                                </StackPanel>
+                                <TextBlock Text="Turbo Rate" Uid="Input_Turbo_Rate" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <Slider x:Name="xTurboRate" Width="204" HorizontalAlignment="Left" Minimum="1" Value="10" Maximum="20" SmallChange="1" IsDirectionReversed="True" IsSnapToTickEnabled="True" Style="{StaticResource BasicSliderStyle}"/>
+                                <DockPanel Width="204" HorizontalAlignment="Left">
+                                    <TextBlock DockPanel.Dock="Right" Text="Fast" Uid="Input_Fast" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="Slow" Uid="Input_Slow" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </DockPanel>
+                            </StackPanel>
                         </Grid>
                     </GroupBox>
                 </Grid>
@@ -434,6 +463,6 @@
                 </Grid>
             </TabItem>
         </TabControl>
-        </ScrollViewer>
+        </Viewbox>
     </DockPanel>
 </local:InlinePage>

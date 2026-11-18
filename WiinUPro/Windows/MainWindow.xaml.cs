@@ -142,10 +142,7 @@ namespace WiinUPro
             }
             else if (!result && !AppPrefs.Instance.suppressConnectionLost)
             {
-                MessageBox.Show(this,
-                    Globalization.Translate("Error_Connection"),
-                    Globalization.Translate("Error_Failed"),
-                    MessageBoxButton.OK, MessageBoxImage.Exclamation);
+                ShowNotice(Globalization.Translate("Error_Connection"), true);
             }
         }
 

@@ -59,6 +59,23 @@
         <!-- Content area (the lighter "layer" on top of the Mica backdrop) -->
         <Border Grid.Column="1" Background="{DynamicResource LayerFillColorDefaultBrush}"
                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1,1,0,0" CornerRadius="8,0,0,0">
+            <DockPanel>
+                <!-- Inline notices and questions (replaces message boxes); docked on top so it never covers a page -->
+                <Border x:Name="noticeBar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="28,16,36,0"
+                        Padding="16,10" Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Button x:Name="noticeClose" DockPanel.Dock="Right" Style="{StaticResource SubtleButton}" Click="NoticeClose_Click" Margin="8,0,0,0"
+                                AutomationProperties.Name="Dismiss" Padding="8,4">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="12" />
+                        </Button>
+                        <StackPanel x:Name="noticeActions" DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" Visibility="Collapsed">
+                            <Button x:Name="noticeNo" MinWidth="80" Margin="0,0,8,0" Click="NoticeNo_Click" />
+                            <Button x:Name="noticeYes" MinWidth="80" Style="{StaticResource AccentButtonStyle}" Click="NoticeYes_Click" />
+                        </StackPanel>
+                        <TextBlock x:Name="noticeIcon" DockPanel.Dock="Left" Style="{StaticResource Icon}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="noticeText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </DockPanel>
+                </Border>
             <Grid>
                 <views:ControllersPage x:Name="controllersPage" />
                 <views:MappingPage x:Name="mappingPage" Visibility="Collapsed" />
@@ -77,24 +94,8 @@
                         <ContentPresenter x:Name="subPageContent" />
                     </DockPanel>
                 </Grid>
-                <!-- Inline notices and questions (replaces message boxes) -->
-                <Border x:Name="noticeBar" Visibility="Collapsed" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24,0,24,24"
-                        MaxWidth="900" Padding="16,10" Panel.ZIndex="10" Style="{StaticResource Card}"
-                        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
-                    <DockPanel>
-                        <Button x:Name="noticeClose" DockPanel.Dock="Right" Style="{StaticResource SubtleButton}" Click="NoticeClose_Click" Margin="8,0,0,0"
-                                AutomationProperties.Name="Dismiss" Padding="8,4">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="12" />
-                        </Button>
-                        <StackPanel x:Name="noticeActions" DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" Visibility="Collapsed">
-                            <Button x:Name="noticeNo" MinWidth="80" Margin="0,0,8,0" Click="NoticeNo_Click" />
-                            <Button x:Name="noticeYes" MinWidth="80" Style="{StaticResource AccentButtonStyle}" Click="NoticeYes_Click" />
-                        </StackPanel>
-                        <TextBlock x:Name="noticeIcon" DockPanel.Dock="Left" Style="{StaticResource Icon}" Margin="0,0,12,0" />
-                        <TextBlock x:Name="noticeText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    </DockPanel>
-                </Border>
             </Grid>
+            </DockPanel>
         </Border>
     </Grid>
 </Window>

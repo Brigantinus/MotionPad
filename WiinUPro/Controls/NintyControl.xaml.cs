@@ -464,9 +464,7 @@ namespace WiinUPro
 
             if (!App.LoadFromFile<AssignmentProfile>(fileName, out loadedProfile))
             {
-                var c = MessageBox.Show(
-                    Globalization.TranslateFormat("Calibration_Load_Error_Msg", fileName),
-                    Globalization.Translate("Calibration_Load_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                MainWindow.Instance?.ShowNotice(Globalization.TranslateFormat("Calibration_Load_Error_Msg", fileName), true);
             }
             
             if (loadedProfile != null)
@@ -521,7 +519,7 @@ namespace WiinUPro
                 Disconnect();
 
                 if (!AppPrefs.Instance.suppressConnectionLost)
-                    MessageBox.Show("Lost Controller Connection");
+                    MainWindow.Instance?.ShowNotice(Globalization.Translate("Notice_Connection_Lost"), true);
             }));
         }
 
@@ -540,7 +538,7 @@ namespace WiinUPro
                 }
                 else if (e.controllerType != ControllerType.FalseState)
                 {
-                    MessageBox.Show("Device or Extension not supported.");
+                    MainWindow.Instance?.ShowNotice(Globalization.Translate("Notice_Not_Supported"), true);
                 }
             }));
         }

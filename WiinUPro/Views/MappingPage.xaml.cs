@@ -414,13 +414,15 @@ namespace WiinUPro.Views
         private void resetBtn_Click(object sender, RoutedEventArgs e)
         {
             if (Current?.Ninty == null) return;
-            var answer = MessageBox.Show(Window.GetWindow(this),
-                T("Mapping_Reset_Msg"),
-                T("Mapping_Reset_Title"), MessageBoxButton.OKCancel, MessageBoxImage.Question);
-            if (answer == MessageBoxResult.OK)
+            var ninty = Current.Ninty;
+            MainWindow.Instance.Ask(T("Mapping_Reset_Msg"), T("Mapping_Reset"), T("Button_Cancel"), yes =>
             {
-                Current.Ninty.ResetToDefaultMapping();
-            }
+                if (yes)
+                {
+                    ninty.ResetToDefaultMapping();
+                    RefreshTexts();
+                }
+            });
         }
 
         private void rumbleBtn_Click(object sender, RoutedEventArgs e) => Current?.Ninty?.OpenRumbleSettings();

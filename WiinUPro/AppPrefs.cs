@@ -250,20 +250,25 @@ namespace WiinUPro
             if (prefs != null && !string.IsNullOrEmpty(fileName) && 
                (!prefs.calibrationFiles.ContainsKey(targetCalibration) || prefs.calibrationFiles[targetCalibration] != fileName))
             {
-                var prompt = MessageBox.Show("Set calibration as default?", "Set as Default", MessageBoxButton.YesNo);
-                if (prompt == MessageBoxResult.Yes)
-                {
-                    if (prefs.calibrationFiles.ContainsKey(targetCalibration))
+                MainWindow.Instance.Ask(
+                    Shared.Globalization.Translate("Calibration_Set_Default"),
+                    Shared.Globalization.Translate("Button_Yes"),
+                    Shared.Globalization.Translate("Button_No"),
+                    yes =>
                     {
-                        prefs.calibrationFiles[targetCalibration] = fileName;
-                    }
-                    else
-                    {
-                        prefs.calibrationFiles.Add(targetCalibration, fileName);
-                    }
+                        if (!yes) return;
 
-                    SaveDevicePrefs(prefs);
-                }
+                        if (prefs.calibrationFiles.ContainsKey(targetCalibration))
+                        {
+                            prefs.calibrationFiles[targetCalibration] = fileName;
+                        }
+                        else
+                        {
+                            prefs.calibrationFiles.Add(targetCalibration, fileName);
+                        }
+
+                        SaveDevicePrefs(prefs);
+                    });
             }
         }
 

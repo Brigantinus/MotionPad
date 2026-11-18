@@ -111,10 +111,7 @@ namespace WiinUPro.Views
 
             AppPrefs.Instance.language = language.SelectedIndex;
             Globalization.SetSelectedLanguage(language.SelectedIndex);
-            MessageBox.Show(Window.GetWindow(this),
-                Globalization.Translate("Restart_Msg"),
-                Globalization.Translate("Restart"),
-                MessageBoxButton.OK);
+            MainWindow.Instance.ShowNotice(Globalization.Translate("Restart_Msg"));
         }
     }
 }

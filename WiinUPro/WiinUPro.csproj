@@ -55,6 +55,12 @@
     <Compile Include="Views\RumblePage.xaml.cs">
       <DependentUpon>RumblePage.xaml</DependentUpon>
     </Compile>
+    <Page Include="Views\JoyCalibrationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\JoyCalibrationPage.xaml.cs">
+      <DependentUpon>JoyCalibrationPage.xaml</DependentUpon>
+    </Compile>
     <Page Include="Views\TriggerCalibrationPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -125,10 +131,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Windows\JoyCalibrationWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Windows\MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -165,9 +167,6 @@
     </Compile>
     <Compile Include="Windows\InputsWindow.xaml.cs">
       <DependentUpon>InputsWindow.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Windows\JoyCalibrationWindow.xaml.cs">
-      <DependentUpon>JoyCalibrationWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>

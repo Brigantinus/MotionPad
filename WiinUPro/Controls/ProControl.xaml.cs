@@ -15,7 +15,7 @@ namespace WiinUPro
         public event Delegates.BoolArrDel OnChangeLEDs;
         public event Delegates.JoystickDel OnJoyCalibrated;
 
-        protected Windows.JoyCalibrationWindow _openJoyWindow = null;
+        protected Views.JoyCalibrationPage _openJoyWindow = null;
         protected bool _rightJoyOpen = false;
         protected ProController _lastState;
 
@@ -233,40 +233,21 @@ namespace WiinUPro
             string filename = "";
             prefs?.calibrationFiles.TryGetValue(joyTarget, out filename);
 
-            Windows.JoyCalibrationWindow joyCal = new Windows.JoyCalibrationWindow(
+            var joyCal = new Views.JoyCalibrationPage(
                 _rightJoyOpen ? Calibrations.None.ProControllerRaw.RJoy : Calibrations.None.ProControllerRaw.LJoy,
                 _rightJoyOpen ? _lastState.RJoy : _lastState.LJoy,
                 filename ?? "");
             _openJoyWindow = joyCal;
 
-#if DEBUG
-            // This will allow for the dummy device window to retain focus
-            if (DeviceID.StartsWith("Dummy"))
+            joyCal.Open(() =>
             {
-                joyCal.Closed += (obj, args) =>
+                if (joyCal.Apply)
                 {
-                    if (joyCal.Apply)
-                    {
-                        OnJoyCalibrated?.Invoke(joyCal.Calibration, joyTarget, joyCal.FileName);
-                    }
+                    OnJoyCalibrated?.Invoke(joyCal.Calibration, joyTarget, joyCal.FileName);
+                }
 
-                    _openJoyWindow = null;
-                };
-
-                joyCal.Show();
-                return;
-            }
-#endif
-
-            joyCal.ShowDialog();
-
-            if (joyCal.Apply)
-            {
-                OnJoyCalibrated?.Invoke(joyCal.Calibration, joyTarget, joyCal.FileName);
-            }
-
-            _openJoyWindow = null;
-            joyCal = null;
+                _openJoyWindow = null;
+            });
         }
     }
 }

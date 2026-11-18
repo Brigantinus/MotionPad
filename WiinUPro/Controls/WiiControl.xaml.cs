@@ -23,7 +23,7 @@ namespace WiinUPro
         public event Windows.IRCalibrationWindow.IRCalibrationDel OnIRCalibrated;
 
         protected string _calibrationTarget;
-        protected Windows.JoyCalibrationWindow _openJoyWindow;
+        protected Views.JoyCalibrationPage _openJoyWindow;
         protected Views.TriggerCalibrationPage _openTrigWindow;
         protected Windows.IRCalibrationWindow _openIRWindow;
         protected INintrollerState _lastState;
@@ -790,36 +790,18 @@ namespace WiinUPro
         private void CalibrateJoystick(Joystick nonCalibrated, Joystick? currentCalibration)
         {
             // If we don't have a value for the current calibration, use the raw value.
-            Windows.JoyCalibrationWindow joyCal = new Windows.JoyCalibrationWindow(nonCalibrated, currentCalibration.HasValue ? currentCalibration.Value : nonCalibrated);
+            var joyCal = new Views.JoyCalibrationPage(nonCalibrated, currentCalibration.HasValue ? currentCalibration.Value : nonCalibrated);
             _openJoyWindow = joyCal;
 
-#if DEBUG
-            // This will allow for the dummy device window to retain focus
-            if (DeviceID.StartsWith("Dummy"))
+            joyCal.Open(() =>
             {
-                joyCal.Closed += (obj, args) =>
+                if (joyCal.Apply)
                 {
-                    if (joyCal.Apply)
-                    {
-                        OnJoystickCalibrated?.Invoke(joyCal.Calibration, _calibrationTarget, joyCal.FileName);
-                    }
+                    OnJoystickCalibrated?.Invoke(joyCal.Calibration, _calibrationTarget, joyCal.FileName);
+                }
 
-                    _openJoyWindow = null;
-                };
-
-                joyCal.Show();
-                return;
-            }
-#endif
-
-            joyCal.ShowDialog();
-
-            if (joyCal.Apply)
-            {
-                OnJoystickCalibrated?.Invoke(joyCal.Calibration, _calibrationTarget, joyCal.FileName);
-            }
-
-            _openJoyWindow = null;
+                _openJoyWindow = null;
+            });
         }
 
         private void CalibrateTrigger(NintrollerLib.Trigger nonCalibrated, NintrollerLib.Trigger? currentCalibration)

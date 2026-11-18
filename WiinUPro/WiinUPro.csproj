@@ -125,8 +125,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Windows\InputsWindow.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="Views\InputsPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\MainWindow.xaml">
@@ -163,8 +162,8 @@
     <Compile Include="Windows\DummyWindow.xaml.cs">
       <DependentUpon>DummyWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Windows\InputsWindow.xaml.cs">
-      <DependentUpon>InputsWindow.xaml</DependentUpon>
+    <Compile Include="Views\InputsPage.xaml.cs">
+      <DependentUpon>InputsPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>

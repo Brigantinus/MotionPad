@@ -835,24 +835,32 @@ namespace WiinUPro
             }
         }
 
-        private void InputSelected(string key)
+        private void InputSelected(string key) => EditInput(key, null);
+
+        /// <summary>Opens the assignment editor for one input in the current shift state; <paramref name="onClosed"/> runs once the page is closed.</summary>
+        public void EditInput(string key, Action onClosed)
         {
-            InputsWindow win;
+            Views.InputsPage win;
             int targetShiftIndex = dropShift.SelectedIndex;
 
             if (_assignments[targetShiftIndex].ContainsKey(key))
             {
-                win = new InputsWindow(this, _assignments[targetShiftIndex][key]);
+                win = new Views.InputsPage(this, _assignments[targetShiftIndex][key]);
             }
             else
             {
-                win = new InputsWindow(this);
+                win = new Views.InputsPage(this);
             }
 
-            win.ShowDialog();
+            win.Open(() =>
+            {
+                if (win.Apply) ApplyInputs(key, targetShiftIndex, win.Result);
+                onClosed?.Invoke();
+            });
+        }
 
-            if (!win.Apply) return;
-
+        private void ApplyInputs(string key, int targetShiftIndex, AssignmentCollection result)
+        {
             if (_assignments[targetShiftIndex].ContainsKey(key))
             {
                 // If replacing a Shift Assignment, clear others that were set from the code below
@@ -875,32 +883,32 @@ namespace WiinUPro
                     }
                 }
 
-                _assignments[targetShiftIndex][key] = win.Result;
+                _assignments[targetShiftIndex][key] = result;
             }
             else
             {
-                _assignments[targetShiftIndex].Add(key, win.Result);
+                _assignments[targetShiftIndex].Add(key, result);
             }
 
             // Shift assignments need to be the same on each ShiftIndex
-            if (win.Result.ShiftAssignment)
+            if (result.ShiftAssignment)
             {
-                var shift = win.Result.Assignments[0] as ShiftAssignment;
+                var shift = result.Assignments[0] as ShiftAssignment;
 
                 if (shift.Toggles)
                 {
                     foreach (var state in shift.ToggleStates)
                     {
-                        InputSet(state, key, win.Result);
+                        InputSet(state, key, result);
                     }
                 }
                 else
                 {
-                    InputSet(shift.TargetState, key, win.Result);
+                    InputSet(shift.TargetState, key, result);
                 }
             }
 
-            _controller?.SetInputTooltip(key, win.Result.ToString());
+            _controller?.SetInputTooltip(key, result.ToString());
         }
 
         private void InputSet(ShiftState shift, string key, AssignmentCollection assignments)
@@ -1034,9 +1042,6 @@ namespace WiinUPro
         public void OpenPreferences() => btnPrefs_Click(this, new RoutedEventArgs());
 
         public void OpenRumbleSettings() => btnAddRumble_Click(this, new RoutedEventArgs());
-
-        /// <summary>Opens the assignment editor for one input in the current shift state.</summary>
-        public void EditInput(string key) => InputSelected(key);
 
         /// <summary>Clears every shift state and re-applies the built-in default mapping (if this type has one).</summary>
         public void ResetToDefaultMapping()

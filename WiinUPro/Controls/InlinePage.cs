@@ -13,6 +13,9 @@ namespace WiinUPro
         /// <summary>Translation key of the page title shown in the header.</summary>
         public string TitleKey { get; set; }
 
+        /// <summary>True while the page needs the Esc key for itself (e.g. key detection), so the window must not cancel the page.</summary>
+        public virtual bool CapturesEscape => false;
+
         /// <summary>Raised after the page has been removed from the main window.</summary>
         public event Action Closed;
 

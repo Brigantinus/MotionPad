@@ -258,7 +258,7 @@
         "Input_Turbo": [ "Turbo", "Turbo", "Turbo", "Turbo", "Turbo" ],
         "Input_Turbo_Rate": [ "Turbo Rate", "Velocidad de Turbo", "Vitesse du turbo", "Szybk. turbo", "Turborate" ],
         "Input_Unset": [ "UNSET", "SIN ASIGNAR", "NON ASSIGNÉ", "Brak", "NICHT BELEGT" ],
-        "Input_Window": [ "Inputs WIndow", "Ventana de Entradas", "Fenêtre d'entrées", "Okno wprowadzania", "Tasten zuweisen" ],
+        "Input_Title": [ "Assign Input", "Asignar entrada", "Assigner une entrée", "Przypisz wejście", "Eingabe zuweisen" ],
         "Input_X": [ "Xbox 360", "Xbox 360", "XBox 360", "Xbox 360", "Xbox 360" ],
         "Input_X_Device_A": [ "Device A", "Dispositivo A", "Dispositif A", "Urządzenie A", "Gerät A" ],
         "Input_X_Device_B": [ "Device B", "Dispositivo B", "Dispositif B", "Urządzenie B", "Gerät B" ],

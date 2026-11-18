@@ -256,7 +256,7 @@ namespace WiinUPro.Views
                     ToolTip = Shared.Globalization.TranslateFormat("Mapping_Row_Tip", $"{input.group} {input.name}")
                 };
                 string key = input.key;
-                button.Click += (s, e) => Current?.Ninty?.EditInput(key);
+                button.Click += (s, e) => Current?.Ninty?.EditInput(key, RefreshTexts);
                 System.Windows.Automation.AutomationProperties.SetName(button, $"{input.group} {input.name} output");
                 Grid.SetColumn(button, 3);
 

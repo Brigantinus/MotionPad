@@ -284,7 +284,7 @@ namespace WiinUPro
 
         protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
         {
-            if (e.Key == System.Windows.Input.Key.Escape && _subPages.Count > 0)
+            if (e.Key == System.Windows.Input.Key.Escape && _subPages.Count > 0 && !_subPages.Peek().CapturesEscape)
             {
                 _subPages.Peek().OnCancelRequested();
                 e.Handled = true;

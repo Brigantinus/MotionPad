@@ -654,7 +654,7 @@ namespace WiinUPro
             AppPrefs.Instance.PromptToSaveCalibration(_info.DevicePath, target, file);
         }
 
-        private void _nintroller_IRCalibrated(Windows.IRCalibration calibration, string file = "")
+        private void _nintroller_IRCalibrated(Views.IRCalibration calibration, string file = "")
         {
             var wmCal = _nintroller.StoredCalibrations.WiimoteCalibration;
             wmCal.irSensor.deadArea = calibration.deadzone;

@@ -20,12 +20,12 @@ namespace WiinUPro
         public event Action<IRCamSensitivity> OnChangeCameraSensitivty;
         public event Delegates.JoystickDel OnJoystickCalibrated;
         public event Delegates.TriggerDel OnTriggerCalibrated;
-        public event Windows.IRCalibrationWindow.IRCalibrationDel OnIRCalibrated;
+        public event Views.IRCalibrationPage.IRCalibrationDel OnIRCalibrated;
 
         protected string _calibrationTarget;
         protected Views.JoyCalibrationPage _openJoyWindow;
         protected Views.TriggerCalibrationPage _openTrigWindow;
-        protected Windows.IRCalibrationWindow _openIRWindow;
+        protected Views.IRCalibrationPage _openIRWindow;
         protected INintrollerState _lastState;
 
         private WiiControl()
@@ -829,34 +829,18 @@ namespace WiinUPro
             if (_lastState is ClassicController) lastIR = ((ClassicController)_lastState).wiimote.irSensor;
             if (_lastState is ClassicControllerPro) lastIR = ((ClassicControllerPro)_lastState).wiimote.irSensor;
 
-            Windows.IRCalibrationWindow irCal = new Windows.IRCalibrationWindow(lastIR);
+            var irCal = new Views.IRCalibrationPage(lastIR);
             _openIRWindow = irCal;
 
-#if DEBUG
-            if (DeviceID.StartsWith("Dummy"))
+            irCal.Open(() =>
             {
-                irCal.Closed += (obj, args) =>
+                if (irCal.Apply)
                 {
-                    if (irCal.Apply)
-                    {
-                        OnIRCalibrated?.Invoke(irCal.Calibration, irCal.FileName);
-                    }
+                    OnIRCalibrated?.Invoke(irCal.Calibration, irCal.FileName);
+                }
 
-                    _openIRWindow = null;
-                };
-                irCal.Show();
-                return;
-            }
-#endif
-
-            irCal.ShowDialog();
-
-            if (irCal.Apply)
-            {
-                OnIRCalibrated?.Invoke(irCal.Calibration, irCal.FileName);
-            }
-
-            _openIRWindow = null;
+                _openIRWindow = null;
+            });
         }
     }
 }

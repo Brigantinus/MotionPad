@@ -163,6 +163,7 @@
         "Calibration_Anti_Deadzone": [ "Anti-Deadzone", "Anti-Deadzone", "Anti-Deadzone", "Anti-Deadzone", "Anti-Deadzone" ],
         "Calibration_Center": [ "Center", "Centro", "Centre", "Środek", "Mitte" ],
         "Calibration_Deadzone": [ "Deadzone", "Deadzone", "Deadzone", "Deadzone", "Deadzone" ],
+        "Calibration_IR_Title": [ "IR Calibration", "Calibración de IR", "Calibration IR", "Kalibracja IR", "IR-Kalibrierung" ],
         "Calibration_IR_Box": [ "Box", "Aréa", "Zone", "Pole", "Zone" ],
         "Calibration_IR_Dead_Box": [ "Deadzone", "Deadzone", "Deadzone", "Deadzone", "Deadzone" ],
         "Calibration_IR_Center": [ "Return to center", "Regresar al centro", "Retourner au centre", "Wróć do środka", "Zurück zur Mitte" ],

@@ -55,6 +55,12 @@
     <Compile Include="Views\RumblePage.xaml.cs">
       <DependentUpon>RumblePage.xaml</DependentUpon>
     </Compile>
+    <Page Include="Views\IRCalibrationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\IRCalibrationPage.xaml.cs">
+      <DependentUpon>IRCalibrationPage.xaml</DependentUpon>
+    </Compile>
     <Page Include="Views\JoyCalibrationPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -91,9 +97,6 @@
     <Compile Include="Windows\DebugDeviceWindow.xaml.cs">
       <DependentUpon>DebugDeviceWindow.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Windows\IRCalibrationWindow.xaml.cs">
-      <DependentUpon>IRCalibrationWindow.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Directors\XInputDirector.cs" />
     <Page Include="Controls\DeviceStatus.xaml">
       <SubType>Designer</SubType>
@@ -124,10 +127,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\InputsWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Windows\IRCalibrationWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

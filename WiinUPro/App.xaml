@@ -91,10 +91,10 @@
 
             <!-- Big +/- buttons of the number picker -->
             <Style TargetType="Button" x:Key="NumButton" BasedOn="{StaticResource DefaultButtonStyle}">
-                <Setter Property="VerticalAlignment" Value="Top" />
                 <Setter Property="Padding" Value="0" />
-                <Setter Property="FontSize" Value="20" />
-                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
             </Style>
 
             <!-- Keys of the on-screen keyboard / input picker -->

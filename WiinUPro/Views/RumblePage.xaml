@@ -3,7 +3,7 @@
                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                   xmlns:local="clr-namespace:WiinUPro"
                   TitleKey="Rumble_Popup_Title" Loaded="Page_Loaded">
-    <DockPanel Margin="36,8,36,24" MaxWidth="760" HorizontalAlignment="Left">
+    <DockPanel Margin="36,8,36,24" MaxWidth="760">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
             <Button Content="Cancel" Uid="Button_Cancel" MinWidth="96" Margin="0,0,8,0" Click="cancelBtn_Click" />
             <Button x:Name="acceptBtn" Content="Accept" Uid="Button_Accept" MinWidth="96" Style="{StaticResource AccentButtonStyle}" IsDefault="True" Click="acceptBtn_Click" />

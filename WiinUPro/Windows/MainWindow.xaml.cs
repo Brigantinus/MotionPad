@@ -295,6 +295,68 @@ namespace WiinUPro
 
         #endregion
 
+        #region Notices (in-window replacement for message boxes)
+
+        private Action<bool> _noticeAnswer;
+        private System.Windows.Threading.DispatcherTimer _noticeTimer;
+
+        /// <summary>Shows a message at the bottom of the window that goes away by itself.</summary>
+        public void ShowNotice(string text, bool isError = false)
+        {
+            ShowNoticeBar(text, isError, null, null, null);
+            _noticeTimer?.Stop();
+            _noticeTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(isError ? 12 : 6) };
+            _noticeTimer.Tick += (s, e) => HideNotice();
+            _noticeTimer.Start();
+        }
+
+        /// <summary>Asks a yes/no question inline; <paramref name="answer"/> gets true for yes (false for no or dismissed).</summary>
+        public void Ask(string text, string yesText, string noText, Action<bool> answer)
+        {
+            _noticeTimer?.Stop();
+            ShowNoticeBar(text, false, yesText, noText, answer);
+        }
+
+        private void ShowNoticeBar(string text, bool isError, string yes, string no, Action<bool> answer)
+        {
+            // A question that was never answered counts as "no".
+            var pending = _noticeAnswer;
+            _noticeAnswer = null;
+            pending?.Invoke(false);
+
+            noticeText.Text = text;
+            noticeIcon.Text = isError ? "\uE783" : (answer != null ? "\uE897" : "\uE946");
+            noticeIcon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, isError ? "SystemFillColorCriticalBrush" : "AccentTextFillColorPrimaryBrush");
+            noticeActions.Visibility = answer != null ? Visibility.Visible : Visibility.Collapsed;
+            noticeYes.Content = yes;
+            noticeNo.Content = no;
+            _noticeAnswer = answer;
+            noticeBar.Visibility = Visibility.Visible;
+        }
+
+        private void HideNotice()
+        {
+            _noticeTimer?.Stop();
+            noticeBar.Visibility = Visibility.Collapsed;
+            var pending = _noticeAnswer;
+            _noticeAnswer = null;
+            pending?.Invoke(false);
+        }
+
+        private void AnswerNotice(bool result)
+        {
+            var answer = _noticeAnswer;
+            _noticeAnswer = null;
+            noticeBar.Visibility = Visibility.Collapsed;
+            answer?.Invoke(result);
+        }
+
+        private void NoticeClose_Click(object sender, RoutedEventArgs e) => HideNotice();
+        private void NoticeYes_Click(object sender, RoutedEventArgs e) => AnswerNotice(true);
+        private void NoticeNo_Click(object sender, RoutedEventArgs e) => AnswerNotice(false);
+
+        #endregion
+
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             Globalization.ApplyTranslations(this);

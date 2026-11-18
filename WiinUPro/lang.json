@@ -179,6 +179,8 @@
         "Calibration_IR_Points_Default": [ "Default", "Predeterminado", "Par défaut", "Domyślny", "Standard" ],
         "Calibration_IR_Points_One": [ "One", "Uno", "Un", "Jeden", "Eins" ],
         "Calibration_IR_Points_Two": [ "Two", "Dos", "Deux", "Dwa", "Zwei" ],
+        "Calibration_Input": [ "Input", "Entrada", "Entrée", "Wejście", "Eingang" ],
+        "Calibration_Output": [ "Output", "Salida", "Sortie", "Wyjście", "Ausgang" ],
         "Calibration_Limits": [ "Limits", "Limítes", "Limites", "Limity", "Grenzen" ],
         "Calibration_Load_Error": [ "Error", "Error", "Erreur", "Błąd", "Fehler" ],
         "Calibration_Load_Error_Msg": [ "Could not open the file \"{0}\"", "No se pudo abrir el archivo \"{0}\"", "Impossible d'ouvrir le fichier \"{0}\"", "Nie można otworzyć pliku \"{0}\"", "Die Datei \"{0}\" konnte nicht geöffnet werden" ],

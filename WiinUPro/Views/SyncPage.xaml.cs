@@ -117,15 +117,8 @@ namespace WiinUPro.Views
 
         private void cancel_Click(object sender, RoutedEventArgs e)
         {
-            if (connector.IsRunning)
-            {
-                Prompt(Globalization.Translate("Sync_Cancel"));
-                cancellationToken.Cancel();
-            }
-            else
-            {
-                Close();
-            }
+            // Leave straight away; the background search notices the cancellation and stops by itself.
+            OnCancelRequested();
         }
     }
 }

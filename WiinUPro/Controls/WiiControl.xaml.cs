@@ -24,7 +24,7 @@ namespace WiinUPro
 
         protected string _calibrationTarget;
         protected Windows.JoyCalibrationWindow _openJoyWindow;
-        protected Windows.TriggerCalibrationWindow _openTrigWindow;
+        protected Views.TriggerCalibrationPage _openTrigWindow;
         protected Windows.IRCalibrationWindow _openIRWindow;
         protected INintrollerState _lastState;
 
@@ -825,35 +825,18 @@ namespace WiinUPro
         private void CalibrateTrigger(NintrollerLib.Trigger nonCalibrated, NintrollerLib.Trigger? currentCalibration)
         {
             // If no current trigger calibration, use the raw calibration
-            Windows.TriggerCalibrationWindow trigCal = new Windows.TriggerCalibrationWindow(nonCalibrated, currentCalibration.HasValue ? currentCalibration.Value : nonCalibrated);
+            var trigCal = new Views.TriggerCalibrationPage(nonCalibrated, currentCalibration.HasValue ? currentCalibration.Value : nonCalibrated);
             _openTrigWindow = trigCal;
 
-#if DEBUG
-            if (DeviceID.StartsWith("Dummy"))
+            trigCal.Open(() =>
             {
-                trigCal.Closed += (obj, args) =>
+                if (trigCal.Apply)
                 {
-                    if (trigCal.Apply)
-                    {
-                        OnTriggerCalibrated?.Invoke(trigCal.Calibration, _calibrationTarget, trigCal.FileName);
-                    }
+                    OnTriggerCalibrated?.Invoke(trigCal.Calibration, _calibrationTarget, trigCal.FileName);
+                }
 
-                    _openTrigWindow = null;
-                };
-                trigCal.Show();
-
-                return;
-            }
-#endif
-
-            trigCal.ShowDialog();
-
-            if (trigCal.Apply)
-            {
-                OnTriggerCalibrated?.Invoke(trigCal.Calibration, _calibrationTarget, trigCal.FileName);
-            }
-
-            _openTrigWindow = null;
+                _openTrigWindow = null;
+            });
         }
 
         private void CalibrateIR()

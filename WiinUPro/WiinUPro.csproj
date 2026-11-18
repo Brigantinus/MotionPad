@@ -55,6 +55,12 @@
     <Compile Include="Views\RumblePage.xaml.cs">
       <DependentUpon>RumblePage.xaml</DependentUpon>
     </Compile>
+    <Page Include="Views\TriggerCalibrationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\TriggerCalibrationPage.xaml.cs">
+      <DependentUpon>TriggerCalibrationPage.xaml</DependentUpon>
+    </Compile>
     <Page Include="Views\SyncPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -81,9 +87,6 @@
     </Compile>
     <Compile Include="Windows\IRCalibrationWindow.xaml.cs">
       <DependentUpon>IRCalibrationWindow.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Windows\TriggerCalibrationWindow.xaml.cs">
-      <DependentUpon>TriggerCalibrationWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Directors\XInputDirector.cs" />
     <Page Include="Controls\DeviceStatus.xaml">
@@ -170,10 +173,6 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Page Include="Windows\TriggerCalibrationWindow.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
   </ItemGroup>
 
   <ItemGroup>

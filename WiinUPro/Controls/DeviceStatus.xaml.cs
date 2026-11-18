@@ -411,8 +411,7 @@ namespace WiinUPro
 
             if (Ninty.Connected)
             {
-                var debugger = new Windows.DebugDeviceWindow(Ninty._nintroller);
-                debugger.Show();
+                new Views.DebugDevicePage(Ninty._nintroller).Open();
             }
         }
 

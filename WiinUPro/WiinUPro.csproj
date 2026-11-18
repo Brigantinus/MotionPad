@@ -94,8 +94,8 @@
     <Compile Include="Views\SettingsPage.xaml.cs">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Windows\DebugDeviceWindow.xaml.cs">
-      <DependentUpon>DebugDeviceWindow.xaml</DependentUpon>
+    <Compile Include="Views\DebugDevicePage.xaml.cs">
+      <DependentUpon>DebugDevicePage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Directors\XInputDirector.cs" />
     <Page Include="Controls\DeviceStatus.xaml">
@@ -118,8 +118,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Windows\DebugDeviceWindow.xaml">
-      <SubType>Designer</SubType>
+    <Page Include="Views\DebugDevicePage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\DummyWindow.xaml">

@@ -1,0 +1,17 @@
+<local:InlinePage x:Class="WiinUPro.Views.DebugDevicePage"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:local="clr-namespace:WiinUPro"
+                  TitleKey="Debug_Title" Loaded="Page_Loaded" Unloaded="Page_Unloaded">
+    <DockPanel Margin="36,0,36,24" MaxWidth="1000">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                <Button x:Name="captureBtn" Content="Capture" Uid="Debug_Capture" MinWidth="88" Margin="0,0,8,0" Click="captureBtn_Click" />
+                <Button x:Name="copyBtn" Content="Copy" Uid="Debug_Copy" MinWidth="88" Click="copyBtn_Click" />
+            </StackPanel>
+            <TextBox x:Name="live" IsReadOnly="True" FontFamily="Consolas" VerticalContentAlignment="Center" />
+        </DockPanel>
+        <TextBox x:Name="display" FontFamily="Consolas" TextWrapping="NoWrap" AcceptsReturn="True" IsReadOnly="True"
+                 UndoLimit="0" AllowDrop="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+    </DockPanel>
+</local:InlinePage>

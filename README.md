@@ -1,10 +1,12 @@
 # MotionPad: use your Wiimote as an Xbox controller
 
-Use Wii Remotes, the Nunchuk and other Nintendo controllers on Windows 10/11, as Xbox
-controllers, keyboard or mouse, including **gyro aiming with the Wii MotionPlus**.
+Use a Wii Remote (with Nunchuk, MotionPlus or Classic Controller) or a Wii U Pro Controller on
+Windows 10/11 as an Xbox controller, keyboard or mouse, including **gyro aiming with the Wii
+MotionPlus**: Nunchuk stick = left stick, gyro = right stick (camera).
 
 MotionPad is based on [WiinUPro](https://github.com/KeyPuncher/WiinUPro) by Justin Keys, modernized
 for current Windows. All credit for the original program goes to him; see [Credits](#credits-and-license).
+It has its own name and settings, and installs next to the original WiinUPro without replacing it.
 
 ## What is different from the original WiinUPro
 
@@ -13,7 +15,14 @@ for current Windows. All credit for the original program goes to him; see [Credi
   Nunchuk stick → left stick, gyro → right stick, Home recenters.
 - **ViGEmBus instead of SCP** for Xbox 360 controller emulation; the setup bundles the driver.
 - **Windows 11 interface** that follows the Windows light/dark setting and accent color, with
-  Controllers, Mapping and Settings pages.
+  Controllers, Mapping and Settings pages, one-click connect and a virtual Xbox controller that
+  is plugged in automatically.
+- **No pop-up windows:** device properties, rumble, sync, calibration and the input assignment
+  all open as in-window pages with a Back button; messages are inline notices. (Only the Windows
+  file Open/Save dialogs remain.)
+- **Smaller scope:** only Wii / Wii U controllers. Switch Pro, Joy-Con, generic joysticks, the
+  GameCube adapter and vJoy output were removed.
+- **Low-battery warning** on the controller card and as a tray notification, instead of a voice.
 - **One app:** WiinUSoft is removed; MotionPad covers everything it did.
 - **.NET 10**, a self-contained setup (no separate runtime install), and translations for all
   new screens.
@@ -21,10 +30,10 @@ for current Windows. All credit for the original program goes to him; see [Credi
 ## Features
 
 - Wiimote with Nunchuk, Classic Controller (Pro), Guitar, Taiko Drum and MotionPlus; Wii U Pro
-  Controller. (GameCube adapter, Switch Pro Controller, Joy-Cons, other DirectInput joysticks and
-  vJoy output were removed; Steam Input covers those better.)
-  *MotionPad has been tested with the Wiimote + MotionPlus + Nunchuk; the other controllers are
-  untested since the modernization.*
+  Controller. (Steam Input covers the removed Switch / Joy-Con / joystick / GameCube support
+  better.)
+  *Only the Wiimote + MotionPlus + Nunchuk has been tested on hardware. The other controllers are
+  supported as inherited from WiinUPro and are untested since the modernization.*
 - Up to four virtual Xbox 360 controllers, in any combination with any number of controllers,
   with rumble.
 - Keyboard and mouse output, several outputs per input, turbo.
@@ -43,6 +52,15 @@ driver setup, which asks for your consent separately.
 
 > **Smart App Control:** the setup and the app are not code-signed, so Windows 11 with Smart App
 > Control turned on may block them (error 4551). Signing needs a certificate trusted by Microsoft.
+
+> **ViGEmBus** is no longer maintained upstream (final release 1.22.0). It still works and is
+> what the setup installs.
+
+### Coming from WiinUPro
+
+MotionPad installs next to WiinUPro. On first start it copies your settings and profiles from
+`%AppData%\WiinUPro` into `%AppData%\MotionPad` (the original folder is left untouched). Old `.wup`
+profiles still load; entries for the removed vJoy output are skipped.
 
 ## Getting started
 
@@ -73,6 +91,10 @@ powershell -ExecutionPolicy Bypass -File Installers\build_installer.ps1
 The second command publishes a self-contained win-x64 build and creates
 `Installers\build\MotionPad_<version>_setup.exe`. The version number is set in
 `Directory.Build.props`.
+
+To try the UI without a Wiimote, run `MotionPad.exe --dummy-devices` (always on in Debug builds):
+it lists a simulated Wii U Pro Controller and a simulated Wiimote, with a simulator window for
+pressing buttons and moving sticks. Xbox output and real Bluetooth input are not covered by this.
 
 ### Project structure
 

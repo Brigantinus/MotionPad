@@ -13,6 +13,8 @@ It has its own name and settings, and installs next to the original WiinUPro wit
 - **MotionPlus support:** Wiimote + MotionPlus (+ Nunchuk) is detected and its gyro drives the
   right stick, with sensitivity, deadzone, invert and recenter settings. The default mapping is
   Nunchuk stick → left stick, gyro → right stick, Home recenters.
+- **Reliable setup:** the Wiimote's IR camera is always on, and the Nunchuk can be plugged in or
+  unplugged while connected (inputs pause for about a second).
 - **ViGEmBus instead of SCP** for Xbox 360 controller emulation; the setup bundles the driver.
 - **Windows 11 interface** that follows the Windows light/dark setting and accent color, with
   Controllers, Mapping and Settings pages, one-click connect and a virtual Xbox controller that

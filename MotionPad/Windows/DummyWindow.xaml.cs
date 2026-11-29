@@ -29,6 +29,12 @@ namespace MotionPad.Windows
             SwitchType(Device.DeviceType, true);
         }
 
+        private void sliderBattery_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            // Raw battery byte reported in status reports (0 - 200)
+            if (Device != null) Device.BatteryLevel = (byte)e.NewValue;
+        }
+
         public void SwitchType(ControllerType newType, bool init = false)
         {
             Title = newType.ToString();

@@ -164,6 +164,7 @@ namespace MotionPad
             _nintroller.StateUpdate += _nintroller_StateUpdate;
             _nintroller.ExtensionChange += _nintroller_ExtensionChange;
             _nintroller.LowBattery += _nintroller_LowBattery;
+            _nintroller.BatteryChange += _nintroller_BatteryChange;
 
             // TODO: Seems OpenConnection() can still succeed on toshiba w/o device connected
             if (_dummy != null || _stream.OpenConnection())
@@ -218,6 +219,7 @@ namespace MotionPad
             _nintroller.StateUpdate -= _nintroller_StateUpdate;
             _nintroller.ExtensionChange -= _nintroller_ExtensionChange;
             _nintroller.LowBattery -= _nintroller_LowBattery;
+            _nintroller.BatteryChange -= _nintroller_BatteryChange;
             _nintroller.Disconnected -= _nintroller_Disconnected;
 
             if (_stream != null)
@@ -522,8 +524,32 @@ namespace MotionPad
         }
 
         #region Nintroller Events
+        private const int LOW_BATTERY_PERCENT = 20;
+        private bool _lowBatteryNotified;
+
+        private void _nintroller_BatteryChange(int percent)
+        {
+            // Warn once when the charge drops to 20 % or less; re-arm when it has recovered (new batteries).
+            if (percent > LOW_BATTERY_PERCENT + 5)
+            {
+                _lowBatteryNotified = false;
+            }
+            else if (percent <= LOW_BATTERY_PERCENT)
+            {
+                NotifyLowBattery();
+            }
+        }
+
         private void _nintroller_LowBattery(object sender, LowBatteryEventArgs e)
         {
+            NotifyLowBattery();
+        }
+
+        private void NotifyLowBattery()
+        {
+            if (_lowBatteryNotified) return;
+            _lowBatteryNotified = true;
+
             // Warn the user; the controller card also shows the low battery state.
             var name = DeviceStatus.FriendlyName(_nintroller.Type);
             Dispatcher.BeginInvoke(new Action(() =>

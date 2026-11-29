@@ -150,5 +150,9 @@
                 <Button x:Name="takRR" Content="RR" HorizontalAlignment="Left" Margin="30,34,0,0" VerticalAlignment="Top" Width="20" Height="20" Click="button_Click" Tag="RimR"/>
             </Grid>
         </GroupBox>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,0,8">
+            <TextBlock Text="Battery" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <Slider x:Name="sliderBattery" Width="160" Minimum="0" Maximum="200" Value="200" AutomationProperties.AutomationId="Dummy_Battery" ValueChanged="sliderBattery_ValueChanged"/>
+        </StackPanel>
     </Grid>
 </Window>

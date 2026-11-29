@@ -24,6 +24,10 @@ namespace NintrollerLib
         /// </summary>
         public event EventHandler<LowBatteryEventArgs>          LowBattery      = delegate { };
         /// <summary>
+        /// Called when the battery percentage changes (see BatteryPercent). The argument is the new percentage.
+        /// </summary>
+        public event Action<int>                                BatteryChange   = delegate { };
+        /// <summary>
         /// Called when the connection loss is detected.
         /// </summary>
         public event EventHandler<DisconnectedEventArgs>        Disconnected    = delegate { };
@@ -421,6 +425,7 @@ namespace NintrollerLib
             {
                 _reading = true;
                 ReadAsync();
+                StartBatteryPolling();
             }
         }
 
@@ -768,6 +773,58 @@ namespace NintrollerLib
 
             SendData(buffer);
         }
+        /// <summary>
+        /// The controller's approximate battery charge in percent (0-100), as of the last status report.
+        /// </summary>
+        public int BatteryPercent
+        {
+            get
+            {
+                float level = _currentType == ControllerType.ProController
+                    ? 2f * ((float)_battery - 205f)
+                    : 100f * (float)_battery / 192f;
+
+                return (int)Math.Max(0f, Math.Min(100f, level));
+            }
+        }
+
+        private int _lastBatteryPercent = -1;
+        private System.Threading.Timer _batteryTimer;
+        private const int BATTERY_POLL_MS = 30000;
+
+        private void StartBatteryPolling()
+        {
+            StopBatteryPolling();
+            _batteryTimer = new System.Threading.Timer(_ =>
+            {
+                try
+                {
+                    if (_reading && _connected) GetStatus();
+                }
+                catch (Exception ex)
+                {
+                    Log("Battery poll failed: " + ex.Message);
+                }
+            }, null, BATTERY_POLL_MS, BATTERY_POLL_MS);
+        }
+
+        private void StopBatteryPolling()
+        {
+            var timer = _batteryTimer;
+            _batteryTimer = null;
+            timer?.Dispose();
+        }
+
+        private void UpdateBatteryPercent()
+        {
+            int percent = BatteryPercent;
+            if (percent != _lastBatteryPercent)
+            {
+                _lastBatteryPercent = percent;
+                BatteryChange(percent);
+            }
+        }
+
         #endregion
 
         #region Data Parsing
@@ -800,6 +857,7 @@ namespace NintrollerLib
                         default:
                             // Battery Level
                             _battery = report[6];
+                            UpdateBatteryPercent();
                             bool lowBattery = (report[3] & 0x01) != 0;
                             
                             if (lowBattery && !_batteryLow)
@@ -1623,6 +1681,8 @@ namespace NintrollerLib
         {
             _reading = false;
             _connected = false;
+            StopBatteryPolling();
+            _lastBatteryPercent = -1;
         }
 
         #endregion

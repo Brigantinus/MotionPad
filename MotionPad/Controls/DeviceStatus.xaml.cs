@@ -159,17 +159,6 @@ namespace MotionPad
             }
         }
 
-        private static string BatteryText(BatteryStatus battery)
-        {
-            switch (battery)
-            {
-                case BatteryStatus.VeryLow: return Globalization.Translate("Battery_VeryLow");
-                case BatteryStatus.Low: return Globalization.Translate("Battery_Low");
-                case BatteryStatus.Medium: return Globalization.Translate("Battery_Medium");
-                case BatteryStatus.High: return Globalization.Translate("Battery_High");
-                default: return Globalization.Translate("Battery_Full");
-            }
-        }
 
         public void UpdateType(ControllerType type)
         {
@@ -281,9 +270,9 @@ namespace MotionPad
                 if (Ninty?.Device != null)
                 {
                     var device = Ninty.Device;
-                    var parts = new[] { ExtensionText(device.Type), BatteryText(device.BatteryLevel) };
+                    var parts = new[] { ExtensionText(device.Type), Globalization.TranslateFormat("Battery_Percent", device.BatteryPercent) };
                     details.Text = string.Join(" · ", parts.Where(p => !string.IsNullOrEmpty(p)));
-                    bool lowBattery = device.BatteryLevel == BatteryStatus.Low || device.BatteryLevel == BatteryStatus.VeryLow;
+                    bool lowBattery = device.BatteryPercent <= 20 || device.BatteryLevel == BatteryStatus.VeryLow;
                     details.SetResourceReference(TextBlock.ForegroundProperty, lowBattery ? "SystemFillColorCriticalBrush" : "TextFillColorSecondaryBrush");
 
                     // Plays as

@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using NintrollerLib;
 using Shared;
 
 namespace MotionPad
@@ -68,20 +69,20 @@ namespace MotionPad
             // Create menu items for IR camera
             var irMode = new MenuItem { Header = Globalization.Translate("Context_IR_Mode") };
             {
-                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Basic") });
-                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Wide") });
-                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Full") });
-                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Off") });
+                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Basic"), Tag = IRCamMode.Basic });
+                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Wide"), Tag = IRCamMode.Wide });
+                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Full"), Tag = IRCamMode.Full });
+                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Off"), Tag = IRCamMode.Off });
             }
             foreach (var irModeItem in irMode.Items)
                 (irModeItem as MenuItem).Click += SetIRCamMode_Click;
             var irLevel = new MenuItem { Header = Globalization.Translate("Context_IR_Level") };
             {
-                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_1") });
-                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_2") });
-                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_3") });
-                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_4") });
-                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_5") });
+                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_1"), Tag = IRCamSensitivity.Level1 });
+                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_2"), Tag = IRCamSensitivity.Level2 });
+                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_3"), Tag = IRCamSensitivity.Level3 });
+                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_4"), Tag = IRCamSensitivity.Level4 });
+                irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_5"), Tag = IRCamSensitivity.Level5 });
             }
             foreach (var irLevelItem in irLevel.Items)
                 (irLevelItem as MenuItem).Click += SetIRCamSensitivity_Click;

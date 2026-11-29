@@ -675,18 +675,10 @@ namespace MotionPad
         {
             var item = sender as MenuItem;
 
-            if (item != null)
+            // The item's Tag holds the mode (the header is translated text and can't be parsed)
+            if (item?.Tag is IRCamMode camMode)
             {
-                var header = item.Header as string;
-
-                if (header != null)
-                {
-                    IRCamMode camMode = IRCamMode.Off;
-                    if (Enum.TryParse(header, out camMode))
-                    {
-                        OnChangeCameraMode?.Invoke(camMode);
-                    }
-                }
+                OnChangeCameraMode?.Invoke(camMode);
             }
         }
 
@@ -694,18 +686,9 @@ namespace MotionPad
         {
             var item = sender as MenuItem;
 
-            if (item != null)
+            if (item?.Tag is IRCamSensitivity camSen)
             {
-                var header = item.Header as string;
-
-                if (header != null)
-                {
-                    IRCamSensitivity camSen = IRCamSensitivity.Level3;
-                    if (Enum.TryParse(header.Replace(" ", ""), out camSen))
-                    {
-                        OnChangeCameraSensitivty?.Invoke(camSen);
-                    }
-                }
+                OnChangeCameraSensitivty?.Invoke(camSen);
             }
         }
 

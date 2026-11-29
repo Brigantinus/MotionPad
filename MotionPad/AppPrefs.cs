@@ -111,6 +111,8 @@ namespace MotionPad
         public bool useExclusiveMode;
         public bool useToshibaMode;
         public bool suppressConnectionLost;
+        /// <summary>Disconnect a controller after this many minutes without button or stick input (0 = never).</summary>
+        public int idleDisconnectMinutes;
         public bool autoAddXInputDevices;
         public bool minimizeToTray;
         public int language;

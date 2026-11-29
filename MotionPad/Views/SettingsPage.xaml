@@ -65,6 +65,16 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel VerticalAlignment="Center">
+                    <ComboBox x:Name="idleDisconnect" DockPanel.Dock="Right" MinWidth="140" SelectionChanged="idleDisconnect_SelectionChanged"
+                              AutomationProperties.Name="Disconnect idle controllers" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Disconnect idle controllers" Uid="Settings_Idle_Disconnect" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="Saves batteries: disconnect a controller after this long without button or stick input" Uid="Settings_Idle_Disconnect_Desc" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
             <TextBlock Text="To connect a specific controller automatically, use “Connect automatically” in its ⋯ menu on the Controllers page." Uid="Settings_Auto_Connect_Note"
                        Style="{StaticResource Caption}" Margin="4,2,0,0" />
 

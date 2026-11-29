@@ -165,6 +165,7 @@ namespace MotionPad
             _nintroller.ExtensionChange += _nintroller_ExtensionChange;
             _nintroller.LowBattery += _nintroller_LowBattery;
             _nintroller.BatteryChange += _nintroller_BatteryChange;
+            StartIdleWatch();
 
             // TODO: Seems OpenConnection() can still succeed on toshiba w/o device connected
             if (_dummy != null || _stream.OpenConnection())
@@ -214,6 +215,7 @@ namespace MotionPad
         public void Disconnect()
         {
             StopRumblePulse();
+            StopIdleWatch();
             _nintroller.StopReading();
 
             _nintroller.StateUpdate -= _nintroller_StateUpdate;
@@ -524,6 +526,66 @@ namespace MotionPad
         }
 
         #region Nintroller Events
+        #region Idle disconnect
+        private DateTime _lastActivity = DateTime.UtcNow;
+        private readonly Dictionary<string, float> _activityBaseline = new Dictionary<string, float>();
+        private System.Windows.Threading.DispatcherTimer _idleTimer;
+
+        /// <summary>
+        /// Buttons and sticks count as activity; motion and pointer inputs (accelerometer, tilt, IR, gyro)
+        /// are ignored because they move all the time while the controller is just lying around.
+        /// </summary>
+        private void TrackActivity(string key, float value)
+        {
+            if (key.Contains("Acc") || key.Contains("TILT") || key.Contains("IR") || key.Contains("GYRO"))
+            {
+                return;
+            }
+
+            if (!_activityBaseline.TryGetValue(key, out float baseline) || Math.Abs(value - baseline) > 0.2f)
+            {
+                _activityBaseline[key] = value;
+                _lastActivity = DateTime.UtcNow;
+            }
+        }
+
+        private void StartIdleWatch()
+        {
+            _lastActivity = DateTime.UtcNow;
+            _activityBaseline.Clear();
+
+            if (_idleTimer == null)
+            {
+                _idleTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+                _idleTimer.Tick += IdleTimer_Tick;
+            }
+
+            _idleTimer.Start();
+        }
+
+        private void StopIdleWatch()
+        {
+            _idleTimer?.Stop();
+        }
+
+        private void IdleTimer_Tick(object sender, EventArgs e)
+        {
+            int minutes = AppPrefs.Instance.idleDisconnectMinutes;
+            if (minutes <= 0 || !Connected) return;
+
+            if ((DateTime.UtcNow - _lastActivity).TotalMinutes >= minutes)
+            {
+                string name = _info?.DevicePath ?? "";
+                var prefs = AppPrefs.Instance.GetDevicePreferences(_info?.DevicePath);
+                if (!string.IsNullOrWhiteSpace(prefs?.nickname)) name = prefs.nickname;
+                else name = DeviceStatus.FriendlyName(_nintroller.Type);
+
+                Disconnect();
+                MainWindow.Instance?.ShowNotice(Globalization.TranslateFormat("Notice_Idle_Disconnected", name, minutes), false);
+            }
+        }
+        #endregion
+
         private const int LOW_BATTERY_PERCENT = 20;
         private bool _lowBatteryNotified;
 
@@ -600,6 +662,7 @@ namespace MotionPad
             {
                 foreach (var input in e.state.ToArray())
                 {
+                    TrackActivity(input.Key, input.Value);
                     //System.Diagnostics.Debug.WriteLine(string.Format("{0} :\t\t{1}", input.Key, input.Value));
                     if (_assignments[ShiftIndex].ContainsKey(input.Key))
                     {

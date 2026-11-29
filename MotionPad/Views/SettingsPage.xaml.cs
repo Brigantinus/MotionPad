@@ -28,6 +28,18 @@ namespace MotionPad.Views
                 minimizeToTray.IsChecked = prefs.minimizeToTray;
                 autoCreateXbox.IsChecked = prefs.autoCreateXboxController;
                 suppressLost.IsChecked = prefs.suppressConnectionLost;
+                idleDisconnect.Items.Clear();
+                foreach (int minutes in IdleChoices)
+                {
+                    idleDisconnect.Items.Add(new ComboBoxItem
+                    {
+                        Content = minutes == 0 ? Globalization.Translate("Settings_Idle_Off") : Globalization.TranslateFormat("Settings_Idle_Minutes", minutes),
+                        Tag = minutes
+                    });
+                }
+                int idleIndex = Array.IndexOf(IdleChoices, prefs.idleDisconnectMinutes);
+                idleDisconnect.SelectedIndex = idleIndex >= 0 ? idleIndex : 0;
+
                 exclusiveMode.IsChecked = prefs.useExclusiveMode;
                 toshibaMode.IsChecked = prefs.useToshibaMode;
 
@@ -85,6 +97,14 @@ namespace MotionPad.Views
         {
             AppPrefs.Instance.autoCreateXboxController = autoCreateXbox.IsChecked == true;
             MainWindow.Instance?.SyncXboxControllers();
+        }
+
+        private static readonly int[] IdleChoices = { 0, 5, 10, 15, 30, 60 };
+
+        private void idleDisconnect_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loading || idleDisconnect.SelectedIndex < 0) return;
+            AppPrefs.Instance.idleDisconnectMinutes = IdleChoices[idleDisconnect.SelectedIndex];
         }
 
         private void suppressLost_Click(object sender, RoutedEventArgs e)

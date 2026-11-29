@@ -1,0 +1,38 @@
+﻿<UserControl x:Class="MotionPad.NintyControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:MotionPad"
+             mc:Ignorable="d" 
+             d:DesignHeight="300" d:DesignWidth="380">
+    <Grid ContextMenuService.IsEnabled="False">
+        <!-- TODO: Remove Connect button, leave up to first tab, 
+            when disconnect is pressed remove this tab 
+            Add calibrate button
+        -->
+        <Button x:Name="btnDisconnect" Visibility="Collapsed" Content="Disconnect" HorizontalAlignment="Left" Margin="9,30,0,0" VerticalAlignment="Top" Click="btnDisconnect_Click" Style="{StaticResource WarningButton}" Uid="Controller_Disconnect" MinWidth="75" Height="20"/>
+        <Button x:Name="btnSave" Visibility="Collapsed" Content="Save Profile" Margin="0,5,90,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnSave_Click" Style="{StaticResource AcceptButton}" Uid="Controller_Save_Profile" MinWidth="75" Height="20"/>
+        <Button x:Name="btnLoad" Visibility="Collapsed" Content="Load Profile" Margin="0,5,10,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnLoad_Click" Style="{StaticResource CautionButton}" Uid="Controller_Load_Profile" MinWidth="75" Height="20"/>
+        <!-- Rumble and Options now live on the Mapping page / controller card -->
+        <Button x:Name="btnAddRumble" Visibility="Collapsed" Content="+/- Rumble" Click="btnAddRumble_Click" Uid="Controller_Rumble"/>
+        <Button x:Name="btnPrefs" Visibility="Collapsed" Content="Options" Click="btnPrefs_Click" Uid="Controller_Options"/>
+        <Viewbox x:Name="_view" Margin="0,48,0,0" />
+        <TextBlock Text="Shift state" HorizontalAlignment="Left" Margin="8,9,0,0" VerticalAlignment="Top" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" Uid="Controller_Shift_State"/>
+        <ComboBox x:Name="dropShift" Uid="Controller_Shift_Dropdown" HorizontalAlignment="Left" Margin="96,0,0,0" VerticalAlignment="Top" SelectedIndex="0" MinWidth="130" SelectionChanged="dropShift_SelectionChanged"
+                  AutomationProperties.Name="Shift state" ToolTip="Shift states let one button switch the whole mapping to another layer">
+            <ComboBoxItem Content="None" Uid="Shift_None"/>
+            <ComboBoxItem Foreground="#E5534B" Content="Red" Uid="Shift_1"/>
+            <ComboBoxItem Foreground="#6E8EF5" Content="Blue" Uid="Shift_2"/>
+            <ComboBoxItem Foreground="#3FAF6A" Content="Green" Uid="Shift_3"/>
+        </ComboBox>
+        <Grid.ContextMenu>
+            <ContextMenu x:Name="subMenu">
+                <MenuItem Header="Assign" Click="AssignMenu_Click" Uid="Context_Assign"/>
+                <MenuItem Header="Copy" Click="CopyMenu_Click" Uid="Context_Copy"/>
+                <MenuItem Header="Paste" Click="PasteMenu_Click" Uid="Context_Paste"/>
+                <MenuItem Header="Clear" Click="ClearMenu_Click" Uid="Context_Clear"/>
+            </ContextMenu>
+        </Grid.ContextMenu>
+    </Grid>
+</UserControl>

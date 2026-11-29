@@ -1,7 +1,7 @@
 <Project>
   <!--
     Shared build settings for every project in this repository.
-    The version is set here only: it ends up in the file versions of WiinUPro.exe and
+    The version is set here only: it ends up in the file versions of MotionPad.exe and
     Nintroller.dll, the version shown in the app, and the installer's file name.
   -->
   <PropertyGroup>

@@ -1,0 +1,165 @@
+<UserControl x:Class="MotionPad.Views.MappingPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="36,24,36,28" MaxWidth="1100">
+
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock x:Name="breadcrumb" Text="" Style="{StaticResource Secondary}" />
+                    <TextBlock Text="Mapping" Uid="Nav_Mapping" Style="{StaticResource PageTitle}" Margin="0,2,0,0" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" x:Name="deviceSelector" MinWidth="220" VerticalAlignment="Bottom"
+                          SelectionChanged="deviceSelector_SelectionChanged" AutomationProperties.Name="Controller to edit" />
+            </Grid>
+
+            <!-- Nothing connected -->
+            <Border x:Name="emptyState" Style="{StaticResource Card}" Padding="24,28">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Style="{StaticResource Icon}" FontSize="28" Text="&#xE7FC;" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="No controller connected" Uid="Mapping_Empty_Title" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" Margin="0,10,0,4" />
+                    <TextBlock Text="Connect a controller on the Controllers page to edit its mapping." Uid="Mapping_Empty_Text" Style="{StaticResource Secondary}" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel x:Name="editor" Visibility="Collapsed">
+                <!-- Profile bar -->
+                <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,0,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Profile" Uid="Mapping_Profile" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBlock Grid.Column="1" x:Name="profileName" Text="Built-in default" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button Content="Load…" Uid="Mapping_Load" Click="loadBtn_Click" Margin="0,0,8,0" />
+                            <Button x:Name="resetBtn" Content="Reset to default" Uid="Mapping_Reset" Click="resetBtn_Click" Margin="0,0,8,0" />
+                            <Button Content="Save as…" Uid="Mapping_Save_As" Style="{StaticResource AccentButtonStyle}" Click="saveBtn_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Input -> output list -->
+                    <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <Grid Margin="16,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="72" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="48" />
+                                    <ColumnDefinition Width="1.4*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Grid.ColumnSpan="2" Text="Wii input" Uid="Mapping_Col_Input" Style="{StaticResource Caption}" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="2" Text="Live" Uid="Mapping_Col_Live" Style="{StaticResource Caption}" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="3" Text="Output (click to change)" Uid="Mapping_Col_Output" Style="{StaticResource Caption}" FontWeight="SemiBold" />
+                            </Grid>
+                            <StackPanel x:Name="rows" />
+                            <TextBlock x:Name="noListText" Margin="16,8,16,14" Style="{StaticResource Secondary}" Visibility="Collapsed"
+                                       Text="This controller is edited with the visual editor under Advanced below." Uid="Mapping_No_List" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Gyro panel -->
+                    <Border Grid.Column="1" x:Name="gyroPanel" Style="{StaticResource Card}" Width="330" Margin="16,0,0,0"
+                            Padding="16" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Gyro → Right stick" Uid="Mapping_Gyro_Title" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="Turn and tilt the Wiimote to look around." Uid="Mapping_Gyro_Text" Style="{StaticResource Secondary}" Margin="0,2,0,14" />
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <Grid Width="112" Height="112" Uid="Mapping_Live" ToolTip="Live right-stick output">
+                                    <Ellipse Fill="{DynamicResource SubtleFillColorSecondaryBrush}" Stroke="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                    <Rectangle Width="1" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                                    <Rectangle Height="1" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                                    <Ellipse x:Name="deadzoneRing" Width="0" Height="0" StrokeDashArray="3 2"
+                                             Stroke="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    <Canvas>
+                                        <Ellipse x:Name="stickDot" Width="14" Height="14" Canvas.Left="49" Canvas.Top="49"
+                                                 Fill="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    </Canvas>
+                                </Grid>
+                                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="stickXText" Text="X  0%" Style="{StaticResource Secondary}" />
+                                    <TextBlock x:Name="stickYText" Text="Y  0%" Style="{StaticResource Secondary}" />
+                                    <TextBlock x:Name="calibrationText" Text="Calibrated" Margin="0,4,0,0" FontSize="13" />
+                                    <Button Content="Recenter" Uid="Gyro_Recenter" Margin="0,8,0,0" Click="recenterBtn_Click" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <DockPanel>
+                                <TextBlock x:Name="sensitivityText" DockPanel.Dock="Right" Text="250 °/s = full stick" Style="{StaticResource Secondary}" />
+                                <TextBlock Text="Sensitivity" Uid="Gyro_Sensitivity" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </DockPanel>
+                            <Slider x:Name="sensitivity" Uid="Gyro_Sensitivity_Slider" Minimum="50" Maximum="1000" TickFrequency="10" IsSnapToTickEnabled="True" IsDirectionReversed="True"
+                                    SmallChange="10" LargeChange="50" Margin="0,4,0,14" ValueChanged="gyroSetting_Changed"
+                                    AutomationProperties.Name="Gyro sensitivity" ToolTip="Slide right for a faster camera. Double-click to reset."
+                                    MouseDoubleClick="sensitivity_MouseDoubleClick" />
+
+                            <DockPanel>
+                                <TextBlock x:Name="deadzoneText" DockPanel.Dock="Right" Text="0 %" Style="{StaticResource Secondary}" />
+                                <TextBlock Text="Deadzone" Uid="Calibration_Deadzone" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </DockPanel>
+                            <Slider x:Name="deadzone" Uid="Mapping_Deadzone" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,4,0,14"
+                                    ValueChanged="gyroSetting_Changed" AutomationProperties.Name="Gyro deadzone"
+                                    ToolTip="Ignore small hand movements (e.g. while pressing 1 or 2)" />
+
+                            <DockPanel Margin="0,0,0,10">
+                                <CheckBox x:Name="invertYaw" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="gyroSetting_Click"
+                                          AutomationProperties.Name="Invert left / right" />
+                                <TextBlock Text="Invert left / right" Uid="Mapping_Invert_LR" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <CheckBox x:Name="invertPitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="gyroSetting_Click"
+                                          AutomationProperties.Name="Invert up / down" />
+                                <TextBlock Text="Invert up / down" Uid="Mapping_Invert_UD" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </DockPanel>
+                            <DockPanel>
+                                <CheckBox x:Name="homeRecenters" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="gyroSetting_Click"
+                                          AutomationProperties.Name="Home button recenters" />
+                                <TextBlock Text="Home button recenters" Uid="Mapping_Home_Recenters" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Advanced: the classic picture editor, full width -->
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <Expander x:Name="advanced" Padding="0" Expanded="advanced_Expanded" HorizontalAlignment="Stretch">
+                        <Expander.Header>
+                            <StackPanel Margin="4,6">
+                                <TextBlock Text="Advanced" Uid="Mapping_Advanced" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <TextBlock Text="Shift states, rumble, IR pointer, keyboard and mouse keys, and every other input" Uid="Mapping_Advanced_Text"
+                                           Style="{StaticResource Caption}" />
+                            </StackPanel>
+                        </Expander.Header>
+                        <StackPanel Margin="16,8,16,16">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Button Content="Rumble…" Uid="Mapping_Rumble" Click="rumbleBtn_Click" Margin="0,0,8,0"
+                                        ToolTip="Choose which Xbox controller's rumble this device follows" />
+                                <Button Content="Device properties…" Uid="Device_Properties" Click="propertiesBtn_Click" />
+                            </StackPanel>
+                            <TextBlock Text="Click a button in the picture to assign it; right-click for copy, paste and clear." Uid="Mapping_Advanced_Hint"
+                                       Style="{StaticResource Caption}" Margin="0,0,0,8" />
+                            <!-- The classic picture editor (NintyControl) is placed here -->
+                            <ContentControl x:Name="classicHost" Height="560" />
+                        </StackPanel>
+                    </Expander>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

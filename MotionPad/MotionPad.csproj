@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>MotionPad</RootNamespace>
+    <AssemblyName>MotionPad</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <StartupObject>MotionPad.App</StartupObject>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>MotionPad</Product>
+    <AssemblyTitle>MotionPad</AssemblyTitle>
+    <Description>Use Wii and Wii U controllers on your PC.</Description>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- WPF0001: the Fluent (Windows 11) theme / ThemeMode API is still flagged experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="AppPrefs.cs" />
+    <Compile Include="Assignments\RumbleAssignment.cs" />
+    <Compile Include="Controls\BaseControl.cs" />
+    <Compile Include="Controls\WiiControl.xaml.cs">
+      <DependentUpon>WiiControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Assignments\MouseAbsoluteAssignment.cs" />
+    <Compile Include="DevicePrefs.cs" />
+    <Compile Include="Controls\MappingText.cs" />
+    <Compile Include="Input\Keyboard.cs" />
+    <Compile Include="Input\Mouse.cs" />
+    <Compile Include="Input\NativeInput.cs" />
+    <Compile Include="Input\VirtualKeyCode.cs" />
+    <Compile Include="Platform\DeviceListener.cs" />
+    <Compile Include="Platform\Globalization.cs" />
+    <Page Include="Views\ControllersPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Controls\InlinePage.cs" />
+    <Page Include="Views\DevicePrefsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\DevicePrefsPage.xaml.cs">
+      <DependentUpon>DevicePrefsPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\RumblePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\RumblePage.xaml.cs">
+      <DependentUpon>RumblePage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\IRCalibrationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\IRCalibrationPage.xaml.cs">
+      <DependentUpon>IRCalibrationPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\JoyCalibrationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\JoyCalibrationPage.xaml.cs">
+      <DependentUpon>JoyCalibrationPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\TriggerCalibrationPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\TriggerCalibrationPage.xaml.cs">
+      <DependentUpon>TriggerCalibrationPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\SyncPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\SyncPage.xaml.cs">
+      <DependentUpon>SyncPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\ControllersPage.xaml.cs">
+      <DependentUpon>ControllersPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\MappingPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\MappingPage.xaml.cs">
+      <DependentUpon>MappingPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\SettingsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Compile Include="Views\SettingsPage.xaml.cs">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\DebugDevicePage.xaml.cs">
+      <DependentUpon>DebugDevicePage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Directors\XInputDirector.cs" />
+    <Page Include="Controls\DeviceStatus.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\NumPicker.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\ProControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\NintyControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\WiiControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\DebugDevicePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\DummyWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\InputsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Assignments\AssignmentProfile.cs" />
+    <Compile Include="Assignments\IAssignment.cs" />
+    <Compile Include="Assignments\KeyboardAssignment.cs" />
+    <Compile Include="Assignments\MouseAssignment.cs" />
+    <Compile Include="Assignments\MouseButtonAssignment.cs" />
+    <Compile Include="Assignments\MouseScrollAssignment.cs" />
+    <Compile Include="Assignments\ShiftAssignment.cs" />
+    <Compile Include="Assignments\XInputAxisAssignment.cs" />
+    <Compile Include="Assignments\XInputButtonAssignment.cs" />
+    <Compile Include="Controls\DeviceStatus.xaml.cs">
+      <DependentUpon>DeviceStatus.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\NumPicker.xaml.cs">
+      <DependentUpon>NumPicker.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Directors\KeyboardDirector.cs" />
+    <Compile Include="Directors\MouseDirector.cs" />
+    <Compile Include="Controls\ProControl.xaml.cs">
+      <DependentUpon>ProControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\NintyControl.xaml.cs">
+      <DependentUpon>NintyControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windows\DummyWindow.xaml.cs">
+      <DependentUpon>DummyWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\InputsPage.xaml.cs">
+      <DependentUpon>InputsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windows\MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="app.manifest" />
+    <None Include="lang.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Icons\ClassicPro_black_24.png" />
+    <Resource Include="Images\Icons\Classic_black_24.png" />
+    <Resource Include="Images\Icons\ProController_black_24.png" />
+    <Resource Include="Images\Icons\Wiimote+Nunchuck_black_24.png" />
+    <Resource Include="Images\Icons\wiimote_black_24.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nintroller\Nintroller.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\Pro\dpadWhiteCenter.png" />
+    <Resource Include="Images\Controllers\Pro\proBlackBase.png" />
+    <Resource Include="Images\Controllers\Pro\problackLED1.png" />
+    <Resource Include="Images\Controllers\Pro\problackLED2.png" />
+    <Resource Include="Images\Controllers\Pro\problackLED3.png" />
+    <Resource Include="Images\Controllers\Pro\problackLED4.png" />
+    <Resource Include="Images\Controllers\Pro\problackthumbstick.png" />
+    <Resource Include="Images\Controllers\Pro\problackthumbstickR.png" />
+    <Resource Include="Images\Controllers\Pro\proWhitea.png" />
+    <Resource Include="Images\Controllers\Pro\proWhiteb.png" />
+    <Resource Include="Images\Controllers\Pro\proWhitedownCropped.png" />
+    <Resource Include="Images\Controllers\Pro\proWhitehome.png" />
+    <Resource Include="Images\Controllers\Pro\proWhitel2.png" />
+    <Resource Include="Images\Controllers\Pro\proWhiteleftCropped.png" />
+    <Resource Include="Images\Controllers\Pro\proWhiteminus.png" />
+    <Resource Include="Images\Controllers\Pro\proWhiteplus.png" />
+    <Resource Include="Images\Controllers\Pro\proWhiter2.png" />
+    <Resource Include="Images\Controllers\Pro\proWhiterightCropped.png" />
+    <Resource Include="Images\Controllers\Pro\proWhitethumbstick.png" />
+    <Resource Include="Images\Controllers\Pro\proWhiteupCropped.png" />
+    <Resource Include="Images\Controllers\Pro\proWhitex.png" />
+    <Resource Include="Images\Controllers\Pro\proWhitey.png" />
+    <Resource Include="Images\Controllers\Pro\proWhitezl2.png" />
+    <Resource Include="Images\Controllers\Pro\proWhitezr2.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\Xbox\xbox360Controller.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\Xbox\xbox360A.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360B.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360Back.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360Down.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360LB.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360Left.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360LT.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360RB.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360Right.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360RT.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360Guide.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360Start.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360Up.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360X.png" />
+    <Resource Include="Images\Controllers\Xbox\xbox360Y.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\SelectArrow.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\SelectArrow_black.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\ClassicPro\ccpA.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpB.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpCenterPad.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpDown.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpHome.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpJoy.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpL.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpLeft.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpMinus.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpPlus.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpR.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpUp.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpX.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpY.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpZL.png" />
+    <Resource Include="Images\Controllers\ClassicPro\ccpZR.png" />
+    <Resource Include="Images\Controllers\ClassicPro\classicProBase.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\Classic\ccA.png" />
+    <Resource Include="Images\Controllers\Classic\ccB.png" />
+    <Resource Include="Images\Controllers\Classic\ccCenterPad.png" />
+    <Resource Include="Images\Controllers\Classic\ccDown.png" />
+    <Resource Include="Images\Controllers\Classic\ccHome.png" />
+    <Resource Include="Images\Controllers\Classic\ccJoy.png" />
+    <Resource Include="Images\Controllers\Classic\ccL.png" />
+    <Resource Include="Images\Controllers\Classic\ccLeft.png" />
+    <Resource Include="Images\Controllers\Classic\ccMinus.png" />
+    <Resource Include="Images\Controllers\Classic\ccPlus.png" />
+    <Resource Include="Images\Controllers\Classic\ccR.png" />
+    <Resource Include="Images\Controllers\Classic\ccRight.png" />
+    <Resource Include="Images\Controllers\Classic\ccUp.png" />
+    <Resource Include="Images\Controllers\Classic\ccX.png" />
+    <Resource Include="Images\Controllers\Classic\ccY.png" />
+    <Resource Include="Images\Controllers\Classic\ccZL.png" />
+    <Resource Include="Images\Controllers\Classic\ccZR.png" />
+    <Resource Include="Images\Controllers\Classic\classicBase.png" />
+    <Resource Include="Images\Controllers\Wiimote\wiimote_top.png" />
+    <Resource Include="Images\Controllers\Wiimote\wiimote_back.png" />
+    <Resource Include="Images\Controllers\Wiimote\wiimote_front.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmA.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmB.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmCenterPad.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmDown.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmHome.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmLeft.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmMinus.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmOne.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmPlus.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmRight.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmTwo.png" />
+    <Resource Include="Images\Controllers\Wiimote\wmUp.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\ClassicPro\ccpRight.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\Nunchuk\nunC.png" />
+    <Resource Include="Images\Controllers\Nunchuk\nunchuck-back.png" />
+    <Resource Include="Images\Controllers\Nunchuk\nunchuk-base.png" />
+    <Resource Include="Images\Controllers\Nunchuk\nunJoy.png" />
+    <Resource Include="Images\Controllers\Nunchuk\nunZ.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\Guitar\gButton.png" />
+    <Resource Include="Images\Controllers\Guitar\gFret.png" />
+    <Resource Include="Images\Controllers\Guitar\gJoystick.png" />
+    <Resource Include="Images\Controllers\Guitar\gStrum.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\Guitar\guitarBase.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\Guitar\gTouch.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\Controllers\Guitar\gWhammy.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
+  </ItemGroup>
+
+
+</Project>

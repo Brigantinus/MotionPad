@@ -26,16 +26,19 @@ namespace Shared
         public bool LED_4 { get; set; }
         #endregion
 
-        protected byte[] _lastReport;
         protected InputReport DataReportMode = InputReport.BtnsOnly;
         protected Queue<InputReport> _nextQueue;
-        protected Queue<byte[]> _reportQueue;
+        // What the queued acknowledge and read-memory replies answer (writes and reads come from
+        // different threads, so all three queues are guarded by _nextQueue).
+        private readonly Queue<byte[]> _acknowledgements = new Queue<byte[]>();
+        private readonly Queue<byte[]> _readAddresses = new Queue<byte[]>();
+        private bool _cameraOn;
+        private bool _reportUnplugged;
 
         public DummyDevice(INintrollerState state)
         {
             _nextQueue = new Queue<InputReport>();
-            _reportQueue = new Queue<byte[]>();
-            
+
             if (state is ProController)
             {
                 DeviceType = ControllerType.ProController;
@@ -53,6 +56,11 @@ namespace Shared
         }
 
         public void ChangeExtension(ControllerType type)
+        {
+            lock (_nextQueue) SwitchExtension(type);
+        }
+
+        private void SwitchExtension(ControllerType type)
         {
             if (DeviceType == type)
                 return;
@@ -77,34 +85,30 @@ namespace Shared
                     var nState = new Nunchuk();
                     nState.SetCalibration(Calibrations.CalibrationPreset.Default);
                     ConfigureNunchuk(nState);
-                    ConfigureWiimote(nState.wiimote);
                     break;
 
                 case ControllerType.ClassicController:
                     var cState = new ClassicController();
                     cState.SetCalibration(Calibrations.CalibrationPreset.Default);
                     ConfigureClassicController(cState);
-                    ConfigureWiimote(cState.wiimote);
                     break;
 
                 case ControllerType.ClassicControllerPro:
                     var ccpState = new ClassicControllerPro();
                     ccpState.SetCalibration(Calibrations.CalibrationPreset.Default);
                     ConfigureClassicControllerPro(ccpState);
-                    ConfigureWiimote(ccpState.wiimote);
                     break;
 
                 case ControllerType.Guitar:
                     var guitar = new Guitar();
                     guitar.SetCalibration(Calibrations.CalibrationPreset.Default);
                     ConfigureGuitar(guitar);
-                    ConfigureWiimote(guitar.wiimote);
                     break;
 
                 case ControllerType.TaikoDrum:
                     var takio = new TaikoDrum();
                     takio.SetCalibration(Calibrations.CalibrationPreset.Default); // for wiimote
-                    ConfigureWiimote(takio.wiimote);
+                    State = takio;
                     break;
 
                 default:
@@ -113,7 +117,14 @@ namespace Shared
             }
 
             DeviceType = type;
-            _nextQueue.Enqueue(InputReport.Status);
+
+            // Like real hardware: first "unplugged", then "plugged in" with the new attachment.
+            lock (_nextQueue)
+            {
+                _reportUnplugged = true;
+                _nextQueue.Enqueue(InputReport.Status);
+                _nextQueue.Enqueue(InputReport.Status);
+            }
         }
 
         #region State Configs
@@ -206,10 +217,13 @@ namespace Shared
 
         public override int Read(byte[] buffer, int offset, int count)
         {
-            int value = -1;
+            // The simulator may switch the attachment while a report is being built.
+            lock (_nextQueue) return BuildReport(buffer);
+        }
 
-            // This won't block since Read is call asynchronously
-            while (_reportQueue.Count == 0 && (_nextQueue.Count != 0 && (byte)_nextQueue.Peek() < 0x30)) ;
+        private int BuildReport(byte[] buffer)
+        {
+            int value = -1;
 
             // Set Error
             buffer[4] = 0x00;
@@ -220,15 +234,19 @@ namespace Shared
             byte[] coreBtns = GetCoreButtons();
             byte[] acc = GetAccelerometer();
 
-            if (_nextQueue.Count > 0)
-                NextReport = _nextQueue.Dequeue();
-            else
-                NextReport = DataReportMode;
+            byte[] answered = null;
+            lock (_nextQueue)
+            {
+                if (_nextQueue.Count > 0)
+                    NextReport = _nextQueue.Dequeue();
+                else
+                    NextReport = DataReportMode;
 
-            if (_reportQueue.Count > 0)
-                _lastReport = _reportQueue.Dequeue();
-            else
-                _lastReport = null;
+                if (NextReport == InputReport.Acknowledge && _acknowledgements.Count > 0)
+                    answered = _acknowledgements.Dequeue();
+                else if (NextReport == InputReport.ReadMem && _readAddresses.Count > 0)
+                    answered = _readAddresses.Dequeue();
+            }
 
             switch (NextReport)
             {
@@ -242,9 +260,10 @@ namespace Shared
 
                     // F - Flags: Battery Low, Extension, Speaker Enabled, IR Sensor Enabled
                     buffer[3] = (byte)(BatteryLow ? 0x01 : 0x00);
-                    buffer[3] += (byte)(DeviceType != ControllerType.Wiimote ? 0x02 : 0x00);
+                    buffer[3] += (byte)(DeviceType != ControllerType.Wiimote && !_reportUnplugged ? 0x02 : 0x00);
+                    _reportUnplugged = false;
                     //buffer[3] += (byte)(Speaker ? 0x04 : 0x00);
-                    //buffer[3] += (byte)(IRSensor ? 0x08 : 0x00);
+                    buffer[3] += (byte)(_cameraOn ? 0x08 : 0x00);
 
                     // L - LEDs
                     buffer[3] += (byte)(LED_1 ? 0x10 : 0x00);
@@ -271,8 +290,11 @@ namespace Shared
                     buffer[3] += 0xF0;
 
                     // AA AA - Last 4 bytes of the requested address
-                    //buffer[4] = _lastReport[3];
-                    //buffer[5] = _lastReport[4];
+                    if (answered != null)
+                    {
+                        buffer[4] = answered[0];
+                        buffer[5] = answered[1];
+                    }
 
                     // DD - Data bytes padded to 16
 
@@ -283,12 +305,6 @@ namespace Shared
                     buffer[9] = typeBytes[2];
                     buffer[10] = typeBytes[1];
                     buffer[11] = typeBytes[0];
-                    
-                    if (_lastReport.Length >= 4 && _lastReport[4] == 250)
-                    {
-                        //NextReport = DataReportMode;
-                        _nextQueue.Enqueue(DataReportMode);
-                    }
                     break;
 
                 case InputReport.Acknowledge: // 22 BB BB RR EE
@@ -300,9 +316,10 @@ namespace Shared
                     buffer[2] = coreBtns[1];
 
                     // RR - Output Report that is being acknowledged
+                    buffer[3] = answered != null ? answered[0] : (byte)0;
 
                     // EE - Error Code
-                    buffer[4] = 0x00;
+                    buffer[4] = answered != null ? answered[1] : (byte)0;
                     break;
 
                 case InputReport.BtnsOnly: // 30 BB BB
@@ -379,8 +396,6 @@ namespace Shared
                     break;
             }
 
-            _lastReport = null;
-
             return value;
         }
 
@@ -396,12 +411,23 @@ namespace Shared
 
         public override void Write(byte[] buffer, int offset, int count)
         {
-            //_lastReport = buffer;
-            _reportQueue.Enqueue(buffer);
             OutputReport output = (OutputReport)buffer[0];
 
+            lock (_nextQueue)
             switch (output)
             {
+                case OutputReport.IREnable:
+                case OutputReport.IREnable2:
+                    _cameraOn = (buffer[1] & 0x04) != 0;
+                    if ((buffer[1] & 0x02) != 0) QueueAcknowledgement(output, 0);
+                    break;
+
+                case OutputReport.WriteMemory:
+                    // The simulated devices have no Motion Plus: writing its registers fails.
+                    bool motionPlusRegister = buffer[2] == 0xA6;
+                    QueueAcknowledgement(output, (byte)(motionPlusRegister ? 7 : 0));
+                    break;
+
                 case OutputReport.StatusRequest:
                     //NextReport = InputReport.Status;
                     _nextQueue.Enqueue(InputReport.Status);
@@ -409,22 +435,12 @@ namespace Shared
                     break;
 
                 case OutputReport.ReadMemory: // 21 BB BB SE AA AA DD DD DD DD DD DD DD DD DD DD DD DD DD DD DD DD
-                    //if (NextReport != InputReport.ReadMem)
-                    if (!_nextQueue.Contains(InputReport.ReadMem))
-                    {
-                        // Extension Step A
-                        //NextReport = InputReport.ReadMem;
-                        _nextQueue.Enqueue(InputReport.ReadMem);
-                    }
-                    else
-                    {
-                        // Extension Step B
-                    }
+                    _readAddresses.Enqueue(new byte[] { buffer[3], buffer[4] });
+                    _nextQueue.Enqueue(InputReport.ReadMem);
                     break;
 
                 case OutputReport.LEDs: // 11 LL
-                    //NextReport = InputReport.Acknowledge;
-                    _nextQueue.Enqueue(InputReport.Acknowledge);
+                    QueueAcknowledgement(output, 0);
                     LED_1 = (buffer[1] & 0x10) != 0x00;
                     LED_2 = (buffer[1] & 0x20) != 0x00;
                     LED_3 = (buffer[1] & 0x30) != 0x00;
@@ -445,6 +461,12 @@ namespace Shared
             }
         }
         #endregion
+
+        private void QueueAcknowledgement(OutputReport report, byte error)
+        {
+            _acknowledgements.Enqueue(new byte[] { (byte)report, error });
+            _nextQueue.Enqueue(InputReport.Acknowledge);
+        }
 
         #region Get Input Bytes
         protected byte[] GetCoreButtons()

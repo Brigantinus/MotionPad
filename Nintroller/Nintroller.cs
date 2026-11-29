@@ -7,7 +7,7 @@ namespace NintrollerLib
     /// <summary>
     /// Used to represent a Nintendo controller
     /// </summary>
-    public class Nintroller : IDisposable
+    public partial class Nintroller : IDisposable
     {
         #region Members
         // Events
@@ -56,11 +56,6 @@ namespace NintrollerLib
         private int              _streamSize = Constants.REPORT_LENGTH;
         private bool             _reading    = false;        // true if actively reading
         private readonly object  _readingObj = new object(); // for locking/blocking
-        
-        // help with parsing Reports
-        private AcknowledgementType _ackType    = AcknowledgementType.NA;
-        private StatusType          _statusType = StatusType.Unknown;
-        private ReadReportType      _readType   = ReadReportType.Unknown;
         #endregion
 
         #region Properties
@@ -88,84 +83,25 @@ namespace NintrollerLib
         public CalibrationStorage StoredCalibrations { get { return _calibrations; } }
 
         /// <summary>
-        /// Gets or Sets the current IR Camera Mode.
-        /// (will turn the camera on or off)
+        /// The IR camera's data format. The camera is always on for Wiimote setups; the setup turns
+        /// it on (see Nintroller.Setup.cs). Off only means it hasn't been set up (yet).
         /// </summary>
         public IRCamMode IRMode
         {
             get { return _irMode; }
-            set
-            {
-                if (_irMode != value)
-                {
-                    switch (_currentType)
-                    {
-                        case ControllerType.Wiimote:
-                            // this can be set to any mode
-                            _irMode = value;
-                            
-                            if (value == IRCamMode.Off)
-                            {
-                                DisableIR();
-                            }
-                            else
-                            {
-                                EnableIR();
-                            }
-                            break;
-
-                        case ControllerType.ClassicController:
-                        case ControllerType.ClassicControllerPro:
-                        case ControllerType.Nunchuk:
-                        case ControllerType.NunchukB:
-                        case ControllerType.TaikoDrum:
-                            // only certian modes can be set
-                            if (value == IRCamMode.Off)
-                            {
-                                _irMode = value;
-                                DisableIR();
-                            }
-                            else if (value != IRCamMode.Full) // we won't use Full
-                            {
-                                _irMode = value;
-                                EnableIR();
-                            }
-                            break;
-
-                        default:
-                            // do nothing, IR usage is invalid
-                            break;
-                    }
-                }
-            }
         }
         /// <summary>
         /// Gets or Sets the IR Sensitivity Mode.
-        /// (Only set if the IR Camera is On)
         /// </summary>
         public IRCamSensitivity IRSensitivity
         {
             get { return _irSensitivity; }
             set
             {
-                if (_irSensitivity != value && _irMode != IRCamMode.Off)
+                if (_irSensitivity != value)
                 {
-                    switch (_currentType)
-                    {
-                        case ControllerType.Wiimote:
-                        case ControllerType.ClassicController:
-                        case ControllerType.ClassicControllerPro:
-                        case ControllerType.Nunchuk:
-                        case ControllerType.NunchukB:
-                        case ControllerType.TaikoDrum:
-                            _irSensitivity = value;
-                            EnableIR();
-                            break;
-
-                        default:
-                            // do nothing
-                            break;
-                    }
+                    _irSensitivity = value;
+                    RequestCameraRefresh();
                 }
             }
         }
@@ -424,6 +360,7 @@ namespace NintrollerLib
             if (!_reading && _stream != null)
             {
                 _reading = true;
+                ResetSetup();
                 ReadAsync();
                 StartBatteryPolling();
             }
@@ -548,39 +485,11 @@ namespace NintrollerLib
         public void SetDefaultReportType()
         {
             var type = _forceType == ControllerType.Unknown ? _currentType : _forceType;
-            var report = InputReport.ExtOnly;
 
-            switch (type)
-            {
-                case ControllerType.Wiimote:
-                    report = InputReport.BtnsAccIR;
-                    break;
+            // Not known yet: the setup sets the reporting mode when it's done.
+            if (type == ControllerType.Unknown) return;
 
-                case ControllerType.MotionPlus:
-                case ControllerType.MotionPlusNunchuk:
-                    report = InputReport.BtnsAccIRExt;
-                    break;
-
-                case ControllerType.Nunchuk:
-                case ControllerType.NunchukB:
-                case ControllerType.ClassicController:
-                case ControllerType.ClassicControllerPro:
-                case ControllerType.MotionPlusCC:
-                case ControllerType.Guitar:
-                    report = InputReport.BtnsAccExt;
-                    break;
-
-                case ControllerType.Drums:
-                case ControllerType.TaikoDrum:
-                case ControllerType.TurnTable:
-                case ControllerType.DrawTablet:
-                case ControllerType.ProController:
-                default:
-                    report = InputReport.ExtOnly;
-                    break;
-            }
-
-            SetReportType(report, true);
+            SetReportType(ReportFor(type), true);
         }
 
         // Performs an asynchronous read
@@ -838,7 +747,8 @@ namespace NintrollerLib
         private void ParseReport(byte[] report)
         {
             InputReport input = (InputReport)report[0];
-            bool error = (report[4] & 0x0F) == 0x03;
+
+            DeliverReply(report); // a setup step may be waiting for this report
 
             switch(input)
             {
@@ -849,561 +759,26 @@ namespace NintrollerLib
                     Log(BitConverter.ToString(report));
                     // core buttons can be parsed if desired
 
-                    switch (_statusType)
+                    // Battery Level
+                    _battery = report[6];
+                    UpdateBatteryPercent();
+                    bool lowBattery = (report[3] & 0x01) != 0;
+
+                    if (lowBattery && !_batteryLow)
                     {
-                        case StatusType.Requested:
-                            //
-                            break;
-
-                        case StatusType.IR_Enable:
-                            EnableIR();
-                            break;
-
-                        case StatusType.Unknown:
-                        default:
-                            // Battery Level
-                            _battery = report[6];
-                            UpdateBatteryPercent();
-                            bool lowBattery = (report[3] & 0x01) != 0;
-                            
-                            if (lowBattery && !_batteryLow)
-                            {
-                                //LowBattery(this, BatteryStatus.VeryLow);
-                                LowBattery(this, new LowBatteryEventArgs(BatteryStatus.VeryLow));
-                            }
-
-                            // LED
-                            // TODO: LED Check - we probably don't want this one
-                            //_led1 = (report[3] & 0x10) != 0;
-                            //_led2 = (report[3] & 0x20) != 0;
-                            //_led3 = (report[3] & 0x40) != 0;
-                            //_led4 = (report[3] & 0x80) != 0;
-
-                            // Extension/Type
-                            // Not relyable for Pro Controller U
-                            bool ext = (report[3] & 0x02) != 0;
-                            if (ext || _proControllerUSupport)
-                            {
-                                //lock (_readingObj)
-                                //{
-                                    _readType = ReadReportType.Extension_A;
-                                    ReadMemory(Constants.REGISTER_EXTENSION_TYPE_2, 1);
-                                // 16-04-A4-00-F0-01-55-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00
-                                // 16-04-A4-00-FB-01-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00
-                                //}
-                            }
-                            else if (_currentType != ControllerType.Wiimote)
-                            {
-                                _currentType = ControllerType.Wiimote;
-                                _state = new Wiimote();
-                                if (_calibrations.WiimoteCalibration.CalibrationEmpty)
-                                {
-                                    _state.SetCalibration(Calibrations.CalibrationPreset.Default);
-                                }
-                                else
-                                {
-                                    _state.SetCalibration(_calibrations.WiimoteCalibration);
-                                }
-                                _state.Update(report);
-
-                                // and Fire Event
-                                //ExtensionChange(this, _currentType);
-                                ExtensionChange(this, new NintrollerExtensionEventArgs(_currentType));
-
-                                // and set report
-                                SetReportType(InputReport.BtnsAccIR);
-                            }
-                            break;
+                        //LowBattery(this, BatteryStatus.VeryLow);
+                        LowBattery(this, new LowBatteryEventArgs(BatteryStatus.VeryLow));
                     }
+                    _batteryLow = lowBattery;
+
+                    // Attachments and camera (see Nintroller.Setup.cs)
+                    OnStatusReport(report);
                     #endregion
                     break;
 
                 case InputReport.ReadMem:
-                    #region Parse ReadMem
-                    Log("Read Memory Report | " + _readType.ToString());
-                    Log(BitConverter.ToString(report));
-
-                    bool noError = (report[3] & 0xF) == 0;
-                    if (!noError)
-                        Log("Possible ReadMem Error: " + (report[3] & 0x0F).ToString());
-
-                    switch(_readType)
-                    {
-                        case ReadReportType.Extension_A:
-                            // Initialize
-                            lock (_readingObj)
-                            {
-                                // TODO: Can report[0] ever be equal to 0x04 here? Considering it has to be 0x21 to get here...
-                                if (report[0] != 0x04)
-                                {
-                                    WriteToMemory(Constants.REGISTER_EXTENSION_INIT_1, new byte[] { 0x55 });
-                                    WriteToMemory(Constants.REGISTER_EXTENSION_INIT_2, new byte[] { 0x00 });
-                                }
-                            }
-
-                            _readType = ReadReportType.Extension_B;
-                            ReadMemory(Constants.REGISTER_EXTENSION_TYPE, 6);
-                            break;
-
-                        case ReadReportType.Extension_B:
-                            if (report.Length < 6)
-                            {
-                                _readType = ReadReportType.Unknown;
-                                Log("Report length not long enough for Extension_B");
-                                return;
-                            }
-
-                            byte[] r = new byte[6];
-                            Array.Copy(report, 6, r, 0, 6);
-
-                            long type = 
-                                ((long)r[0] << 40) | 
-                                ((long)r[1] << 32) | 
-                                ((long)r[2] << 24) | 
-                                ((long)r[3] << 16) | 
-                                ((long)r[4] <<  8) | r[5];
-
-                            bool typeChange = false;
-                            ControllerType newType = ControllerType.PartiallyInserted;
-
-                            if (_currentType != (ControllerType)type || _state == null)
-                            {
-                                typeChange = true;
-                                newType = (ControllerType)type;
-                            }
-                            else if (_forceType != ControllerType.Unknown &&
-                                     _forceType != ControllerType.PartiallyInserted &&
-                                     _currentType != _forceType)
-                            {
-                                typeChange = true;
-                                newType = _forceType;
-                            }
-
-                            if (typeChange)
-                            {
-                                Log("Controller type: " + newType.ToString());
-                                // TODO: Check parsing after applying a report type (Pro is working, CC is not)
-                                InputReport applyReport = InputReport.BtnsOnly;
-                                bool continuiousReporting = true;
-
-                                switch(newType)
-                                {
-                                    case ControllerType.Wiimote:
-                                        _state = new Wiimote();
-                                        applyReport = InputReport.BtnsAccIR;
-                                        _irMode = IRCamMode.Basic;
-                                        EnableIR();
-                                        StartMotionPlus(nunchukPassthrough: false);
-                                        break;
-
-                                    case ControllerType.ProController:
-                                        _state = new ProController();
-                                        if (_calibrations.ProCalibration.CalibrationEmpty)
-                                        {
-                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
-                                        }
-                                        else
-                                        {
-                                            _state.SetCalibration(_calibrations.ProCalibration);
-                                        }
-                                        applyReport = InputReport.ExtOnly;
-                                        break;
-
-                                    case ControllerType.Nunchuk:
-                                    case ControllerType.NunchukB:
-                                        _state = new Nunchuk(_calibrations.WiimoteCalibration);
-
-                                        if (_calibrations.NunchukCalibration.CalibrationEmpty)
-                                        {
-                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
-                                        }
-                                        else
-                                        {
-                                            _state.SetCalibration(_calibrations.NunchukCalibration);
-                                        }
-
-                                        if (_irMode == IRCamMode.Off)
-                                        {
-                                            applyReport = InputReport.BtnsAccExt;
-                                        }
-                                        else
-                                        {
-                                            applyReport = InputReport.BtnsAccIRExt;
-                                        }
-                                        StartMotionPlus(nunchukPassthrough: true);
-                                        break;
-
-                                    case ControllerType.ClassicController:
-                                        _state = new ClassicController(_calibrations.WiimoteCalibration);
-
-                                        if (_calibrations.ClassicCalibration.CalibrationEmpty)
-                                        {
-                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
-                                        }
-                                        else
-                                        {
-                                            _state.SetCalibration(_calibrations.ClassicCalibration);
-                                        }
-
-                                        if (_irMode == IRCamMode.Off)
-                                        {
-                                            applyReport = InputReport.BtnsExt;
-                                        }
-                                        else
-                                        {
-                                            applyReport = InputReport.BtnsAccIRExt;
-                                        }
-                                        break;
-
-                                    case ControllerType.ClassicControllerPro:
-                                        _state = new ClassicControllerPro(_calibrations.WiimoteCalibration);
-
-                                        if (_calibrations.ClassicProCalibration.CalibrationEmpty)
-                                        {
-                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
-                                        }
-                                        else
-                                        {
-                                            _state.SetCalibration(_calibrations.ClassicProCalibration);
-                                        }
-
-                                        if (_irMode == IRCamMode.Off)
-                                        {
-                                            applyReport = InputReport.BtnsAccExt;
-                                        }
-                                        else
-                                        {
-                                            applyReport = InputReport.BtnsAccIRExt;
-                                        }
-                                        break;
-
-                                    case ControllerType.MotionPlus:
-                                        _state = new WiimotePlus();
-                                        ApplyGyroSensitivity();
-                                        // TODO: Calibration: apply stored motion plus calibration
-                                        if (_irMode == IRCamMode.Off)
-                                        {
-                                            applyReport = InputReport.BtnsAccExt;
-                                        }
-                                        else
-                                        {
-                                            applyReport = InputReport.BtnsAccIRExt;
-                                        }
-                                        break;
-
-                                    case ControllerType.MotionPlusNunchuk:
-                                        _state = new WiimotePlusNunchuk(_calibrations.WiimoteCalibration);
-                                        ApplyGyroSensitivity();
-
-                                        if (_calibrations.NunchukCalibration.CalibrationEmpty)
-                                        {
-                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
-                                        }
-                                        else
-                                        {
-                                            _state.SetCalibration(_calibrations.NunchukCalibration);
-                                        }
-
-                                        if (_irMode == IRCamMode.Off)
-                                        {
-                                            applyReport = InputReport.BtnsAccExt;
-                                        }
-                                        else
-                                        {
-                                            applyReport = InputReport.BtnsAccIRExt;
-                                        }
-                                        break;
-
-                                    case ControllerType.MotionPlusCC:
-                                        // Classic Controller pass-through isn't needed for the
-                                        // Wiimote+MotionPlus+Nunchuk setup this fork targets.
-                                        Log("Unsupported controller type");
-                                        break;
-
-                                    case ControllerType.Guitar:
-                                        _state = new Guitar();
-                                        if (_calibrations.GuitarCalibration.CalibrationEmpty)
-                                        {
-                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
-                                        }
-                                        else
-                                        {
-                                            _state.SetCalibration(_calibrations.GuitarCalibration);
-                                        }
-                                        applyReport = InputReport.BtnsAccExt;
-                                        break;
-
-                                    case ControllerType.TaikoDrum:
-                                        _state = new TaikoDrum();
-                                        if (_irMode == IRCamMode.Off)
-                                        {
-                                            applyReport = InputReport.BtnsAccExt;
-                                        }
-                                        else
-                                        {
-                                            applyReport = InputReport.BtnsAccIRExt;
-                                        }
-                                        break;
-
-                                    case ControllerType.Drums:
-                                    case ControllerType.TurnTable:
-                                        // TODO: More control types
-                                        Log("Unsupported controller type");
-                                        break;
-
-                                    case ControllerType.PartiallyInserted:
-                                        // try again
-                                        GetStatus();
-                                        return;
-
-                                    default:
-                                        Log("Unhandled controller type");
-                                        break;
-                                }
-
-                                // Set calibration for Wiimote
-                                if (_state is Wiimote)
-                                {
-                                    if (_calibrations.WiimoteCalibration.CalibrationEmpty)
-                                    {
-                                        _state.SetCalibration(Calibrations.CalibrationPreset.Default);
-                                    }
-                                    else
-                                    {
-                                        _state.SetCalibration(_calibrations.WiimoteCalibration);
-                                    }
-                                }
-                                else if (_state is IWiimoteExtension)
-                                {
-                                    if (_calibrations.WiimoteCalibration.CalibrationEmpty)
-                                    {
-                                        ((IWiimoteExtension)_state).wiimote.SetCalibration(Calibrations.CalibrationPreset.Default);
-                                    }
-                                    else
-                                    {
-                                        ((IWiimoteExtension)_state).wiimote.SetCalibration(_calibrations.WiimoteCalibration);
-                                    }
-                                }
-
-                                _currentType = newType;
-
-                                // TODO: Get calibration if PID != 330
-
-                                // Fire ExtensionChange event
-                                //ExtensionChange(this, _currentType);
-                                ExtensionChange(this, new NintrollerExtensionEventArgs(_currentType));
-                                
-                                // set Report
-                                ApplyReportingType(applyReport, continuiousReporting);
-                            }
-                            break;
-
-                        default:
-                            Log("Unrecognized Read Memory report");
-                            break;
-                    }
-                    #endregion
-                    break;
-
                 case InputReport.Acknowledge:
-                    #region Parse Acknowledgement
-                    Log("Output Acknowledged");
-
-                    if (report[4] == 0x03)
-                    {
-                        Log("Possible Error with Operation");
-                        Log(BitConverter.ToString(report));
-                        return;
-                    }
-
-                    switch (_ackType)
-                    {
-                        case AcknowledgementType.NA:
-                            #region Default Acknowledgement
-                            Log("Acknowledgement Report");
-                            Log(BitConverter.ToString(report));
-                            // Core buttons can be parsed here
-                            // 20 BB BB LF 00 00 VV
-                            // 20 = Acknowledgement Report
-                            // BB BB = Core Buttons
-                            // LF = LED Status & Flags
-                            //     0x01 = Battery very low
-                            //     0x02 = Extension connected
-                            //     0x04 = Speaker enabled
-                            //     0x08 = IR camera enabled
-                            //     0x10 = LED 1
-                            //     0x20 = LED 2
-                            //     0x40 = LED 3
-                            //     0x80 = LED 4
-                            // VV = current battery level
-
-                            // Gather Flags
-                            _batteryLow    = (report[3] & 0x01) == 1;
-                            bool extension = (report[3] & 0x02) == 1;
-                            bool speaker   = (report[3] & 0x04) == 1;
-                            bool irOn      = (report[3] & 0x08) == 1;
-                            
-                            // Gather LEDs
-                            // TODO: LED Check - we may want this one
-                            //_led1 = (report[3] & 0x10) == 1;
-                            //_led2 = (report[3] & 0x20) == 1;
-                            //_led3 = (report[3] & 0x40) == 1;
-                            //_led4 = (report[3] & 0x80) == 1;
-
-                            //if (extension)
-                            //{
-                            //    _readType = ReadReportType.Extension_A;
-                            //    ReadMemory(Constants.REGISTER_EXTENSION_TYPE_2, 1);
-                            //}
-                            //else if (_currentType != ControllerType.Wiimote)
-                            //{
-                            //    _currentType = ControllerType.Wiimote;
-                            //    _state = new Wiimote();
-                            //    _state.Update(report);
-                            //
-                            //    // Fire event
-                            //    ExtensionChange(this, new NintrollerExtensionEventArgs(_currentType));
-                            //
-                            //    // and set report
-                            //    SetReportType(InputReport.BtnsAccIR);
-                            //}
-                            #endregion
-                            break;
-
-                        case AcknowledgementType.IR_Step1:
-                            #region IR Step 1
-                            byte[] sensitivityBlock1 = null;
-                            
-                            switch (_irSensitivity)
-                            {
-                                case IRCamSensitivity.Custom:
-                                    sensitivityBlock1 = new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x90, 0x00, 0xC0 };
-                                    break;
-
-                                case IRCamSensitivity.CustomHigh:
-                                    sensitivityBlock1 = new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x90, 0x00, 0x41 };
-                                    break;
-
-                                case IRCamSensitivity.CustomMax:
-                                    sensitivityBlock1 = new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x00, 0x0C };
-                                    break;
-
-                                case IRCamSensitivity.Level1:
-                                    sensitivityBlock1 = new byte[] { 0x02, 0x00, 0x00, 0x71, 0x01, 0x00, 0x64, 0x00, 0xFE };
-                                    break;
-                                    
-                                case IRCamSensitivity.Level2:
-                                    sensitivityBlock1 = new byte[] { 0x02, 0x00, 0x00, 0x71, 0x01, 0x00, 0x96, 0x00, 0xB4 };
-                                    break;
-
-                                case IRCamSensitivity.Level4:
-                                    sensitivityBlock1 = new byte[] { 0x02, 0x00, 0x00, 0x71, 0x01, 0x00, 0xc8, 0x00, 0x36 };
-                                    break;
-
-                                case IRCamSensitivity.Level5:
-                                    sensitivityBlock1 = new byte[] { 0x07, 0x00, 0x00, 0x71, 0x01, 0x00, 0x72, 0x00, 0x20 };
-                                    break;
-
-                                case IRCamSensitivity.Level3:
-                                default:
-                                    sensitivityBlock1 = new byte[] { 0x02, 0x00, 0x00, 0x71, 0x01, 0x00, 0xaa, 0x00, 0x64 };
-                                    break;
-                            }
-
-                            _ackType = AcknowledgementType.IR_Step2;
-                            WriteToMemory(Constants.REGISTER_IR_SENSITIVITY_1, sensitivityBlock1);
-                            #endregion
-                            break;
-
-                        case AcknowledgementType.IR_Step2:
-                            #region IR Step 2
-                            byte[] sensitivityBlock2 = null;
-                            
-                            switch (_irSensitivity)
-                            {
-                                case IRCamSensitivity.Custom:
-                                    sensitivityBlock2 = new byte[] { 0x40, 0x00 };
-                                    break;
-
-                                case IRCamSensitivity.CustomHigh:
-                                    sensitivityBlock2 = new byte[] { 0x40, 0x00 };
-                                    break;
-
-                                case IRCamSensitivity.CustomMax:
-                                    sensitivityBlock2 = new byte[] { 0x00, 0x00 };
-                                    break;
-
-                                case IRCamSensitivity.Level1:
-                                    sensitivityBlock2 = new byte[] { 0xFD, 0x05 };
-                                    break;
-                                    
-                                case IRCamSensitivity.Level2:
-                                    sensitivityBlock2 = new byte[] { 0xB3, 0x04 };
-                                    break;
-
-                                case IRCamSensitivity.Level4:
-                                    sensitivityBlock2 = new byte[] { 0x35, 0x03 };
-                                    break;
-
-                                case IRCamSensitivity.Level5:
-                                    sensitivityBlock2 = new byte[] { 0x1F, 0x03 };
-                                    break;
-
-                                case IRCamSensitivity.Level3:
-                                default:
-                                    sensitivityBlock2 = new byte[] { 0x63, 0x03 };
-                                    break;
-                            }
-
-                            _ackType = AcknowledgementType.IR_Step3;
-                            WriteToMemory(Constants.REGISTER_IR_SENSITIVITY_2, sensitivityBlock2);
-                            #endregion
-                            break;
-
-                        case AcknowledgementType.IR_Step3:
-                            _ackType = AcknowledgementType.IR_Step4;
-                            WriteToMemory(Constants.REGISTER_IR_MODE, new byte[] { (byte)_irMode });
-                            break;
-
-                        case AcknowledgementType.IR_Step4:
-                            _ackType = AcknowledgementType.IR_Step5;
-                            WriteToMemory(Constants.REGISTER_IR, new byte[] { 0x08 });
-                            break;
-
-                        case AcknowledgementType.IR_Step5:
-                            #region Final IR Step
-                            Log("IR Camera Enabled");
-                            _ackType = AcknowledgementType.NA;
-
-                            switch (_irMode)
-                            {
-                                case IRCamMode.Off:
-                                    SetReportType(InputReport.BtnsAccExt);
-                                    break;
-
-                                case IRCamMode.Basic:
-                                    SetReportType(InputReport.BtnsAccIRExt);
-                                    break;
-
-                                case IRCamMode.Wide:
-                                    SetReportType(InputReport.BtnsAccIR);
-                                    break;
-
-                                case IRCamMode.Full:
-                                    // not a supported report type right now
-                                    SetReportType(InputReport.BtnsIRExt);
-                                    break;
-                            }
-                            #endregion
-                            break;
-
-                        default:
-                            Log("Unhandled acknowledgement");
-                            _ackType = AcknowledgementType.NA;
-                            Log(BitConverter.ToString(report));
-                            break;
-                    }
-                    #endregion
+                    // Replies to setup commands; DeliverReply has already passed them on.
                     break;
                 #endregion
 
@@ -1417,7 +792,8 @@ namespace NintrollerLib
                 case InputReport.BtnsIRExt:
                 case InputReport.BtnsAccIRExt:
                 case InputReport.ExtOnly:
-                    if (_state != null)
+                    // While the setup runs, the data may not match the current type yet.
+                    if (_state != null && !_configuring)
                     {
                         _state.Update(report);
                         var arg = new NintrollerStateEventArgs(_currentType, _state, BatteryLevel);
@@ -1440,6 +816,7 @@ namespace NintrollerLib
                         {
                         }
 #endif
+                        CheckPassthrough();
                     }
                     break;
                 #endregion
@@ -1558,66 +935,6 @@ namespace NintrollerLib
             }
         }
 
-        private void EnableIR()
-        {
-            byte[] buffer = new byte[2];
-            
-            buffer[0] = (byte)OutputReport.IREnable;
-            buffer[1] = (byte)(0x04);
-            SendData(buffer);
-
-            buffer[0] = (byte)OutputReport.IREnable2;
-            buffer[1] = (byte)(0x04);
-            SendData(buffer);
-
-            _ackType = AcknowledgementType.IR_Step1;
-            WriteToMemory(Constants.REGISTER_IR, new byte[] { 0x08 });
-            // continue other steps in Acknowledgement Reporting
-        }
-
-        private void DisableIR()
-        {
-            byte[] buffer = new byte[2];
-            
-            buffer[0] = (byte)OutputReport.IREnable;
-            buffer[1] = (byte)(0x00);
-            SendData(buffer);
-
-            buffer[0] = (byte)OutputReport.IREnable2;
-            buffer[1] = (byte)(0x00);
-            SendData(buffer);
-
-            // TODO: Check if we need to monitor the acknowledgment report
-        }
-
-        private System.Threading.Timer _motionPlusActivationTimer;
-
-        /// <summary>
-        /// Attempts to activate MotionPlus reporting. Safe to call even if no MotionPlus
-        /// is physically present (built-in or add-on) - the write is simply ignored by the
-        /// Wiimote in that case, so no presence probe is needed beforehand.
-        /// </summary>
-        /// <param name="nunchukPassthrough">
-        /// True to activate MotionPlus + Nunchuk pass-through (0x05); false for MotionPlus
-        /// alone (0x04). Classic Controller pass-through (0x07) isn't used here.
-        /// </param>
-        private void StartMotionPlus(bool nunchukPassthrough)
-        {
-            byte activation = nunchukPassthrough ? (byte)0x05 : (byte)0x04;
-            WriteToMemory(Constants.REGISTER_MOTIONPLUS_INIT, new byte[] { activation });
-
-            // The MotionPlus chip needs a short moment to reconfigure before the normal
-            // extension-type register (re-checked via GetStatus -> Extension_A/B) reflects
-            // the new device ID (0x0000A4200405 / 0x0000A4200505). 300ms is a commonly
-            // cited safe margin in community Wiimote protocol notes - NOT verified against
-            // real hardware, since this fork was developed and built without a physical
-            // Wiimote available. If MotionPlus activation doesn't take effect in practice,
-            // this delay is the first thing to tune.
-            _motionPlusActivationTimer?.Dispose();
-            _motionPlusActivationTimer = new System.Threading.Timer(
-                _ => GetStatus(), null, 300, System.Threading.Timeout.Infinite);
-        }
-
         /// <summary>
         /// Sets the LEDs to a reversed binary display.
         /// </summary>
@@ -1687,6 +1004,7 @@ namespace NintrollerLib
         {
             _reading = false;
             _connected = false;
+            ResetSetup();
             StopBatteryPolling();
             _lastBatteryPercent = -1;
         }

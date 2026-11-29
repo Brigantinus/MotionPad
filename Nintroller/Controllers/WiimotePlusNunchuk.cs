@@ -11,16 +11,17 @@ namespace NintrollerLib
     /// 0 = Nunchuk), per community Wiimote protocol notes (wiibrew.org). Each Update() call
     /// only refreshes whichever half changed and holds the other at its last known value.
     ///
-    /// Only the Nunchuk joystick and C/Z buttons are decoded from the pass-through frames -
-    /// this fork's target use case (Nunchuk stick as the left stick, gyro as the right stick)
-    /// doesn't need Nunchuk accelerometer/tilt data, and that data's bit-packing in
-    /// pass-through mode (9-bit values spread across two bytes) is the least-confidently
-    /// sourced part of the spec, so it's left unparsed rather than shipped silently wrong.
+    /// Nunchuk pass-through frames pack the data differently from a plain Nunchuk (wiibrew):
+    /// byte0/1 stick, byte2 accelerometer X bits 9-2, byte3 Y bits 9-2, byte4 bits 7-1 Z bits
+    /// 9-3 (bit0 = extension connected), byte5 bit7 Z bit 2, bits 6-4 lower bits of Z, Y and X,
+    /// bit3 C and bit2 Z (both active-low). The accelerometer is read with 8 bits per axis, the
+    /// same scale as a plain Nunchuk, so its calibration applies.
     /// </summary>
     public struct WiimotePlusNunchuk : INintrollerState, IWiimoteExtension, IRecenterable, IGyroSensitivity
     {
         public Wiimote wiimote { get; set; }
         public Gyroscope gyroscope;
+        public Accelerometer accelerometer;
         public Joystick joystick;
         public bool C, Z;
 
@@ -34,6 +35,7 @@ namespace NintrollerLib
         {
             wiimote = new Wiimote(rawData);
             gyroscope = new Gyroscope();
+            accelerometer = new Accelerometer();
             joystick = new Joystick();
             C = Z = false;
             Update(rawData);
@@ -59,7 +61,11 @@ namespace NintrollerLib
                     joystick.rawY = data[offset + 1];
                     C = (data[offset + 5] & 0x08) == 0;
                     Z = (data[offset + 5] & 0x04) == 0;
+                    accelerometer.rawX = data[offset + 2];
+                    accelerometer.rawY = data[offset + 3];
+                    accelerometer.rawZ = (data[offset + 4] & 0xFE) | (data[offset + 5] >> 7);
                     joystick.Normalize();
+                    accelerometer.Normalize();
                 }
             }
 
@@ -85,6 +91,16 @@ namespace NintrollerLib
                 case INPUT_NAMES.NUNCHUK.DOWN: return joystick.Y > 0 ? 0 : -joystick.Y;
                 case INPUT_NAMES.NUNCHUK.LEFT: return joystick.X > 0 ? 0 : -joystick.X;
                 case INPUT_NAMES.NUNCHUK.RIGHT: return joystick.X > 0 ? joystick.X : 0;
+
+                case INPUT_NAMES.NUNCHUK.ACC_X: return accelerometer.X;
+                case INPUT_NAMES.NUNCHUK.ACC_Y: return accelerometer.Y;
+                case INPUT_NAMES.NUNCHUK.ACC_Z: return accelerometer.Z;
+                case INPUT_NAMES.NUNCHUK.TILT_LEFT: return accelerometer.X > 0 ? 0 : -accelerometer.X;
+                case INPUT_NAMES.NUNCHUK.TILT_RIGHT: return accelerometer.X > 0 ? accelerometer.X : 0;
+                case INPUT_NAMES.NUNCHUK.TILT_UP: return accelerometer.Y > 0 ? accelerometer.Y : 0;
+                case INPUT_NAMES.NUNCHUK.TILT_DOWN: return accelerometer.Y > 0 ? 0 : -accelerometer.Y;
+                case INPUT_NAMES.NUNCHUK.FACE_UP: return accelerometer.Z > 0 ? accelerometer.Z : 0;
+                case INPUT_NAMES.NUNCHUK.FACE_DOWN: return accelerometer.Z > 0 ? 0 : -accelerometer.Z;
             }
 
             return wiimote.GetValue(input);
@@ -101,6 +117,7 @@ namespace NintrollerLib
         public bool GyroInvertPitch { get { return gyroscope.invertPitch; } set { gyroscope.invertPitch = value; } }
         public bool IsGyroCalibrated { get { return gyroscope.IsCalibrated; } }
         public bool IsGyroWaitingForStillness { get { return gyroscope.IsWaitingForStillness; } }
+        public bool? GyroPassthroughConnected { get { return gyroscope.PassthroughConnected; } }
 
         /// <summary>Re-zeroes the gyro so the current orientation reads as "at rest".</summary>
         public void Recenter()
@@ -145,11 +162,13 @@ namespace NintrollerLib
 
             if (from.GetType() == typeof(WiimotePlusNunchuk))
             {
+                accelerometer.Calibrate(((WiimotePlusNunchuk)from).accelerometer);
                 joystick.Calibrate(((WiimotePlusNunchuk)from).joystick);
                 wiimote.SetCalibration(((WiimotePlusNunchuk)from).wiimote);
             }
             else if (from.GetType() == typeof(Nunchuk))
             {
+                accelerometer.Calibrate(((Nunchuk)from).accelerometer);
                 joystick.Calibrate(((Nunchuk)from).joystick);
                 wiimote.SetCalibration(((Nunchuk)from).wiimote);
             }
@@ -226,6 +245,13 @@ namespace NintrollerLib
             yield return new KeyValuePair<string, float>(INPUT_NAMES.NUNCHUK.DOWN, joystick.Y > 0 ? 0 : -joystick.Y);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.NUNCHUK.LEFT, joystick.X > 0 ? 0 : -joystick.X);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.NUNCHUK.RIGHT, joystick.X > 0 ? joystick.X : 0);
+
+            foreach (var name in new[] { INPUT_NAMES.NUNCHUK.ACC_X, INPUT_NAMES.NUNCHUK.ACC_Y, INPUT_NAMES.NUNCHUK.ACC_Z,
+                INPUT_NAMES.NUNCHUK.TILT_LEFT, INPUT_NAMES.NUNCHUK.TILT_RIGHT, INPUT_NAMES.NUNCHUK.TILT_UP,
+                INPUT_NAMES.NUNCHUK.TILT_DOWN, INPUT_NAMES.NUNCHUK.FACE_UP, INPUT_NAMES.NUNCHUK.FACE_DOWN })
+            {
+                yield return new KeyValuePair<string, float>(name, GetValue(name));
+            }
         }
 
         IEnumerator IEnumerable.GetEnumerator()

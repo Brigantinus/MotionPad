@@ -40,6 +40,8 @@ namespace NintrollerLib
         bool GyroInvertPitch { get; set; }
         bool IsGyroCalibrated { get; }
         bool IsGyroWaitingForStillness { get; }
+        /// <summary>Whether the Motion Plus reports something in its pass-through port; null if not known yet.</summary>
+        bool? GyroPassthroughConnected { get; }
     }
 
     // TODO: I likely don't need this interface. Also clashes with IR

@@ -566,11 +566,11 @@ namespace MotionPad.Views
 
             if (detectedKey == null)
             {
-                detectBox.Text = "Key not identified";
+                detectBox.Text = Globalization.Translate("Input_Key_Not_Identified");
             }
             else
             {
-                detectBox.Text = "Detected key " + detectedKey.ToString().Replace("VK_", "").Replace("K_", "");
+                detectBox.Text = Globalization.TranslateFormat("Input_Key_Detected", detectedKey.ToString().Replace("VK_", "").Replace("K_", ""));
                 var btn = keyboardGrid.Children.OfType<Button>().Where(x => x.Tag.ToString() == detectedKey.ToString()).FirstOrDefault();
                 ToggleKey(btn, null);
             }

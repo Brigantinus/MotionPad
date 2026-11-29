@@ -16,7 +16,6 @@ namespace MotionPad
 #pragma warning disable CS0067 // required by INintyControl; the Wii view has no LED controls of its own
         public event Delegates.BoolArrDel OnChangeLEDs;
 #pragma warning restore CS0067
-        public event Action<IRCamMode> OnChangeCameraMode;
         public event Action<IRCamSensitivity> OnChangeCameraSensitivty;
         public event Delegates.JoystickDel OnJoystickCalibrated;
         public event Delegates.TriggerDel OnTriggerCalibrated;
@@ -669,17 +668,6 @@ namespace MotionPad
             // Note: don't raise OnIRCalibrated(default) here: that replaced the stored IR calibration
             // with all zeros (empty bounds), which pinned the pointer. The "no dead zone" inputs
             // used above already ignore the dead zone.
-        }
-
-        protected override void SetIRCamMode_Click(object sender, RoutedEventArgs e)
-        {
-            var item = sender as MenuItem;
-
-            // The item's Tag holds the mode (the header is translated text and can't be parsed)
-            if (item?.Tag is IRCamMode camMode)
-            {
-                OnChangeCameraMode?.Invoke(camMode);
-            }
         }
 
         protected override void SetIRCamSensitivity_Click(object sender, RoutedEventArgs e)

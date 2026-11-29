@@ -96,30 +96,4 @@
         SpeakerMute    = 0x19,
         IREnable2      = 0x1A
     };
-
-    public enum ReadReportType
-    {
-        Unknown,
-        Extension_A,
-        Extension_B,
-        EnableIR
-    };
-
-    internal enum AcknowledgementType
-    {
-        NA,
-        IR_Step1,
-        IR_Step2,
-        IR_Step3,
-        IR_Step4,
-        IR_Step5
-    }
-
-    internal enum StatusType
-    {
-        Unknown,
-        Requested,
-        IR_Enable,
-        DiscoverExtension
-    }
 }

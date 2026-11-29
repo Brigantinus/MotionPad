@@ -381,10 +381,6 @@ namespace MotionPad
                 case ControllerType.MotionPlusNunchuk:
                     ResetAssignments();
                     _controller = new WiiControl(_info.DeviceID);
-                    ((WiiControl)_controller).OnChangeCameraMode += (mode) =>
-                    {
-                        _nintroller.IRMode = mode;
-                    };
                     ((WiiControl)_controller).OnChangeCameraSensitivty += (sen) =>
                     {
                         _nintroller.IRSensitivity = sen;
@@ -432,8 +428,16 @@ namespace MotionPad
             if (defaults.Count > 0)
             {
                 // A saved profile was already loaded, or this has already run - don't clobber it.
+                // Only complete our own defaults when a Nunchuk is plugged in later.
+                if (_usingAutoDefaults && type == ControllerType.MotionPlusNunchuk)
+                {
+                    AddNunchukDefaultAssignments(defaults);
+                }
                 return;
             }
+
+            _usingAutoDefaults = true;
+            _nunchukDefaultsAdded = false;
 
             defaults.Add(INPUT_NAMES.WIIMOTE.UP, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Up) }));
             defaults.Add(INPUT_NAMES.WIIMOTE.DOWN, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.Down) }));
@@ -457,13 +461,34 @@ namespace MotionPad
 
             if (type == ControllerType.MotionPlusNunchuk)
             {
-                defaults.Add(INPUT_NAMES.NUNCHUK.UP, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.LY_Hi) }));
-                defaults.Add(INPUT_NAMES.NUNCHUK.DOWN, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.LY_Lo) }));
-                defaults.Add(INPUT_NAMES.NUNCHUK.RIGHT, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.LX_Hi) }));
-                defaults.Add(INPUT_NAMES.NUNCHUK.LEFT, new AssignmentCollection(new List<IAssignment> { new XInputAxisAssignment(X360Axis.LX_Lo) }));
-                defaults.Add(INPUT_NAMES.NUNCHUK.C, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.LB) }));
-                defaults.Add(INPUT_NAMES.NUNCHUK.Z, new AssignmentCollection(new List<IAssignment> { new XInputButtonAssignment(X360Button.RB) }));
+                AddNunchukDefaultAssignments(defaults);
             }
+        }
+
+        // True while the mapping is the automatic default (no profile loaded).
+        private bool _usingAutoDefaults;
+        private bool _nunchukDefaultsAdded;
+
+        private void AddNunchukDefaultAssignments(Dictionary<string, AssignmentCollection> defaults)
+        {
+            // Once only, so that assignments the user removes afterwards stay removed.
+            if (_nunchukDefaultsAdded) return;
+            _nunchukDefaultsAdded = true;
+
+            void Add(string input, IAssignment assignment)
+            {
+                if (!defaults.ContainsKey(input))
+                {
+                    defaults.Add(input, new AssignmentCollection(new List<IAssignment> { assignment }));
+                }
+            }
+
+            Add(INPUT_NAMES.NUNCHUK.UP, new XInputAxisAssignment(X360Axis.LY_Hi));
+            Add(INPUT_NAMES.NUNCHUK.DOWN, new XInputAxisAssignment(X360Axis.LY_Lo));
+            Add(INPUT_NAMES.NUNCHUK.RIGHT, new XInputAxisAssignment(X360Axis.LX_Hi));
+            Add(INPUT_NAMES.NUNCHUK.LEFT, new XInputAxisAssignment(X360Axis.LX_Lo));
+            Add(INPUT_NAMES.NUNCHUK.C, new XInputButtonAssignment(X360Button.LB));
+            Add(INPUT_NAMES.NUNCHUK.Z, new XInputButtonAssignment(X360Button.RB));
         }
 
         private void NintyControl_Loaded(object sender, RoutedEventArgs e)
@@ -494,6 +519,7 @@ namespace MotionPad
             if (loadedProfile != null)
             {
                 _assignments = loadedProfile.ToAssignmentArray(this);
+                _usingAutoDefaults = false;
 
                 // Reads rumble device settings
                 for (byte i = 0; i < 4; i++)

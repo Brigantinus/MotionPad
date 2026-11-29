@@ -18,14 +18,17 @@
         <Button x:Name="btnAddRumble" Visibility="Collapsed" Content="+/- Rumble" Click="btnAddRumble_Click" Uid="Controller_Rumble"/>
         <Button x:Name="btnPrefs" Visibility="Collapsed" Content="Options" Click="btnPrefs_Click" Uid="Controller_Options"/>
         <Viewbox x:Name="_view" Margin="0,48,0,0" />
-        <TextBlock Text="Shift state" HorizontalAlignment="Left" Margin="8,9,0,0" VerticalAlignment="Top" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" Uid="Controller_Shift_State"/>
-        <ComboBox x:Name="dropShift" Uid="Controller_Shift_Dropdown" HorizontalAlignment="Left" Margin="96,0,0,0" VerticalAlignment="Top" SelectedIndex="0" MinWidth="130" SelectionChanged="dropShift_SelectionChanged"
-                  AutomationProperties.Name="Shift state" ToolTip="Shift states let one button switch the whole mapping to another layer">
-            <ComboBoxItem Content="None" Uid="Shift_None"/>
-            <ComboBoxItem Foreground="#E5534B" Content="Red" Uid="Shift_1"/>
-            <ComboBoxItem Foreground="#6E8EF5" Content="Blue" Uid="Shift_2"/>
-            <ComboBoxItem Foreground="#3FAF6A" Content="Green" Uid="Shift_3"/>
-        </ComboBox>
+        <!-- Side by side, so that longer translations push the box along instead of running under it -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,0,0,0">
+            <TextBlock Text="Shift state" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" Uid="Controller_Shift_State"/>
+            <ComboBox x:Name="dropShift" Uid="Controller_Shift_Dropdown" SelectedIndex="0" MinWidth="130" SelectionChanged="dropShift_SelectionChanged"
+                      AutomationProperties.Name="Shift state" ToolTip="Shift states let one button switch the whole mapping to another layer">
+                <ComboBoxItem Content="None" Uid="Shift_None"/>
+                <ComboBoxItem Foreground="#E5534B" Content="Red" Uid="Shift_1"/>
+                <ComboBoxItem Foreground="#6E8EF5" Content="Blue" Uid="Shift_2"/>
+                <ComboBoxItem Foreground="#3FAF6A" Content="Green" Uid="Shift_3"/>
+            </ComboBox>
+        </StackPanel>
         <Grid.ContextMenu>
             <ContextMenu x:Name="subMenu">
                 <MenuItem Header="Assign" Click="AssignMenu_Click" Uid="Context_Assign"/>

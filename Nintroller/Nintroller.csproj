@@ -22,6 +22,7 @@
     <Compile Include="INPUT_NAMES.cs" />
     <Compile Include="Interfaces.cs" />
     <Compile Include="Nintroller.cs" />
+    <Compile Include="Nintroller.Setup.cs" />
     <Compile Include="Controllers\Nunchuk.cs" />
     <Compile Include="Controllers\ProController.cs" />
     <Compile Include="Controllers\Wiimote.cs" />

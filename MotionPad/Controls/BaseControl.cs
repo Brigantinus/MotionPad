@@ -66,16 +66,7 @@ namespace MotionPad
 
             _analogMenu.Items.Add(new Separator());
 
-            // Create menu items for IR camera
-            var irMode = new MenuItem { Header = Globalization.Translate("Context_IR_Mode") };
-            {
-                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Basic"), Tag = IRCamMode.Basic });
-                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Wide"), Tag = IRCamMode.Wide });
-                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Full"), Tag = IRCamMode.Full });
-                irMode.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Off"), Tag = IRCamMode.Off });
-            }
-            foreach (var irModeItem in irMode.Items)
-                (irModeItem as MenuItem).Click += SetIRCamMode_Click;
+            // IR camera menu (the camera itself is always on)
             var irLevel = new MenuItem { Header = Globalization.Translate("Context_IR_Level") };
             {
                 irLevel.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Level_1"), Tag = IRCamSensitivity.Level1 });
@@ -86,7 +77,6 @@ namespace MotionPad
             }
             foreach (var irLevelItem in irLevel.Items)
                 (irLevelItem as MenuItem).Click += SetIRCamSensitivity_Click;
-            _analogMenu.Items.Add(irMode);
             _analogMenu.Items.Add(irLevel);
 
             // Add Calibration menu item
@@ -114,7 +104,6 @@ namespace MotionPad
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as Separator).Visibility = Visibility.Visible;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
-            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Visible;
         }
 
@@ -135,7 +124,6 @@ namespace MotionPad
             (_analogMenu.Items[i++] as Separator).Visibility = Visibility.Visible;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
-            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
         }
 
         protected void SetupAnalogMenuForTrigger()
@@ -152,7 +140,6 @@ namespace MotionPad
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as Separator).Visibility = Visibility.Collapsed;
-            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Visible;
         }
@@ -234,7 +221,9 @@ namespace MotionPad
 
         protected virtual void Btn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ClickCount == 2)
+            // One click, as the hint on the Mapping page says. (ClickCount stops a double click
+            // from opening the editor twice.)
+            if (e.ClickCount == 1)
             {
                 OpenInput(sender);
             }
@@ -415,11 +404,6 @@ namespace MotionPad
         }
 
         protected virtual void QuickAssignMouseAbsolute_Click(object sender, RoutedEventArgs e)
-        {
-            // To be overriden in WiiControl.
-        }
-
-        protected virtual void SetIRCamMode_Click(object sender, RoutedEventArgs e)
         {
             // To be overriden in WiiControl.
         }

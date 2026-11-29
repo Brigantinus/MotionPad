@@ -57,6 +57,7 @@ namespace NintrollerLib
         public bool GyroInvertPitch { get { return gyroscope.invertPitch; } set { gyroscope.invertPitch = value; } }
         public bool IsGyroCalibrated { get { return gyroscope.IsCalibrated; } }
         public bool IsGyroWaitingForStillness { get { return gyroscope.IsWaitingForStillness; } }
+        public bool? GyroPassthroughConnected { get { return gyroscope.PassthroughConnected; } }
 
         /// <summary>Re-zeroes the gyro so the current orientation reads as "at rest".</summary>
         public void Recenter()

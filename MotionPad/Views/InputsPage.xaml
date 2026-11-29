@@ -181,7 +181,7 @@
                         </StackPanel>
                         <CheckBox x:Name="keyInverseCheck" Content="Inverse Input" VerticalAlignment="Center" Style="{StaticResource CheckBoxStyle}" Uid="Input_Invert"/>
                     </StackPanel>
-                    <TextBox x:Name="detectBox" HorizontalAlignment="Left" Height="23" Margin="730,289,0,0" TextWrapping="Wrap" Text="Click for key detection" VerticalAlignment="Top" Width="184" IsReadOnly="True" KeyDown="detectBox_KeyDown" Uid="Input_Keyboard_Detect"/>
+                    <TextBox x:Name="detectBox" HorizontalAlignment="Left" MinHeight="23" Margin="730,289,0,0" TextWrapping="Wrap" Text="Click for key detection" VerticalAlignment="Top" Width="184" IsReadOnly="True" KeyDown="detectBox_KeyDown" Uid="Input_Keyboard_Detect"/>
                 </Grid>
             </TabItem>
             <TabItem>

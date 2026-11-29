@@ -269,6 +269,11 @@ namespace NintrollerLib
         /// <summary>True when something is plugged into the Motion Plus's pass-through port.</summary>
         public bool extensionConnected;
 
+        private bool _hasFrame;
+
+        /// <summary><see cref="extensionConnected"/>, or null before the first Motion Plus frame.</summary>
+        public bool? PassthroughConnected { get { return _hasFrame ? extensionConnected : (bool?)null; } }
+
         /// <summary>Degrees per second on each axis, zero-rate corrected.</summary>
         public double YawSpeed, RollSpeed, PitchSpeed;
 
@@ -311,6 +316,7 @@ namespace NintrollerLib
             bool pitchSlow = (b3 & 0x01) != 0;
             rollSlow = (b4 & 0x02) != 0;
             extensionConnected = (b4 & 0x01) != 0;
+            _hasFrame = true;
 
             if (!_zeroed)
             {

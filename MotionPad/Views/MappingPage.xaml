@@ -152,7 +152,7 @@
                                         ToolTip="Choose which Xbox controller's rumble this device follows" />
                                 <Button Content="Device properties…" Uid="Device_Properties" Click="propertiesBtn_Click" />
                             </StackPanel>
-                            <TextBlock Text="Click a button in the picture to assign it; right-click for copy, paste and clear." Uid="Mapping_Advanced_Hint"
+                            <TextBlock Text="Click a button, stick or the IR sensor in the picture to assign it; right-click a button for copy, paste and clear." Uid="Mapping_Advanced_Hint"
                                        Style="{StaticResource Caption}" Margin="0,0,0,8" />
                             <!-- The classic picture editor (NintyControl) is placed here -->
                             <ContentControl x:Name="classicHost" Height="560" />

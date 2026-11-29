@@ -382,6 +382,19 @@ namespace MotionPad
             DeviceListener.Instance.UnregisterDeviceNotification();
             DeviceListener.Instance.OnDevicesUpdated -= WindowsDevicesChanged;
 
+            // Disconnect the controllers cleanly first (stops rumble, closes the Bluetooth handles and read loops)
+            foreach (var device in _availableDevices.ToArray())
+            {
+                try
+                {
+                    if (device.Connected) (device.Control as IDeviceControl)?.Disconnect();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex.Message);
+                }
+            }
+
             // Disconnect all XInput devices
             XInputDirector.Access.DisconnectAll();
 

@@ -666,7 +666,9 @@ namespace MotionPad
             args.Add(INPUT_NAMES.WIIMOTE.IR_X_NoDZ, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.X) }));
             args.Add(INPUT_NAMES.WIIMOTE.IR_Y_NoDZ, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.Y) }));
             CallEvent_OnQuickAssign(args);
-            OnIRCalibrated?.Invoke(default);
+            // Note: don't raise OnIRCalibrated(default) here: that replaced the stored IR calibration
+            // with all zeros (empty bounds), which pinned the pointer. The "no dead zone" inputs
+            // used above already ignore the dead zone.
         }
 
         protected override void SetIRCamMode_Click(object sender, RoutedEventArgs e)
@@ -762,7 +764,7 @@ namespace MotionPad
                     CalibrateJoystick(Calibrations.None.ClassicControllerProRaw.LJoy, (_lastState as ClassicControllerPro?)?.LJoy);
                     break;
                 case App.CAL_CCP_RJOYSTICK:
-                    CalibrateJoystick(Calibrations.None.ClassicControllerProRaw.RJoy, (_lastState as ClassicControllerPro?)?.LJoy);
+                    CalibrateJoystick(Calibrations.None.ClassicControllerProRaw.RJoy, (_lastState as ClassicControllerPro?)?.RJoy);
                     break;
                 case App.CAL_GUT_JOYSTICK:
                     CalibrateJoystick(Calibrations.None.GuitarRaw.joystick, (_lastState as Guitar?)?.joystick);

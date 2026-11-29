@@ -198,7 +198,7 @@ namespace MotionPad
 
         public void Disconnect()
         {
-            _nintroller.RumbleEnabled = false;
+            StopRumblePulse();
             _nintroller.StopReading();
 
             _nintroller.StateUpdate -= _nintroller_StateUpdate;
@@ -312,10 +312,16 @@ namespace MotionPad
                         break;
 
                     case App.CAL_WII_IR:
-                        IR ir;
-                        if (App.LoadFromFile<IR>(calibrationFile.Value, out ir))
+                        // IR calibration files are saved as IRCalibration (see IRCalibrationPage)
+                        if (App.LoadFromFile<Views.IRCalibration>(calibrationFile.Value, out var ir))
                         {
-                            wmCalibration.irSensor.deadArea = ir.deadArea;
+                            wmCalibration.irSensor.deadArea = ir.deadzone;
+                            wmCalibration.irSensor.leftBounds = ir.leftBounds;
+                            wmCalibration.irSensor.rightBounds = ir.rightBounds;
+                            wmCalibration.irSensor.topBounds = ir.topBounds;
+                            wmCalibration.irSensor.bottomBounds = ir.bottomBounds;
+                            wmCalibration.irSensor.offscreenBehavior = ir.offscreenBehavior;
+                            wmCalibration.irSensor.minimumVisiblePoints = ir.minVisiblePoints;
                         }
                         break;
                 }
@@ -962,14 +968,51 @@ namespace MotionPad
         
         private void ApplyRumble(byte leftMotor, byte rightMotor)
         {
-            if (leftMotor == 0 && rightMotor == 0)
+            // The Wii Remote and Wii U Pro rumble motor only has on/off. Games ask for an intensity
+            // (0-255), so approximate it by pulsing the motor: duty cycle = intensity.
+            _rumbleLevel = Math.Max(leftMotor, rightMotor);
+
+            if (_rumbleLevel == 0)
             {
-                _nintroller.RumbleEnabled = false;
+                StopRumblePulse();
             }
-            else
+            else if (_rumbleLevel == 255)
             {
-                // TODO: Handle soft rumble
+                StopRumblePulse(false);
                 _nintroller.RumbleEnabled = true;
+            }
+            else if (_rumbleTimer == null)
+            {
+                _rumbleTimer = new System.Threading.Timer(RumbleTick, null, 0, RUMBLE_PULSE_MS);
+            }
+        }
+
+        private const int RUMBLE_PULSE_MS = 40;
+        private int _rumbleLevel;
+        private int _rumbleAccumulator;
+        private System.Threading.Timer _rumbleTimer;
+
+        private void RumbleTick(object state)
+        {
+            // Error-diffusion: on for a share of ticks equal to level/255
+            _rumbleAccumulator += _rumbleLevel;
+            bool on = _rumbleAccumulator >= 255;
+            if (on) _rumbleAccumulator -= 255;
+
+            try { _nintroller.RumbleEnabled = on; }
+            catch { StopRumblePulse(false); }
+        }
+
+        private void StopRumblePulse(bool switchOff = true)
+        {
+            var timer = _rumbleTimer;
+            _rumbleTimer = null;
+            timer?.Dispose();
+            _rumbleAccumulator = 0;
+            if (switchOff)
+            {
+                _rumbleLevel = 0;
+                _nintroller.RumbleEnabled = false;
             }
         }
         #endregion

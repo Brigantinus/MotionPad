@@ -229,7 +229,9 @@ namespace NintrollerLib
             // screen), so negate it: positive YawSpeed = turning right, matching GYRORIGHT.
             YawSpeed = -(rawYaw - zeroYaw) * (yawSlow ? SlowScale : FastScale);
             RollSpeed = (rawRoll - zeroRoll) * (rollSlow ? SlowScale : FastScale);
-            PitchSpeed = (rawPitch - zeroPitch) * (pitchSlow ? SlowScale : FastScale);
+            // Raw pitch increases when tilting the tip DOWN (verified on hardware), so negate it
+            // too: positive PitchSpeed = tilting up, matching GYROUP.
+            PitchSpeed = -(rawPitch - zeroPitch) * (pitchSlow ? SlowScale : FastScale);
         }
 
         private void AccumulateBaseline()

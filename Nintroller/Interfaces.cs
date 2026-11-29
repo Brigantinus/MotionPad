@@ -39,6 +39,7 @@ namespace NintrollerLib
         bool GyroInvertYaw { get; set; }
         bool GyroInvertPitch { get; set; }
         bool IsGyroCalibrated { get; }
+        bool IsGyroWaitingForStillness { get; }
     }
 
     // TODO: I likely don't need this interface. Also clashes with IR

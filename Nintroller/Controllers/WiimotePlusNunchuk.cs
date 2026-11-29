@@ -100,6 +100,7 @@ namespace NintrollerLib
         public bool GyroInvertYaw { get { return gyroscope.invertYaw; } set { gyroscope.invertYaw = value; } }
         public bool GyroInvertPitch { get { return gyroscope.invertPitch; } set { gyroscope.invertPitch = value; } }
         public bool IsGyroCalibrated { get { return gyroscope.IsCalibrated; } }
+        public bool IsGyroWaitingForStillness { get { return gyroscope.IsWaitingForStillness; } }
 
         /// <summary>Re-zeroes the gyro so the current orientation reads as "at rest".</summary>
         public void Recenter()

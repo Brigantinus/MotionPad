@@ -485,6 +485,12 @@ namespace NintrollerLib
             get { return (_state as IGyroSensitivity)?.IsGyroCalibrated ?? false; }
         }
 
+        /// <summary>True while gyro calibration is held up because the controller is moving.</summary>
+        public bool GyroWaitingForStillness
+        {
+            get { return (_state as IGyroSensitivity)?.IsGyroWaitingForStillness ?? false; }
+        }
+
         /// <summary>True when the current state includes a Motion Plus gyro.</summary>
         public bool HasGyro
         {

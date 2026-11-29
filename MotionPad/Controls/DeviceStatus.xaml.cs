@@ -300,7 +300,7 @@ namespace MotionPad
                     {
                         gyroRow.Visibility = Visibility.Visible;
                         bool calibrated = device.GyroCalibrated;
-                        gyroPillText.Text = Globalization.Translate(calibrated ? "Gyro_Calibrated" : "Gyro_Calibrating");
+                        gyroPillText.Text = Globalization.Translate(calibrated ? "Gyro_Calibrated" : device.GyroWaitingForStillness ? "Gyro_Waiting_Still" : "Gyro_Calibrating");
                         gyroPill.Background = (System.Windows.Media.Brush)FindResource(calibrated ? "SystemFillColorAttentionBackgroundBrush" : "SystemFillColorCautionBackgroundBrush");
                         gyroPillText.Foreground = (System.Windows.Media.Brush)FindResource(calibrated ? "AccentTextFillColorPrimaryBrush" : "TextFillColorPrimaryBrush");
 

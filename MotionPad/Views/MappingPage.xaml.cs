@@ -345,7 +345,7 @@ namespace MotionPad.Views
                 stickYText.Text = $"Y  {y * 100:+0;-0;0}%";
 
                 bool calibrated = nintroller.GyroCalibrated;
-                calibrationText.Text = T(calibrated ? "Gyro_Calibrated" : "Gyro_Calibrating");
+                calibrationText.Text = T(calibrated ? "Gyro_Calibrated" : nintroller.GyroWaitingForStillness ? "Gyro_Waiting_Still" : "Gyro_Calibrating");
                 calibrationText.Foreground = (Brush)FindResource(calibrated ? "SystemFillColorSuccessBrush" : "SystemFillColorCautionBrush");
             }
         }

@@ -41,6 +41,7 @@
         "Device_Gyro": [ "Gyro camera", "Cámara por giroscopio", "Caméra gyroscopique", "Kamera żyroskopowa", "Gyro-Kamera" ],
         "Gyro_Calibrated": [ "Calibrated", "Calibrado", "Calibré", "Skalibrowany", "Kalibriert" ],
         "Gyro_Calibrating": [ "Calibrating… hold still", "Calibrando… no lo muevas", "Calibrage… ne bougez pas", "Kalibracja… nie ruszaj", "Kalibriere… stillhalten" ],
+        "Gyro_Waiting_Still": [ "Movement detected: hold still or put it down", "Movimiento detectado: no lo muevas o apóyalo", "Mouvement détecté : ne bougez pas ou posez-la", "Wykryto ruch: nie ruszaj lub odłóż", "Bewegung erkannt: stillhalten oder ablegen" ],
         "Gyro_Sensitivity": [ "Sensitivity", "Sensibilidad", "Sensibilité", "Czułość", "Empfindlichkeit" ],
         "Gyro_Sensitivity_Slider_Tip": [ "Slide right for a faster camera. Double-click to reset.", "Desliza a la derecha para una cámara más rápida. Doble clic para restablecer.", "Glissez vers la droite pour une caméra plus rapide. Double-cliquez pour réinitialiser.", "Przesuń w prawo, aby kamera była szybsza. Kliknij dwukrotnie, aby zresetować.", "Nach rechts schieben für eine schnellere Kamera. Doppelklick zum Zurücksetzen." ],
         "Gyro_Full_Stick": [ "{0} °/s = full stick", "{0} °/s = stick al máximo", "{0} °/s = stick au maximum", "{0} °/s = pełne wychylenie", "{0} °/s = voller Ausschlag" ],

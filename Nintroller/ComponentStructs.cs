@@ -149,6 +149,104 @@ namespace NintrollerLib
     }
 
     /// <summary>
+    /// Measures the gyro's zero-rate baseline, accepting it only while the Wiimote is still:
+    /// the baseline is the average of the first run of <see cref="WindowFrames"/> consecutive
+    /// frames in which no axis varies by more than <see cref="MaxSpread"/> raw units. Without
+    /// this check, movement during calibration ends up in the zero point and makes the camera
+    /// drift until the next recenter.
+    /// </summary>
+    /// <remarks>
+    /// The limits come from one Wiimote with Motion Plus and Nunchuk (pass-through, ~48 frames/s).
+    /// Largest per-axis spread over 32 frames: 18-32 on a table, 68-141 held as still as
+    /// possible, median 104 held relaxed, median 308 when moved slowly. With 48 frames and a
+    /// limit of 150, every window on the table or held still passed, 68% of the relaxed ones,
+    /// and none while moving. A rotation at a perfectly constant speed has no spread and cannot
+    /// be told apart from rest this way.
+    /// </remarks>
+    public class GyroBaseline
+    {
+        /// <summary>
+        /// The first frames after activation or a recenter are unreliable: on real hardware the
+        /// very first one read ~1200 raw units off on yaw and ~3500 on pitch.
+        /// </summary>
+        public const int SkipFrames = 6;
+        /// <summary>Number of consecutive still frames that are averaged.</summary>
+        public const int WindowFrames = 48;
+        /// <summary>Largest allowed max-min difference per axis within the window, in raw units.</summary>
+        public const int MaxSpread = 150;
+
+        private readonly int[][] _window = { new int[WindowFrames], new int[WindowFrames], new int[WindowFrames] };
+        private int _skipped;
+        private int _count;
+        private int _next;
+
+        /// <summary>True once a frame or a full window has been rejected because of movement.</summary>
+        public bool MovementSeen { get; private set; }
+
+        /// <summary>The measured baseline; valid after <see cref="Add"/> has returned true.</summary>
+        public int ZeroYaw { get; private set; }
+        /// <summary></summary>
+        public int ZeroRoll { get; private set; }
+        /// <summary></summary>
+        public int ZeroPitch { get; private set; }
+
+        /// <summary>
+        /// Adds one gyro frame. Returns true when the last <see cref="WindowFrames"/> frames were
+        /// still, which sets the baseline.
+        /// </summary>
+        /// <param name="allAxesSlow">False if any axis reported its fast-rotation range.</param>
+        public bool Add(int yaw, int roll, int pitch, bool allAxesSlow)
+        {
+            if (_skipped < SkipFrames)
+            {
+                _skipped++;
+                return false;
+            }
+
+            if (!allAxesSlow)
+            {
+                // Clearly moving, and the raw value is on a different scale: start over.
+                _count = _next = 0;
+                MovementSeen = true;
+                return false;
+            }
+
+            _window[0][_next] = yaw;
+            _window[1][_next] = roll;
+            _window[2][_next] = pitch;
+            _next = (_next + 1) % WindowFrames;
+            if (_count < WindowFrames) _count++;
+            if (_count < WindowFrames) return false;
+
+            var average = new int[3];
+            for (int axis = 0; axis < 3; axis++)
+            {
+                int min = int.MaxValue, max = int.MinValue;
+                long sum = 0;
+                foreach (int value in _window[axis])
+                {
+                    min = Math.Min(min, value);
+                    max = Math.Max(max, value);
+                    sum += value;
+                }
+
+                if (max - min > MaxSpread)
+                {
+                    MovementSeen = true;
+                    return false;
+                }
+
+                average[axis] = (int)Math.Round((double)sum / WindowFrames);
+            }
+
+            ZeroYaw = average[0];
+            ZeroRoll = average[1];
+            ZeroPitch = average[2];
+            return true;
+        }
+    }
+
+    /// <summary>
     /// Wii Motion Plus gyroscope data (6-byte extension report, standalone/non-pass-through
     /// layout). Byte layout per community Wiimote protocol notes (wiibrew.org):
     ///   byte0 = Yaw  Speed bits 7-0,  byte3 bits 7-2 = Yaw  Speed bits 13-8, byte3 bit1 = Yaw  slow flag
@@ -178,18 +276,14 @@ namespace NintrollerLib
         public int zeroYaw, zeroRoll, zeroPitch;
         private bool _zeroed;
 
-        // Baseline calibration: the first frames right after Motion Plus activation (or a
-        // recenter press) are unreliable - on real hardware the very first frame read ~1200 raw
-        // units off on yaw and ~3500 on pitch, pinning the right stick. So skip a few frames,
-        // then average a short window. At ~48 Motion Plus frames/sec (pass-through mode) this
-        // takes about 0.8s; output reads as zero (no motion) until it's done.
-        private const int CalibrationSkipFrames = 6;
-        private const int CalibrationAverageFrames = 32;
-        private int _calibrationFrames;
-        private long _sumYaw, _sumRoll, _sumPitch;
+        // Measures the zero-rate baseline; only exists while a measurement is running.
+        private GyroBaseline _baseline;
 
         /// <summary>False while the zero-rate baseline is still being measured.</summary>
         public bool IsCalibrated { get { return _zeroed; } }
+
+        /// <summary>True while calibration is held up because the Wiimote is moving.</summary>
+        public bool IsWaitingForStillness { get { return !_zeroed && _baseline != null && _baseline.MovementSeen; } }
 
         /// <summary>Degrees/sec that should normalize to a full-scale (+-1) stick value.</summary>
         public double maxDegreesPerSecond;
@@ -220,7 +314,7 @@ namespace NintrollerLib
 
             if (!_zeroed)
             {
-                AccumulateBaseline();
+                AccumulateBaseline(yawSlow && rollSlow && pitchSlow);
                 YawSpeed = RollSpeed = PitchSpeed = 0;
                 return;
             }
@@ -234,36 +328,31 @@ namespace NintrollerLib
             PitchSpeed = -(rawPitch - zeroPitch) * (pitchSlow ? SlowScale : FastScale);
         }
 
-        private void AccumulateBaseline()
+        private void AccumulateBaseline(bool allAxesSlow)
         {
-            _calibrationFrames++;
-            if (_calibrationFrames <= CalibrationSkipFrames)
+            if (_baseline == null)
             {
-                return;
+                _baseline = new GyroBaseline();
             }
 
-            _sumYaw += rawYaw;
-            _sumRoll += rawRoll;
-            _sumPitch += rawPitch;
-
-            if (_calibrationFrames - CalibrationSkipFrames >= CalibrationAverageFrames)
+            if (_baseline.Add(rawYaw, rawRoll, rawPitch, allAxesSlow))
             {
-                zeroYaw = (int)Math.Round((double)_sumYaw / CalibrationAverageFrames);
-                zeroRoll = (int)Math.Round((double)_sumRoll / CalibrationAverageFrames);
-                zeroPitch = (int)Math.Round((double)_sumPitch / CalibrationAverageFrames);
+                zeroYaw = _baseline.ZeroYaw;
+                zeroRoll = _baseline.ZeroRoll;
+                zeroPitch = _baseline.ZeroPitch;
                 _zeroed = true;
+                _baseline = null;
             }
         }
 
         /// <summary>
-        /// Re-measures the "at rest" baseline over the next ~0.8s of frames. Hold the Wiimote
-        /// still meanwhile; gyro output reads zero until it's done.
+        /// Re-measures the "at rest" baseline. Gyro output reads zero until the Wiimote has been
+        /// still for long enough (about 1s in pass-through mode).
         /// </summary>
         public void Recenter()
         {
             _zeroed = false;
-            _calibrationFrames = 0;
-            _sumYaw = _sumRoll = _sumPitch = 0;
+            _baseline = null;
             YawSpeed = RollSpeed = PitchSpeed = 0;
         }
 

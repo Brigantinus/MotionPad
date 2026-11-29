@@ -5,7 +5,7 @@
     Nintroller.dll, the version shown in the app, and the installer's file name.
   -->
   <PropertyGroup>
-    <Version>0.9.9</Version>
+    <Version>0.1.0</Version>
     <Authors>Justin Keys and contributors</Authors>
     <Copyright>Copyright © 2014-2026 Justin Keys and contributors</Copyright>
   </PropertyGroup>

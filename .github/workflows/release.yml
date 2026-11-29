@@ -1,0 +1,56 @@
+name: Release
+
+# Push a tag like v0.1.0 (final) or v0.1.0-rc1 (pre-release) to build the installer
+# and publish it as a GitHub Release. The base version must match Directory.Build.props.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check that the tag matches the project version
+        shell: pwsh
+        run: |
+          $tag = '${{ github.ref_name }}'.TrimStart('v')
+          $base = ($tag -split '-')[0]
+          $xml = [xml](Get-Content Directory.Build.props)
+          $version = $xml.Project.PropertyGroup.Version
+          if ($base -ne $version) { throw "Tag '$tag' does not match Version '$version' in Directory.Build.props" }
+
+      - name: Install Inno Setup if missing
+        shell: pwsh
+        run: |
+          $paths = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          if (-not ($paths | Where-Object { Test-Path $_ })) { choco install innosetup -y --no-progress }
+
+      - name: Build installer
+        shell: pwsh
+        run: ./Installers/build_installer.ps1
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $setup = Get-ChildItem Installers/build/*_setup.exe | Select-Object -First 1
+          $extra = @()
+          if ('${{ github.ref_name }}' -match '-') { $extra += '--prerelease' }
+          $notes = @"
+          Install with $($setup.Name). It installs MotionPad and, if needed, the ViGEmBus driver (separate consent).
+
+          - Only Wiimote + MotionPlus + Nunchuk is tested on hardware. Other controllers are supported as inherited from WiinUPro.
+          - The setup is not code-signed, so Windows SmartScreen / Smart App Control may warn or block it.
+          - ViGEmBus is no longer maintained upstream (final release 1.22.0).
+          "@
+          gh release create '${{ github.ref_name }}' $setup.FullName --title 'MotionPad ${{ github.ref_name }}' --generate-notes --notes "$notes" @extra

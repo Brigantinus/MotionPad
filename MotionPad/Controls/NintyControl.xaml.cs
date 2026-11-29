@@ -35,6 +35,7 @@ namespace MotionPad
         private bool _lastHomeForRecenter;             // Motion Plus: Home button recenters the gyro
 
         private bool[] _rumbleSubscriptions = new bool[4];
+        private INintrollerState _frameState;          // Input state currently being applied (see ChangeState)
 
         // For Testing
         internal Shared.DummyDevice _dummy;
@@ -96,6 +97,19 @@ namespace MotionPad
                 KeyboardDirector.Access.Release();
                 MouseDirector.Access.Release();
                 _currentState = newState;
+
+                // Buttons still held across the change must not count as new presses for the shift
+                // assignments of the new state (they would fire at once, e.g. jump straight back).
+                if (_assignments != null && _frameState != null)
+                {
+                    foreach (var pair in _assignments[(int)newState])
+                    {
+                        if (pair.Value != null && pair.Value.ShiftAssignment)
+                        {
+                            ((ShiftAssignment)pair.Value.Assignments[0]).SyncInput(_frameState.GetValue(pair.Key));
+                        }
+                    }
+                }
 
                 _nintroller.SetPlayerLED((int)newState + 1);
 
@@ -554,6 +568,8 @@ namespace MotionPad
             // Use the input to apply assignments.
             // This should only be done if not modifying the assignments
             //_controller.ApplyInput(e.state);
+            _frameState = e.state;
+
             if (_assignments != null)
             {
                 foreach (var input in e.state.ToArray())

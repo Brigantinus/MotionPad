@@ -43,6 +43,16 @@ namespace MotionPad
             ToggleStates = new List<ShiftState>();
         }
 
+        /// <summary>
+        /// Marks the input as already held (or released) without acting on it. Used when the shift state
+        /// changes while a button is still held, so the new state's assignment for that button does not
+        /// see a fresh press and fire immediately.
+        /// </summary>
+        public void SyncInput(float value)
+        {
+            _isEnabled = value > Threshold;
+        }
+
         public void Apply(float value)
         {
             bool isDown = value > Threshold;
